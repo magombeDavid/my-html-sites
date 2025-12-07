@@ -1,0 +1,2190 @@
+<html lang="da" class="fancybox-enabled" style="--scrollBarWidth: 0;"><head><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/destination?id=AW-0&amp;cx=c&amp;gtm=4e5bi1"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-XWBHKKBFBD&amp;cx=c&amp;gtm=4e5bi1"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-NGRLSJHK"></script><script>
+    if (typeof gtag === 'undefined') {
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments)
+        }
+    }
+
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+        /**
+         * init
+         */
+        init                       : function () {
+            
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+                this.consents.push('functional');
+            }
+
+            var consentOptions = this.getConsentOptionsFromCookie();
+            if (consentOptions) {
+                                if (parseInt(consentOptions.statistic)) {
+                    this.consents.push('statistic');
+                }
+                                if (parseInt(consentOptions.marketing)) {
+                    this.consents.push('marketing');
+                }
+                                if (parseInt(consentOptions.personal)) {
+                    this.consents.push('personal');
+                }
+                            }
+            
+            this.setConsentMode('default')
+        },
+        consentGivenCallbacks      : [],
+        consentGiven               : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent                 : function (type) {
+            if (!this.hasConsent(type)) {
+                this.consents.push(type);
+            }
+        },
+        removeConsent              : function (type) {
+            if (this.hasConsent(type)) {
+                this.consents.splice(this.consents.indexOf(type), 1);
+            }
+        },
+        triggerConsentGiven        : function () {
+            this.setConsentMode('update')
+
+            for (const callback of this.consentGivenCallbacks) {
+                callback.apply(this);
+            }
+        },
+        hasConsent                 : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider                 : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        getConsentOptionsFromCookie: function () {
+            var cookies    = document.cookie;
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                return JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+            }
+            return false;
+        },
+        changeConsent              : function (types) { //Object with type and value = 1 or 0
+            let consentOptions = this.getConsentOptionsFromCookie();
+            //Loop types object
+            for (var type in types) {
+                consentOptions[type] = types[type];
+            }
+
+            this.saveConsent(consentOptions);
+        },
+        saveConsent(options) { //SHOULD ONLY BE USED BY changeConsent or GdprWidget.saveChoice unless you know what you are doing.
+            var data = {
+                'vm-gdpr-accept': true,
+                'vm-gdpr'       : options,
+            };
+
+            this.consents = []; //Reset consent in case a consent is removed.
+                        if (parseInt(data['vm-gdpr']['statistic'])) {
+                Gdpr.addConsent('statistic');
+            }
+                        if (parseInt(data['vm-gdpr']['marketing'])) {
+                Gdpr.addConsent('marketing');
+            }
+                        if (parseInt(data['vm-gdpr']['personal'])) {
+                Gdpr.addConsent('personal');
+            }
+            
+            Gdpr.triggerConsentGiven();
+            Gdpr.saveCookieSettings(data);
+        },
+        saveCookieSettings: function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert('Beklager, der skete en fejl. Prøv igen...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        setConsentMode(type) {
+            let options = {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted',
+                personalization_storage: 'granted',
+                security_storage       : 'granted',
+            }
+
+            if (type === 'default') {
+                gtag('set', 'url_passthrough', true)
+                gtag('set', 'ads_data_redaction', true)
+
+                options = {
+                    ad_storage             : 'denied',
+                    ad_user_data           : 'denied',
+                    ad_personalization     : 'denied',
+                    analytics_storage      : 'denied',
+                    functionality_storage  : 'denied',
+                    personalization_storage: 'denied',
+                    security_storage       : 'denied',
+                    wait_for_update        : 15000                }
+            }
+
+            gtag('consent', type, options)
+        },
+        loadScripts(scripts) {
+            for (const script of scripts) {
+                if (script.tagName.toLowerCase() === 'script' && script.getAttribute('type') === 'text/text') {
+                    const newScriptEl     = document.createElement('script')
+                    newScriptEl.innerHTML = script.innerHTML
+
+                    script.parentNode.appendChild(newScriptEl)
+                    script.parentNode.removeChild(script)
+                } else if (script.tagName.toLowerCase() === 'source') {
+                    var video    = script.parentNode;
+                    var newVideo = video.cloneNode(true);
+
+                    newVideo.querySelectorAll('source').forEach(source => {
+                        if (source.hasAttribute('data-gdpr-src')) {
+                            source.src = source.getAttribute('data-gdpr-src');
+                            source.removeAttribute('data-gdpr-src');
+                        }
+                    });
+
+                    video.parentNode.insertBefore(newVideo, video);
+                    video.remove()
+                } else {
+                    script.setAttribute('src', script.dataset.gdprSrc)
+                }
+            }
+        }
+    };
+
+    Gdpr.init();
+
+    Gdpr.consentGiven(function () {
+        this.loadScripts(document.querySelectorAll('[data-gdpr-category="functional"]'));
+
+                if (this.hasConsent('statistic')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="statistic"]'));
+        }
+                if (this.hasConsent('marketing')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="marketing"]'));
+        }
+                if (this.hasConsent('personal')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="personal"]'));
+        }
+            });
+
+    </script>
+
+	<meta charset="utf-8">	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>BOXofGREEN  |  vækstmedie til træer</title>
+	<meta property="og:title" content="BOXofGREEN  |  vækstmedie til træer"><link rel="canonical" href="https://www.boxofgreen.dk/">	<link rel="stylesheet" href="/app/plugins/BoxOfGreenTheme/webroot/css/styles.min.css?timestamp=1762762949">	
+<style type="text/css" media="all">.section-118.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:0px;float:none;text-align:center;}.section-118 h1{font-weight:700; !important;}.section-118 h2{font-weight:700; !important;}.section-118 h3{font-weight:700; !important;}.section-118 h4{font-weight:700; !important;}.section-118 h5{font-weight:700; !important;}.section-118 h6{font-weight:700; !important;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-slider-2 .container-fluid{padding:0;}#container-2.slider--style-1{margin-top:0px;margin-bottom:0px;}</style>
+<style type="text/css" media="all">.section-4{color:!important;margin-top:15px;margin-bottom:15px;}.section-4 h1, .section-4 h2, .section-4 h3, .section-4 h4, .section-4 h5, .section-4 h6{color:inherit;}</style>
+<style type="text/css" media="all">#section-10{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-10 .product-list__image-wrapper{background-color:#ffffff !important;}#section-10 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">#section-13{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-13 .product-list__image-wrapper{background-color:#ffffff !important;}#section-13 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">#section-14{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-14 .product-list__image-wrapper{background-color:#ffffff !important;}#section-14 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">#section-191{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-191 .product-list__image-wrapper{background-color:#ffffff !important;}#section-191 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">#section-192{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-192 .product-list__image-wrapper{background-color:#ffffff !important;}#section-192 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">#section-193{background-color:#cdd9bf !important;border:solid 2 #ffffff !important;color:#222938 !important;}#section-193 .product-list__image-wrapper{background-color:#ffffff !important;}#section-193 .product-list__content__bottom{border-top:solid 1px #ffffff !important;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-brands-7{background-color:#cdd9bf;}</style>
+<style type="text/css" media="all">.section-15{color:!important;margin-top:15px;margin-bottom:15px;}.section-15 h1, .section-15 h2, .section-15 h3, .section-15 h4, .section-15 h5, .section-15 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-17{color:!important;margin-top:15px;margin-bottom:15px;}.section-17 h1, .section-17 h2, .section-17 h3, .section-17 h4, .section-17 h5, .section-17 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-21{color:#ffffff !important;margin-top:0px;margin-bottom:0px;}.section-21 h1, .section-21 h2, .section-21 h3, .section-21 h4, .section-21 h5, .section-21 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-32{color:#ffffff !important;margin-top:45px;margin-bottom:45px;}.section-32 h1, .section-32 h2, .section-32 h3, .section-32 h4, .section-32 h5, .section-32 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-28{color:!important;margin-top:15px;margin-bottom:15px;}.section-28 h1, .section-28 h2, .section-28 h3, .section-28 h4, .section-28 h5, .section-28 h6{color:inherit;}</style>
+<style type="text/css" media="all">#section-29{background-color:#869680;margin-top:15px;margin-bottom:15px;}#section-29:hover{background-color:#869680;}#section-29:hover img{opacity:0.5;}#section-29 img{opacity:1;}#section-29 .entry-text-on-image__item__content{text-align:center;}</style>
+<style type="text/css" media="all">#section-30{background-color:#869680;margin-top:15px;margin-bottom:15px;}#section-30:hover{background-color:#869680;}#section-30:hover img{opacity:0.5;}#section-30 img{opacity:1;}#section-30 .entry-text-on-image__item__content{text-align:center;}</style>
+<style type="text/css" media="all">#section-31{background-color:#869680;margin-top:15px;margin-bottom:15px;}#section-31:hover{background-color:#869680;}#section-31:hover img{opacity:0.5;}#section-31 img{opacity:1;}#section-31 .entry-text-on-image__item__content{text-align:center;}</style>
+<style type="text/css" media="all">#widget-1 .logo{height:100px;line-height:100px;}</style>
+<style type="text/css" media="all">#widget-19 .dropdown{height:100px;line-height:100px;}</style>
+<style type="text/css" media="all">.language__other-domain{display:flex;align-items:center;padding:0 10px;}.language__other-domain__flag{margin-right:10px;}.language__other-domain__name{font-size:16px;}.language__picker{height:40px;line-height:40px;padding:0 15px;cursor:pointer;}.language__picker img{float:left;margin-top:14px;margin-right:10px;}.language:hover .language__list{display:block;}.language__list{position:absolute;top:40px;left:0;background-color:inherit;margin:0;padding:0;list-style:none;border-top:solid 1px #f5f7f9;min-width:100%;z-index:999;-webkit-box-shadow:10px 10px 5px -8px rgba(0, 0, 0, 0.25);-moz-box-shadow:10px 10px 5px -8px rgba(0, 0, 0, 0.25);box-shadow:10px 10px 5px -8px rgba(0, 0, 0, 0.25);display:none;}.language__list__item{list-style:none;background-color:#ffffff;color:#222938;text-align:center;}.language__list__item a{line-height:40px;padding:0 15px;display:block;color:inherit;}.language__list__item img{float:left;margin:14px 10px;}.language__list__item.active{display:none;}.language__list__item:hover{background-color:#ffffff;color:#222938;}</style>
+<style type="text/css" media="all">#widget-2 .primary-menu{line-height:100px;}#widget-2 .primary-menu > li > a{font-size:15px;font-weight:700;}@media only screen and (max-width: 992px){#widget-2 .primary-menu-mobil li a{border-top:solid 1px#ffffff;color:#222938;}#widget-2 .primary-menu .parent__icon{background-color:#ffffff;color:#869680;}}@media only screen and (min-width: 993px){#widget-2 .primary-menu > li{margin-left:30px;}#widget-2 .primary-menu > li > a{color:#222938;}#widget-2 .primary-menu > li > a:hover{color:#869680;}#widget-2 .primary-menu > .current-page > a, #widget-2 .primary-menu > .current-page-ancestor > a{color:#869680;}#widget-2 .primary-menu .sub-menu{top:100px;border-color:#ffffff;}#widget-2 .primary-menu .sub-menu li{border-color:#ffffff;}#widget-2 .primary-menu .sub-menu li a{background-color:#ffffff;color:#222938;}#widget-2 .primary-menu .sub-menu li a:hover{background-color:#cdd9bf;color:#222938;}}</style>
+<style type="text/css" media="all">#widget-group-1{background-color:#ffffff;color:#222938;font-weight:1;}</style>		<script type="text/javascript">var applicationWebroot = '/';</script>
+	<link preload="" rel="stylesheet" href="/app/plugins/BoxOfGreenTheme/webroot/vendor/fontawesome-pro-5.7.2/css/all.min.css">
+
+	<!-- Fancybox -->
+	<link preload="" rel="stylesheet" href="/app/plugins/BoxOfGreenTheme/webroot/vendor/fancybox/fancybox.css">
+	<script defer="" async="" src="/app/plugins/BoxOfGreenTheme/webroot/vendor/fancybox/fancybox.umd.js"></script>
+<style>body {overflow-x:hidden !important;}</style><script>
+
+$('button:contains("Log ind")').click(function (){
+  window.history.back();
+});
+
+</script>
+<meta name="facebook-domain-verification" content="b0ro4bhahs2fdt9j3zahu4andrg1xd">
+                        <!-- Google Tag Manager -->
+                        <script>
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-NGRLSJHK");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        <link href="/uploads/grafik/f84b24_d8661fcf632946beb004c529c3118832-mv2.png" type="image/x-icon" rel="icon"><link href="/uploads/grafik/f84b24_d8661fcf632946beb004c529c3118832-mv2.png" type="image/x-icon" rel="shortcut icon"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"BOXofGREEN  |  vækstmedie til træer","headline":"BOXofGREEN  |  vækstmedie til træer","datePublished":"2015-01-01T12:00:00+01:00","dateModified":"2025-09-24T21:54:17+02:00","publisher":{"@type":"Organization","url":"https://www.boxofgreen.dk/","logo":{"@type":"ImageObject","url":"https://www.boxofgreen.dk/uploads/grafik/f84b24_d8661fcf632946beb004c529c3118832-mv2.png"},"address":{"@type":"PostalAddress","addressCountry":"DK"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","areaServed":"DK","availableLanguage":["da"]}},"copyrightHolder":{"@id":null},"mainEntityOfPage":"https://www.boxofgreen.dk/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://www.boxofgreen.dk/","potentialAction":{"@type":"SearchAction","query-input":"required name=search_term_string","target":{"@type":"EntryPoint","urlTemplate":"https://www.boxofgreen.dk/search?query={search_term_string}"}}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","url":"https://www.boxofgreen.dk/","logo":{"@type":"ImageObject","url":"https://www.boxofgreen.dk/uploads/grafik/f84b24_d8661fcf632946beb004c529c3118832-mv2.png"},"address":{"@type":"PostalAddress","addressCountry":"DK"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","areaServed":"DK","availableLanguage":["da"]}}</script><style id="fancybox-style-noscroll" type="text/css">.compensate-for-scrollbar, .fancybox-enabled body { margin-right: 15px; }</style></head>
+<body class="site page-id-1"><div class="fancybox-container fancybox-is-open fancybox-can-drag" role="dialog" tabindex="-1" id="fancybox-container-1" style="transition-duration: 366ms;"><div class="fancybox-bg"></div><div class="fancybox-inner"><div class="fancybox-stage" style=""><div class="fancybox-slide fancybox-slide--inline fancybox-slide--current fancybox-slide--complete" style=""><div id="customerCookie" style="display: inline-block;">
+
+        <div class="cookie__customer">
+            <div class="cookie__customer__img__wrapper">
+                <img src="/app/webroot/_resized/uploads/logo/logo_bog-2fbaa2decaaadc6b0e5439ba04a2b306.webp" class="img-responsive cookie__customer__img lazyloaded" alt="BoxOfGreen" width="556" data-src="/app/webroot/_resized/uploads/logo/logo_bog-2fbaa2decaaadc6b0e5439ba04a2b306.webp">            </div>
+
+            <p class="cookie__customer__headline">
+                Vælg venligst om du er erhvervs- eller privatkunde            </p>
+
+            <a href="/box-of-green-theme/customers/set-type/erhverv" class="btn btn-lg jsCustomerCookie cookie__customer__btn btn--normal btn__cms__primary" data-customer-cookie="erhverv">
+                Erhverv            </a>
+
+            <a href="/box-of-green-theme/customers/set-type/privat" class="btn btn-lg jsCustomerCookie cookie__customer__btn btn--normal btn__cms__primary" data-customer-cookie="privat">
+                Privat            </a>
+
+            <p class="cookie__customer__text">
+                Hvis du vælger erhverv, så får du vist priserne ex. moms. Hvis du vælger privat, så får du vist priserne inkl. moms            </p>
+        </div>
+
+    <button data-fancybox-close="" class="fancybox-close-small" title="Close"></button></div></div></div><div class="fancybox-caption-wrap"><div class="fancybox-caption"></div></div></div></div>
+                        <script type="text/text" data-gdpr-category="functional">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprFunctionalEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="personal">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprPersonalEnabled'});
+                        </script>
+                        
+
+<div class="site__wrapper">
+	<header class="header-wrapper">
+		
+<div class="custom-topbar">
+    <a href="/box-of-green-theme/customers/set-type/privat" class="custom-topbar__bold">Privat</a>
+    <a href="/box-of-green-theme/customers/set-type/erhverv" class="">Erhverv</a></div>
+		<div class="container-fluid px-0" style="padding-left:0;padding-right:0;"><div id="widget-group-1" class="header-widget    ">
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-xs-12">
+                
+<div id="widget-1" class="  pull-left ">
+    <a href="https://www.boxofgreen.dk/"><img src="/app/webroot/_resized/uploads/logo/logo_bog_neg-new-0e89a763375dbe28d15b3ea25f0fe9f5.webp" class="img-responsive logo visible-xs lazyload-ignore" alt=""></a><a href="https://www.boxofgreen.dk/"><img src="/app/webroot/_resized/uploads/logo/logo_bog_neg-new-0e89a763375dbe28d15b3ea25f0fe9f5.webp" class="img-responsive logo hidden-xs lazyload-ignore" alt=""></a></div>
+
+
+<div id="widget-19">
+	<a class="dropdown js-header-menu-open hidden-md hidden-lg" href="javascript:void(0);" style="text-decoration: none;">
+		<span class="icon"></span>
+	</a>
+</div>
+
+
+<a href="https://www.boxofgreen.dk/shop/checkout/checkout/1">
+    <div class="basket">
+        <span class="icon"></span>
+        <div class="basket__amount">0</div>
+    </div>
+</a>
+
+<div id="widget-5" class="content-box language   pull-right    ">
+    
+            <div class="language__picker">
+                            <img src="/app/webroot/_resized/img/spacer-4ed7c5c00bc82e4211f63e81d3dc81eb.webp" width="16" height="12" alt="DK" class="lazyload" data-src="/app/plugins/BoxOfGreenTheme/webroot/img/flags/dk.svg?timestamp=1761813222">
+                        <span class="language__picker__domain-name">Dansk</span>
+            <span class="icon"></span>
+        </div>
+        <ul class="language__list"><li class="language__list__item active"><img src="/app/webroot/_resized/img/spacer-4ed7c5c00bc82e4211f63e81d3dc81eb.webp" width="16" height="12" alt="flag" class="lazyload" data-src="/app/plugins/BoxOfGreenTheme/webroot/img/flags/dk.svg?timestamp=1761813222"><a href="https://www.boxofgreen.dk" class="active" hreflang="da_DK">Dansk</a></li><li class="language__list__item"><img src="/app/webroot/_resized/img/spacer-4ed7c5c00bc82e4211f63e81d3dc81eb.webp" width="16" height="12" alt="flag" class="lazyload" data-src="/app/plugins/BoxOfGreenTheme/webroot/img/flags/gb.svg?timestamp=1761813222"><a href="https://www.boxofgreen.com/" hreflang="en_GB">English</a></li><li class="language__list__item"><img src="/app/webroot/_resized/img/spacer-4ed7c5c00bc82e4211f63e81d3dc81eb.webp" width="16" height="12" alt="flag" class="lazyload" data-src="/app/plugins/BoxOfGreenTheme/webroot/img/flags/de.svg?timestamp=1761813222"><a href="https://www.boxofgreen.com/de" hreflang="de">German</a></li><li class="language__list__item"><img src="/app/webroot/_resized/img/spacer-4ed7c5c00bc82e4211f63e81d3dc81eb.webp" width="16" height="12" alt="flag" class="lazyload" data-src="/app/plugins/BoxOfGreenTheme/webroot/img/flags/nl.svg?timestamp=1761813222"><a href="https://www.boxofgreen.com/nl" hreflang="nl">Netherland</a></li></ul>    </div>
+
+
+
+<div id="widget-2" class="primary-menu__wrapper pull-right">
+	<nav class="primary-menu__wrapper__nav">
+
+        <ul class="primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-2"><a href="/webshop" id="navigation-menu-2" target="_self">Produkter</a></li><li id="navigation-menu-item-3"><a href="https://www.boxofgreen.dk/fordele" id="navigation-menu-3" target="_self">Fordele</a></li><li id="navigation-menu-item-4"><a href="https://www.boxofgreen.dk/nyheder" id="navigation-menu-4" target="_self">Inspiration</a></li><li id="navigation-menu-item-8"><a href="https://www.boxofgreen.dk/referencer" id="navigation-menu-8" target="_self">Cases</a></li><li id="navigation-menu-item-5"><a href="https://www.boxofgreen.dk/om-os" id="navigation-menu-5" target="_self">Om os</a></li><li id="navigation-menu-item-6"><a href="https://www.boxofgreen.dk/kontakt" id="navigation-menu-6" target="_self">Kontakt</a></li><li id="navigation-menu-item-16"><a href="/users/login" id="navigation-menu-16" target="_self">Login</a></li></ul>        	</nav>
+</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+</div>	</header>
+
+	
+	
+<header class="header-wrapper">
+
+    
+</header>
+
+<section class="vmcms-navigation-container-slider vmcms-navigation-container-slider-2"><div style="padding-left:0;padding-right:0;" class="container-fluid px-0">
+	<section id="container-2" class="slider slider--style-1 " style="height:800px;" data-disable-pause-on-hover="false" data-time-per-slide="" data-loop="false">
+        <div class="js-slider-video-wrapper" style="position: relative; display: flex; justify-content: center; align-items: center; width: 100%; max-height: 800px; overflow: hidden; opacity: 1; height: 290.203px;">
+    <video preload="metadata" class="js-slider-video" style="
+        position:absolute;
+        top: 0;
+        left:0;
+        display: block;
+        width: 100%;
+        height:100%;
+        object-fit:cover;
+        opacity:1;
+        " loop="" autoplay="" playsinline="" muted="">
+                    <source src="/uploads/video/boxofgreen_introfilm_compressed.mp4" type="video/mp4">
+                    </video>
+    <div class="section-118 slider--style-1__item">
+        <div class="slider--style-1__item__content__wrapper ">
+            <div class="slider--style-1__item__content width--large ">
+                <h2><span style="font-size: 24px;">Spar både ressourcer og penge på</span></h2>
+<h2>sunde træer</h2>
+<p><strong>BOXofGREEN støtter træets etablering i samarbejde med naturens egne ressourcer.<br>Det betyder færre gartnerbesøg og mindre kunstvanding. Men samtidigt optimale betingelser for vækst.</strong><br><strong>Prisen på vores plantekasser starter fra kr. 2.156,-</strong></p>
+<p><a class="btn btn--normal btn--square--primary btn--square--dark-hover" href="/fordele">få mere at vide</a> <a class="btn btn--normal btn--square--light btn--square--dark-hover" href="/webshop">køb BOXofGREEN</a></p>            </div>
+        </div>
+    </div>
+</div>
+
+
+	</section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-3" style="position: relative; background-color: transparent; padding-top: 60px; padding-bottom: 90px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-sm-10 col-sm-offset-1">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-4  a{text-decoration:none;}</style>
+
+
+<div class="section-4 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <h1 style="text-align: center;"><span style="font-size: 28px;">Vandbesparende plantekasse</span></h1>
+<p>BOXofGREEN er en specialudviklet stenuldsboks som fungerer som et vandreservoir, der kan optage op til 400 liter vand. <br>Så slipper træets ejer stort set for arbejdet med at vande.&nbsp;<br>Siderne i BOXofGREEN-kassen optager nemlig det naturligt overfladevand, der løber til og den suger fugt fra den omgivne jord og forsyner dermed træets hårrødder med den rette mængde ilt og vand. Træets rødder arbejder sig hurtigt ind i stenuldens specialudviklede struktur og sørger for en naturlig, stærk og sund vækst. Så enkelt er det!</p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-sm-10 col-sm-offset-1"><div style="padding: 0% 0% 0% 0%">
+    <p style="display: flex; justify-content: center;"><video width="775" height="520" style="height: auto;" controls="controls" preload="metadata" poster="/app/webroot/uploads/video/video-poster-1.png">
+<source src="/app/webroot/uploads/video/explainer_dk.mp4" type="video/mp4"></video></p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-6" style="position: relative; background-color: rgb(205, 217, 191); padding-top: 90px; padding-bottom: 0px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-sm-10 col-sm-offset-1"><div style="padding: 0% 0% 0% 0%">
+    <h2 style="text-align: center;"><a id="produkter"></a>Vores produkter</h2>
+<p>BOXofGREEN's specialudviklede stenuld kan anvendes til store og små opgaver primært inden for træplantning. <br>Men med fleksibiliteten i BOXofGREEN kan produktet også benyttes i mange andre sammenhænge. <br>Se vores produkter og løsninger her:</p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-brands vmcms-navigation-container-brands-7"><div class="container">
+<section id="container-7" class="brand" style=" padding-top: 15px; padding-bottom: 90px;">
+    <div class="brands-slider owl-carousel owl-loaded owl-drag">
+        	
+    
+	
+    
+	
+    
+	
+    
+	
+    
+	
+    
+    <div class="owl-stage-outer"><div class="owl-stage" style="transform: translate3d(-2139px, 0px, 0px); transition: all; width: 8556px;"><div class="owl-item cloned" style="width: 713px;"><div id="section-191" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-100x60x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 100x60x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/bat_100x60x20-115498e793bc3bddf46c8a22c94b9084.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 100x60x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til træer og bede</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							489,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item cloned" style="width: 713px;"><div id="section-192" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-120x60x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 120x60x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/baa_120_60x20-673c09976a6c4f4b1ce33fe9acb8c25a.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 120x60x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til træer og bede</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							599,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item cloned" style="width: 713px;"><div id="section-193" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/plantemaatte-100x100-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Plantemåtte 100x100 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/matt_boxofgreen_key-c8d1d0172a89adc2b4911a5b60abcab3.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Plantemåtte 100x100 cm.</h2>
+            <p class="product-list__content__top__teaser">Beskytter mod ukrudt og mindsker fordampning</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							124,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item active" style="width: 713px;"><div id="section-10" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsboks-120x120x60-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstboks 120x120x60 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/kasse_100x100_skraa-c60c4fb4f608147f5dd9809d1b689f3d.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstboks 120x120x60 cm.</h2>
+            <p class="product-list__content__top__teaser">Ideel til større træer og optimal etablering</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							3.145,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item" style="width: 713px;"><div id="section-13" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsboks-100x100x60-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstboks 100x100x60 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/kasse_100x100_skraa-c60c4fb4f608147f5dd9809d1b689f3d.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstboks 100x100x60 cm.</h2>
+            <p class="product-list__content__top__teaser">Ideel til mindre træer og begrænset plads</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							2.695,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item" style="width: 713px;"><div id="section-14" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-100x30x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 100x30x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/batt_100x30x20-1a20e54f5bfcf3ea184b7f27d3e519ee.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 100x30x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til hækplanter</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							219,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item" style="width: 713px;"><div id="section-191" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-100x60x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 100x60x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/bat_100x60x20-115498e793bc3bddf46c8a22c94b9084.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 100x60x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til træer og bede</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							489,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item" style="width: 713px;"><div id="section-192" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-120x60x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 120x60x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/baa_120_60x20-673c09976a6c4f4b1ce33fe9acb8c25a.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 120x60x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til træer og bede</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							599,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item" style="width: 713px;"><div id="section-193" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/plantemaatte-100x100-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Plantemåtte 100x100 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/matt_boxofgreen_key-c8d1d0172a89adc2b4911a5b60abcab3.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Plantemåtte 100x100 cm.</h2>
+            <p class="product-list__content__top__teaser">Beskytter mod ukrudt og mindsker fordampning</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							124,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item cloned" style="width: 713px;"><div id="section-10" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsboks-120x120x60-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstboks 120x120x60 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/kasse_100x100_skraa-c60c4fb4f608147f5dd9809d1b689f3d.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstboks 120x120x60 cm.</h2>
+            <p class="product-list__content__top__teaser">Ideel til større træer og optimal etablering</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							3.145,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item cloned" style="width: 713px;"><div id="section-13" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsboks-100x100x60-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstboks 100x100x60 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/kasse_100x100_skraa-c60c4fb4f608147f5dd9809d1b689f3d.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstboks 100x100x60 cm.</h2>
+            <p class="product-list__content__top__teaser">Ideel til mindre træer og begrænset plads</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							2.695,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div><div class="owl-item cloned" style="width: 713px;"><div id="section-14" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.boxofgreen.dk/webshop/stenuldsbatts-100x30x20-cm" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" alt="Vækstbatts 100x30x20 cm." class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/billeder/produkter/final_packs/batt_100x30x20-1a20e54f5bfcf3ea184b7f27d3e519ee.webp">
+            </div>
+    <div class="product-list__content">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2376" style="height: 170.5px;">
+            <h2 class="product-list__content__top__title">Vækstbatts 100x30x20 cm.</h2>
+            <p class="product-list__content__top__teaser">Optimal løsning til hækplanter</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                    Fra                                                <span class="product-list__content__top__price-discount">
+							219,00 Dkr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        <div class="product-list__content__bottom">
+                                    
+                    </div>
+    </div>
+</a>
+
+
+	</div></div></div></div><div class="owl-nav"><div class="owl-prev"></div><div class="owl-next"></div></div><div class="owl-dots disabled"></div></div>
+</section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-138" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 0px; padding-bottom: 0px;"><div class="container"><div id="basalt">
+            <div class="row"><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div style="padding: 0% 0% 0% 0%">
+    <h3>&nbsp;</h3>
+<h3 style="text-align: center;">Hvad er BOXofGREEN lavet af?</h3>
+<p style="text-align: center;"><strong>Og hvorfor er det så ideelt som vækstmedie?</strong><br><br></p>
+<p>Vores stenuld er lavet af den vulkanske bjergart, basaltsten (ligesom den prøve vi har liggende på kontoret)<br>Basalt er naturligt forekommende, nemt at hente og er rigeligt tilgængelig.<br>Ved produktionen opvarmes basalt til omkring 1500 °C, hvor det smelter og derefter spindes til fine fibre, som ligner uld. <br>Disse fibre danner, sammen med en lille smule sammenbindende harpiks, grundlaget for den stenuld, vi bruger i vores vækstmedier hos BOXofGREEN.</p>
+<p>Materialet er ekstremt godt til at optage og holde på vand (faktisk helt op til 97% af BOXofGREEN-batts’enes volumen), og derfor ideelt til at sætte ned omkring træer og buskes rodnet. Her kan de fine hårrødder arbejde sig ind i stenulden og optage den vand og ilt der ligger i fibrene.</p>
+<p>Over tid vil stenulden i jorden langsomt blive nedbrudt til det materiale det nærmest oprindeligt var: småsten og sand. Men til den tid har det nyplantede træ forlængst etableret sig sundt og naturligt.<br><br><img class="img-responsive img-fluid lazyload" style="display: block; margin-left: auto; margin-right: auto;" src="/app/webroot/_resized/img/spacer-2d9fc4e5ee8e3f8721924ee5b67b1604.webp" alt="basalt" width="818" height="587" data-src="/app/webroot/_resized/uploads/billeder/landing/basalt_boxofgreen-c018f5840ba4d070e1895bd0824a2598.webp"></p>
+<p>&nbsp;</p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-8" style="position: relative; background-color: rgb(222, 226, 231); padding-top: 60px; padding-bottom: 90px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-sm-10 col-sm-offset-1">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-15  a{text-decoration:none;}</style>
+
+
+<div class="section-15 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <h2 style="text-align: center;"><span style="font-size: 28px;">&nbsp;5-års vækstgaranti på alle nyplantede træer</span></h2>
+<p>Når du planter nye træer med BOXofGREEN, er det en investering i fremtiden.&nbsp;<br>For at sikre din tryghed og træernes vækst, tilbyder vi en 5-års garanti på ALLE nyplantede træer, når du placerer en ordrer på mere end 10 BOXofGREEN-plantekasser. Garantien dækker træernes sundhed og etablering.&nbsp;Hvis et træ, mod forventning, ikke skulle overleve de første 5 år -&nbsp;trods aftalt trævalg og pleje - planter vi et nyt uden ekstra omkostninger.&nbsp;</p>
+<p>Du får jo altid vores rådgivning med, når træerne skal plantes i BOXofGREEN. Både om etablering og den efterfølgende vedligeholdelse, - det giver træerne de bedste vækstbetingelser.&nbsp;Og med vores garanti får du også sikkerhed for, at dit grønne projekt får den rigtige start og kan udvikle sig til et smukt og varigt element i landskabet.</p>
+<p>Du kan læse mere om garantibetingelserne <a href="/app/webroot/uploads/garantibetingelser/garantibetingelser.pdf" title="Garantibetingelser">her</a>.</p>
+<p><strong><img class="img-responsive img-fluid lazyload" src="" alt="" data-src="/app/webroot/uploads/5_a--rs_garanti_illu.png"></strong></p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-sm-10 col-lg-8 col-sm-offset-1 col-lg-offset-2"><div style="padding: 0% 0% 0% 0%">
+    </div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-62" style="position: relative; padding-top: 0px; padding-bottom: 90px;"><div class="container"><div id="beregner">
+            <div class="row"><div class="col-xs-12 col-sm-10 col-sm-offset-1">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-17  a{text-decoration:none;}</style>
+
+
+<div class="section-17 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <h2 style="text-align: center;"><br>Beregn selv din besparelse</h2>
+<p>Her kan du beregne besparelsen på vanding, når du anvender BOXofGREEN i forhold til traditionel træplantning. <br>Indtast oplysningerne i beregningsmodellen, og få et billede af hvor meget du kan spare i træernes vedligeholdelsesfase.<br>Bemærk at beregneren kun kigger på den økonomiske besparelse. Kontakt os, hvis du også ønsker indsigt i CO2 besparelsen ved at plante træer i BOXofGREEN.</p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12">
+<form method="post" accept-charset="utf-8" id="irrigation-plan-caltulator-form" action="/box-of-green-theme/irrigation-plan/calculate">
+<div class="container">
+    <div class="row">
+        <div class="col-xs-12">
+            <h2 style="color: ">Vandingsplansberegner</h2>
+        </div>
+        <div class="col-xs-12 col-md-6">
+            <div class="form-group">Navn<input type="text" name="name" placeholder="Navn" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__name" aria-required="true"></div><div class="form-group email required">Email<input type="email" name="email" placeholder="Email" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__email" aria-required="true"></div><div class="form-group tel required">Telefonnummer<input type="tel" name="phone" placeholder="Telefonnummer" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__phone" aria-required="true"></div><div class="form-group">Virksomhed<input type="text" name="company" placeholder="Virksomhed" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__company" aria-required="true"></div>        </div>
+        <div class="col-xs-12 col-md-6">
+            <div class="form-group number required">Hvor mange gange vander du pr. år ved nyplantning af træer?<input type="number" name="perYear" placeholder="Vandinger per år" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__irrigations-per-year" min="1" max="18" aria-required="true"></div><div class="form-group number required">Hvor mange år vander du ved nyplantning af træer?<input type="number" name="years" placeholder="Antal år" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__years" min="1" max="5" aria-required="true"></div><div class="form-group number required">Hvad koster eller betaler du for vanding, pr. vanding pr. træ?<input type="number" name="pricePerTree" placeholder="Vandingspris pr træ" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__price-per-tree" min="50" max="500" aria-required="true"></div><div class="form-group number required">Hvor mange træer skal der plantes?<input type="number" name="numberOfTrees" placeholder="Antal træer" required="required" class="form-control form--standard__textbox" id="irrigation-plan-caltulator__number-of-trees" min="1" max="10000" aria-required="true"></div>        </div>
+        <div class="row">
+            <div class="col-xs-12" style="display: flex; justify-content: end;">
+                <div class="checkbox"><label> <input type="hidden" name="tos" value="0"><label for="tos"><input type="checkbox" name="tos" value="1" required="required" id="tos" aria-required="true">Jeg accepterer <a href="/fortrolighedspolitik" target="_blank">fortrolighedspolitikken</a></label></label></div>            </div>
+            <div class="col-xs-12">
+                <div class="submit"><input type="submit" class="btn btn-primary js-calculate-irreigation-price" value="Beregn"></div>            </div>
+        </div>
+    </div>
+
+    <div id="irrigation-plan-results" style="padding-top: 40px; display: none;">
+
+    </div>
+</div>
+
+</form>
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-10" style="position: relative; background-color: rgb(134, 150, 128); padding-top: 60px; padding-bottom: 90px;"><div class="container"><div id="faq">
+            <div class="row"><div class="col-xs-12 col-lg-2 col-lg-offset-1">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-21  a{text-decoration:none;}</style>
+
+
+<div class="section-21 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <h2>FAQ</h2>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-19">
+		<a href="#accordion-collapse-19" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-19">
+            Hvor tit skal man vande BOXofGREEN boksen?		</a>
+	</div>
+	<div id="accordion-collapse-19" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-19">
+		<div class="panel-body accordion__panel__body">
+            <p>Afhænger lidt af vejret, men 3 til 5 gange første vækstår. 2 til 3 gange andet vækstår.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-20">
+		<a href="#accordion-collapse-20" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-20">
+            Er opbinding nødvendigt?		</a>
+	</div>
+	<div id="accordion-collapse-20" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-20">
+		<div class="panel-body accordion__panel__body">
+            <p>Afhænger lidt af trætype: Træer med stor krone og meget tæt løv kan have brug for opbinding i 2 år.</p>
+<p>Ved andre trætyper kan opbindingen fjernes efter første år.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-22">
+		<a href="#accordion-collapse-22" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-22">
+            Kan man nøjes med at sætte en BOXofGREEN kasse ned uden at lave jordforbedringer?		</a>
+	</div>
+	<div id="accordion-collapse-22" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-22">
+		<div class="panel-body accordion__panel__body">
+            <p>Ja, det kan man sagtens, alle hårrødder har så meget kraft med sig fra stenulden, at de uden besvær vokser ud i den omkringliggende jord.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-23">
+		<a href="#accordion-collapse-23" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-23">
+            Hvad hvis der ikke er plads til hele boksen?		</a>
+	</div>
+	<div id="accordion-collapse-23" class="panel-collapse accordion-10 accordion__panel__body__wrapper collapse" data-group=".accordion-10" role="tabpanel" aria-labelledby="accordion-heading-23">
+		<div class="panel-body accordion__panel__body">
+            <p>Så er 2 eller 3 vækstbatts bedre end slet ikke nogen.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-24">
+		<a href="#accordion-collapse-24" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-24">
+            Kan man bruge BOXofGREEN løsning på eksisterende træer, hvis de har vækstudfordringer?		</a>
+	</div>
+	<div id="accordion-collapse-24" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-24">
+		<div class="panel-body accordion__panel__body">
+            <p>Ja, BOXofGREEN kan graves ned i stjerneform ud fra stammen, hvor de så kan virke både som vandingselement, men også vækstforbedring.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-25">
+		<a href="#accordion-collapse-25" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-25">
+            Hvad sker der med træet over tid, hvis man kun har komprimeret sand og grus på yderside af BOXofGREEN boksen?		</a>
+	</div>
+	<div id="accordion-collapse-25" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-25">
+		<div class="panel-body accordion__panel__body">
+            <p>Træet vokser videre, der findes utrolig mange træer som vokser i komprimeret sandjord</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-26">
+		<a href="#accordion-collapse-26" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-26">
+            Kan man sætte vækstboksen ned meget tidligere end man planter træet?		</a>
+	</div>
+	<div id="accordion-collapse-26" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-26">
+		<div class="panel-body accordion__panel__body">
+            <p>Det er en fordel at sætte vækstboksen ned så tidligt som muligt, så jorden kan sætte sig.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-27">
+		<a href="#accordion-collapse-27" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-27">
+            Kan man bruge BOXofGREEN boksen på skråninger?		</a>
+	</div>
+	<div id="accordion-collapse-27" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-27">
+		<div class="panel-body accordion__panel__body">
+            <p>Meget nemt, boksen indbygges i skråningen så den står vandret og der tilskæres en højere bagvæg.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-181">
+		<a href="#accordion-collapse-181" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-181">
+            Kan man bruge den specialudviklede stenuld til andre løsninger?		</a>
+	</div>
+	<div id="accordion-collapse-181" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-181">
+		<div class="panel-body accordion__panel__body">
+            <p>Ja, kan bruges mange steder. F.eks i regnbede hvor de sættes sammen i større enheder.</p>
+<p>Ring på 71 91 7878, hvis du har en udfordring og vil høre om vores produkter kan hjælpe.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-lg-8 col-sm-offset-3"><div class="panel panel-default accordion__panel" style=" margin-top: 0px;  margin-bottom: 0px;">
+	<div class="panel-heading accordion__panel__heading" role="tab" id="accordion-heading-185">
+		<a href="#accordion-collapse-185" class="panel-title accordion__panel__link" role="button" data-toggle="collapse" aria-expanded="false" aria-controls="accordion-collapse-185">
+            Hvor mange størrelser findes der?		</a>
+	</div>
+	<div id="accordion-collapse-185" class="panel-collapse accordion-faq-list accordion__panel__body__wrapper collapse" data-group=".accordion-faq-list" role="tabpanel" aria-labelledby="accordion-heading-185">
+		<div class="panel-body accordion__panel__body">
+            <p>Vi lagerfører flere størrelser, men kan derudover tilpasse størrelser til hver enkelt opgave hvor det ønskes.</p>
+<p>Ring på 71 91 7878, hvis du har en udfordring og vil høre om vores produkter kan hjælpe.</p>		</div>
+	</div>
+</div>
+</div><div class="col-xs-12 col-sm-9 col-sm-offset-3 col-lg-offset-2">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-32  a{text-decoration:none;}</style>
+
+
+<div class="section-32 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <p>ØVRIGE SPØRGSMÅL: kontakt os på tlf: <strong><a style="color: white;" href="tel:+4571917878">+45 71 91 78 78&nbsp;</a></strong></p>	</div>
+
+
+</div>
+
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-11" style="position: relative; background-color: rgb(205, 217, 191); padding-top: 90px; padding-bottom: 90px;"><div class="container"><div id="succeshistorie">
+            <div class="row"><div class="col-xs-12 col-md-10 col-md-offset-1">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-28  a{text-decoration:none;}</style>
+
+
+<div class="section-28 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <h2 style="text-align: center;">BOXofGREEN - en Succeshistorie</h2>
+<p>BOXofGREEN er med i træplantningsinitiativer over hele landet. Vores løsning fungerer både i byområder og på landet. Og bidrager dermed til grønnere og sundere omgivelser for både mennesker og dyr. Her er et lille udpluk af de opgaver vi har været med på.</p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-sm-4">
+<div id="section-29" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/referencer" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" class="img-responsive  lazyload" alt="Fokus på bæredygtighed, natur og vand." width="1000" height="1000" data-src="/app/webroot/_resized/uploads/koge_small-67b10c369aae5768491ebb0b010796a9.webp">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  bottom-left">
+            <h3 style="text-align: center;">Køge kommune</h3>
+<p style="text-align: center;">Fokus på bæredygtighed, natur og vand. Og en smuk række vejtræer.</p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4">
+<div id="section-30" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/referencer" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" class="img-responsive  lazyload" alt="vejle hjælp til store træer " width="1000" height="1000" data-src="/app/webroot/_resized/uploads/vejle_small-16405f92e1a5159ab6b6fd69335c92fc.webp">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  bottom-left">
+            <h3 style="text-align: center;">Vejle kommune</h3>
+<p style="text-align: center;">Hjælp til store træer, der døjer med dårlige vækstforhold</p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4">
+<div id="section-31" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/referencer" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-23cb8fbf7ecc58e707a4bc0392cb256b.webp" class="img-responsive  lazyload" alt="sund vækst ved hækplantning" width="1000" height="1000" data-src="/app/webroot/_resized/uploads/kokkedal_small-cefe8c1fca86e643b3a6634e294733cd.webp">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  bottom-left">
+            <h3 style="text-align: center;">KOKKEDAL</h3>
+<p style="text-align: center;">Vores stenuldskassetter sikrer også en sund vækst, når der skal plantes hæk.</p>            		</div>
+	</div>
+</div>
+
+</div></div>        </div>
+
+</div></section>
+<footer class="footer-wrapper">
+
+    
+</footer>
+
+	<footer class="footer-wrapper">
+		<div class="container" style="">
+<div class="row">
+    <div class="col-xs-12 widget-widget-overskrift widget-groupwidget-standard">
+<h3>Hold dig opdateret, skriv dig op til vores nyhedsbrev</h3></div><div class="col-xs-12 col-lg-6 widget-widget-tekstfelt-nyhedsbrev widget-groupwidget-standard">
+<p>Skriv dig op til vores newsletter. Og bliv up-to-date med udviklingen både hos os og inden for træplantning generelt.</p></div><div class="col-xs-12 col-lg-6 widget-widget-formular-nyhedsbrev widget-groupwidget-form">
+
+<div class="form--standard">
+    <form method="post" accept-charset="utf-8" id="groupwidget-8-form-1" action="/"><input type="hidden" name="form_template_option_id" value="1"><div class="hidden d-none">Efterlad følgende felt tom<div class="form-group">Tjekker<input type="text" name="tjekker" id="tjekker"></div></div>    <div class="row"><div class="col-xs-12 col-lg-6"><div class="form-group"><input type="text" name="fornavn" placeholder="Fornavn*" required="required" data-validity-message="[Fornavn] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="fornavn" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12 col-lg-6"><div class="form-group"><input type="text" name="efternavn" placeholder="Efternavn*" required="required" data-validity-message="[Efternavn] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="efternavn" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12"><div class="form-group email required"><input type="email" name="eMail" placeholder="Din E-mail*" required="required" data-validity-message="[E-mail] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="email" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12"><div class="form-group security-question required"><input type="security-question" name="hvadEr22SkrivMedBogstaver" placeholder="Hvad er 2+2 skriv med bogstaver" required="required" data-validity-message="[Hvad er 2+2 skriv med bogstaver] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="hvader22skrivmedbogstaver" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12 col-lg-9"><div class="checkbox"><label> <input type="hidden" name="accept" value="0" class="form-control form--standard__textbox  "><label for="accept"><input type="checkbox" name="accept" value="1" placeholder="" required="required" data-validity-message="[accept] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="accept"><p>Jeg accepterer at BOXofGREEN må bruge mine indtastede oplysninger til at sende mig opdateringer og nyhedsbreve *</p></label></label></div></div><div class="col-xs-12 col-lg-3"><div class="submit"><input type="submit" name="" placeholder="" empty="send" id="send" value="send" class="btn btn--large btn--square btn--square--primary"></div></div></div>    </form></div>
+</div></div>
+</div><div class="container-fluid px-0" style="padding-left:0;padding-right:0;">
+<div class="row">
+    <div class="col-xs-12 widget-widget-overskrift widget-groupwidget-standard">
+<h2 style="text-align: center;"><a id="kontakt-os"></a>Kontakt os</h2></div><div class="col-xs-12 col-md-6 widget-widget-tekstfelt widget-groupwidget-standard">
+<h3 style="text-align: left;">Har du et projekt i tankerne?</h3>
+<p>Mangler du inspiration til et projekt er du velkommen til at kontakte os. <br>Og selvom vores kerneforretning er træplantning, kan vi meget mere end det. Fleksibiliteten i vores produkter og vores egen nysgerrighed på nye muligheder og løsninger, sætter vi gerne i spil sammen med dygtige samarbejdspartnere.</p></div><div class="col-xs-12 col-md-6 widget-widget-formular widget-groupwidget-form">
+
+<div class="form--standard">
+    <form method="post" accept-charset="utf-8" id="groupwidget-13-form-2" action="/"><input type="hidden" name="form_template_option_id" value="2" class="form-control form--standard__textbox  "><div class="hidden d-none">Efterlad følgende felt tom<div class="form-group">Tjekker<input type="text" name="tjekker" id="tjekker" class="form-control form--standard__textbox  "></div></div>    <div class="row"><div class="col-xs-12 col-lg-6"><div class="form-group"><input type="text" name="navn" placeholder="Fornavn*" required="required" data-validity-message="[Fornavn] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="navn" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12 col-lg-6"><div class="form-group"><input type="text" name="efternavn" placeholder="Efternavn*" required="required" data-validity-message="[Efternavn] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="efternavn" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12 col-sm-6"><div class="form-group"><input type="text" name="telefon" placeholder="Telefon*" required="required" data-validity-message="[Telefon] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="telefon" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12 col-sm-6"><div class="form-group email required"><input type="email" name="mail" placeholder="E-mail*" required="required" data-validity-message="[Mail] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="mail" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12"><div class="form-group"><input type="text" name="virksomhed" placeholder="Virksomhed" id="virksomhed" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12"><div class="form-group"><textarea name="besked" placeholder="Besked*" required="required" data-validity-message="[Besked] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="besked" rows="5" class="form-control form--standard__textarea   "></textarea></div></div><div class="col-xs-12"><div class="form-group security-question required"><input type="security-question" name="hvadEr22SkrivMedBogstaver" placeholder="Hvad er 2+2 skriv med bogstaver" required="required" data-validity-message="[Hvad er 2+2 skriv med bogstaver] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="hvader22skrivmedbogstaver" value="" class="form-control form--standard__textbox  "></div></div><div class="col-xs-12"><div class="checkbox"><label> <input type="hidden" name="jegAcceptererAHrefFortrolighedspolitikTargetblankFortrolighedspolitikkenA" value="0" class="form-control form--standard__textbox  "><label for="jegacceptererahreffortrolighedspolitiktargetblankfortrolighedspolitikkena"><input type="checkbox" name="jegAcceptererAHrefFortrolighedspolitikTargetblankFortrolighedspolitikkenA" value="1" placeholder="" required="required" data-validity-message="[Jeg accepterer &amp;lt;a href=&amp;quot;/fortrolighedspolitik&amp;quot; target=&amp;quot;_blank&amp;quot;&amp;gt;fortrolighedspolitikken&amp;lt;/a&amp;gt;] mangler at blive udfyldt" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" oninput="this.setCustomValidity('')" id="jegacceptererahreffortrolighedspolitiktargetblankfortrolighedspolitikkena">Jeg accepterer <a href="/fortrolighedspolitik" target="_blank">fortrolighedspolitikken *</a></label></label></div></div><div class="col-xs-12"><div class="submit"><input type="submit" name="" placeholder="" empty="Send" id="send" value="Send" class="btn btn--large btn--square btn--square--primary"></div></div></div>    </form></div>
+</div></div>
+</div><div class="container-fluid px-0" style="padding-left:0;padding-right:0;"><div class="footer__main" style="padding-top: 60px; padding-bottom: 60px; background-color: #ffffff; color: #000000;">
+	<div class="container">
+		<div class="row">
+            <div class="col-xs-12 col-md-3 widget-widget-betalingsmuligheder widget-groupwidget-payment-cards-topbar">
+
+<ul class="payment-cards">
+    		<li class="payment-cards__item">
+            <img src="" alt="" class="lazyload" data-src="/app/webroot/_resized/BoxOfGreenTheme/webroot/img/payment-icon/dk-kort-091f3771bdf5bbb6ec80bbafddfb3d8c.webp">		</li>
+
+    
+    		<li class="payment-cards__item">
+            <img src="" alt="" class="lazyload" data-src="/app/webroot/_resized/BoxOfGreenTheme/webroot/img/payment-icon/visa-kort-9353f18be25c6d9c11219f91105929c7.webp">		</li>
+    
+    
+    </ul>
+</div><div class="col-xs-12 col-md-6 widget-widget-logo widget-groupwidget-logo-footer"><a href="https://www.boxofgreen.dk/"><img src="" class="logo lazyload" alt="" data-src="/app/webroot/_resized/uploads/logo_bog_payoff-b21ceb5ed1279abc8733305f20defabf.webp"></a>    </div><div class="col-xs-12 col-md-3 widget-widget-some widget-groupwidget-socialmedia">
+<ul class="socialmedia ">
+    			<li class="socialmedia__item">
+				<a class="socialmedia__item__link fab fa-facebook-f" href="https://www.facebook.com/profile.php?id=61560593199726" target="_blank" rel="noopener"></a>
+			</li>
+            			<li class="socialmedia__item">
+				<a class="socialmedia__item__link fab fa-linkedin-in" href="https://www.linkedin.com/company/boxofgreen/" target="_blank" rel="noopener"></a>
+			</li>
+            </ul>
+</div><div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 col-md-offset-2 col-lg-offset-3 widget-widget-adresse-1 widget-groupwidget-standard">
+<p style="text-align: left;"><strong>SJÆLLAND OG ØERNE</strong><br>Grønhøjgårdsvej 6, 3200 Helsinge&nbsp;<br><a href="tel:+4571917878">tlf: +45 71 91 78&nbsp;78</a></p></div><div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 col-lg-offset-1 widget-widget-adresse-2 widget-groupwidget-standard">
+<p style="text-align: left;"><strong>JYLLAND OG FYN</strong><br>Ånumvej 28,&nbsp;6900 Skjern<br><a href="tel:+4571917878">tlf: +45 71 91 78&nbsp;78</a></p></div><div class="col-xs-12 widget-widget-links widget-groupwidget-standard">
+<ul>
+<li><a href="/om-os/faq">FAQ</a></li>
+<li><a href="/fortrolighedspolitik">Fortrolighedspolitik</a></li>
+<li><a href="/salgs-og-leveringsbetingelser">Salgs- og leveringsbetingelser</a></li>
+<li>CVR: DK44048973</li>
+<li>EUIPO Patent:&nbsp;015024470-0001 / 015068454-0001</li>
+</ul></div>		</div>
+	</div>
+</div>
+</div>	</footer>
+</div>
+
+<div class="hidden">
+    <div style="display: none;"></div>
+</div>
+
+<script src="/app/plugins/BoxOfGreenTheme/webroot/js/scripts.min.js?timestamp=1762762940"></script><div id="js-modal-link" class="modal fade" tabindex="-1" role="dialog"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button><h4 class="modal-title"></h4></div><div class="modal-body clearfix"></div></div></div></div><script>
+        var changeCurrent = true;
+    var isShown       = false;
+
+    //Show video when random given time is set
+    $('.js-slider-video').on('timeupdate', function () {
+        //Make sure we have changed the current time first
+        if (changeCurrent == false && !isShown) {
+            isShown = true;
+            $(this).parent().css('opacity', '1');
+        }
+    });
+
+    //Set the currentTime to random
+    $('.js-slider-video').on('canplay', function (e) {
+        if (changeCurrent) {
+            changeCurrent    = false;
+            //Start video at random point
+            var duration     = this.duration - (this.duration / 5)
+            this.currentTime = Math.floor(Math.random() * duration);
+        }
+    });
+    
+    //Pause slider when playing video
+    $(".js-slider-video").on("play", function (e) {
+        $(this).parents('.owl-carousel').trigger('stop.owl.autoplay');
+    });
+
+    //Resumse slider when playing video
+    $(".js-slider-video").on("pause", function (e) {
+        $(this).parents('.owl-carousel').trigger('play.owl.autoplay');
+    });
+</script><script>
+		var containerclass = 'vmcms-navigation-container-default-3';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: 'transparent',
+			paddingTop     : '60px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-6';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#cdd9bf',
+			paddingTop     : '90px',
+			paddingBottom  : '0px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	$(document).ready(function () {
+		var $slider = $('#container-7 .brands-slider');
+		if ($slider.length && $slider.children().length > 1) {
+			if (!$slider.hasClass('owl-carousel')) {
+				$slider.addClass('owl-carousel');
+			}
+
+			$slider.owlCarousel({
+				nav          : true,
+				navText           : ['&#xf104;', '&#xf105;'],
+				dots         : false,
+                loop         : true,
+				autoplay     : false,
+				autoplaySpeed: 1000,
+				responsive   : {
+					0   : {items: 1},
+					480 : {items: 1},
+					768 : {items: 2},
+					992 : {items: 3},
+					1200: {items: 3}
+				}
+			});
+		}
+	});
+</script><script>
+		var containerclass = 'vmcms-navigation-container-default-138';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '0px',
+			paddingBottom  : '0px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-8';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#dee2e7',
+			paddingTop     : '60px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+    let formSubmitButton = document.querySelector('.js-calculate-irreigation-price');
+    let numberFormat     = new Intl.NumberFormat('da-DK');
+
+    formSubmitButton.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        let form = document.querySelector('#irrigation-plan-caltulator-form');
+        form.reportValidity();
+
+        if (!form.reportValidity()) {
+            return;
+        }
+
+        fetch('/box-of-green-theme/irrigation-plan/calculate', {
+            method: 'POST',
+            body  : new FormData(form),
+        })
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('irrigation-plan-results').style.display = '';
+                document.getElementById('irrigation-plan-results').innerHTML = html;
+            });
+    })
+</script><script>
+		var containerclass = 'vmcms-navigation-container-default-62';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '',
+			paddingTop     : '0px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-10';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#869680',
+			paddingTop     : '60px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-11';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#cdd9bf',
+			paddingTop     : '90px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script>
+
+<div class="js-gdpr-content">
+
+
+<div class="vm-gdpr vm-gdpr-design-1" style="">
+    <div class="container-fluid vm-gdpr__wrapper" role="dialog" aria-label="GDPR samtykke popup" aria-describedby="gdpr-desc" aria-hidden="false" tabindex="0">
+        <div class="row">
+            <div class="col-12 col-xs-12 vm-gdpr__logo">
+                <img src="/app/webroot/_resized/uploads/logo/logo_bog-801d755d2302f98c52a7945c27c3e2ac.webp" class="vm-gdpr__logo__image lazyloaded" alt="" width="300" data-src="/app/webroot/_resized/uploads/logo/logo_bog-801d755d2302f98c52a7945c27c3e2ac.webp">            </div>
+            <div class="col-12 col-xs-12 vm-gdpr__text">
+                <span id="gdpr-desc">
+                    Dette websted benytter egne og tredjeparters cookies for at fungere, analysere din brug af vores produkter og tjenester, hjælpe med vores salgsfremmende og marketingsmæssige indsats og levere indhold fra tredjeparter.                    &nbsp;
+                    <a rel="nofollow" href="/fortrolighedspolitik" class="vm-gdpr__text-link" title="Læs vores cookiepolitik">
+                        <u>Læs mere</u>
+                    </a>
+                </span>
+            </div>
+
+            <div class="vm-gdpr__options">
+                <div class="vm-gdpr__options__link">
+                    <button class="vm-gdpr__options__link-link" type="button" aria-label="Åbn cookie indstillinger">
+                        Cookie indstillinger                    </button>
+                </div>
+                <button type="button" class="btn btn-wide vm-gdpr__options__btn vm-gdpr__options__btn--outline js-decline-cookies" aria-label="Accepter kun nødvendige cookies">
+                    Kun nødvendige cookies                </button>
+                <button type="button" class="btn vm-gdpr__options__btn js-accept-cookies" aria-label="Accepter alle cookies">
+                    Accepter alle cookies                </button>
+            </div>
+        </div>
+    </div>
+    <div class="vm-gdpr__overlay" aria-hidden="true"></div>
+</div>
+
+
+<div class="vm-gdpr__settings__wrapper" style="display:none;">
+    <div class="vm-gdpr__settings__bg"></div>
+    <div class="vm-gdpr__settings" role="dialog" aria-label="GDPR cookie indstillinger popup" aria-hidden="true" tabindex="0">
+        <div class="col-12 col-xs-12 vm-gdpr__logo">
+            <img src="" class="vm-gdpr__logo__image lazyload" alt="" height="50" data-src="/app/webroot/_resized/uploads/logo/logo_bog-11c52d5369b085ae576475905075b0b9.webp">        </div>
+
+        <div class="vm-gdpr__line"></div>
+
+        <form method="post" accept-charset="utf-8" action="/gdpr/widgets/save">        <div class="vm-gdpr__settings__tabs__content">
+            <div class="vm-gdpr__settings__tabs">
+                <button type="button" data-tab="info" class="vm-gdpr__settings__tabs__tab vm-gdpr__settings__tabs__tab--info active" aria-label="Læs om hvad cookies er">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Om cookies</span>
+                </button>
+
+
+                <div id="tab-info" class="vm-gdpr__settings__tabs__content__tab active">
+                    <p style="font-size: 24px; font-weight: bold;">Hvad er cookies?</p>
+                    <p>En cookie er en fil, som browseren lægger på din computer. Den gør det muligt at genkende din computer, og huske valg du tidligere har truffet på hjemmesiden. En cookie kan ikke sprede computervirus eller andre skadelige programmer. Cookies sletter sig selv efter et vist antal måneder (kan variere), men de fornyes efter hvert besøg. Cookien kan ikke se, hvem du er, hvad du hedder, hvor du bor eller om computeren bruges af en eller flere personer. Hvis du giver personlige oplysninger til en hjemmeside, så kan en cookie dog anvendes til at huske dig til næste gang du besøger hjemmesiden.</p>
+                    <br>
+                    <p>Klik på menupunkterne til venstre for at læse om de forskellige cookies og slå kategorier af cookies til eller fra.</p>
+
+                                            <a rel="nofollow" href="/fortrolighedspolitik" class="vm-gdpr__text-link" title="Læs vores cookiepolitik">
+                            <u>Læs mere</u>
+                        </a>
+                                    </div>
+                <div class="vm-gdpr__line vm-gdpr__line--top"></div>
+
+                                                        <button type="button" data-tab="0" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Tekniske cookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Tekniske cookies</span>
+                    </button>
+
+                    <div id="tab-0" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox disabled">
+                                                        <label for="vm-gdpr-checkbox-0" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Tekniske cookies er slået til" aria-disabled="true" aria-checked="true" data-off-text="Tekniske cookies er slået fra" data-on-text="Tekniske cookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[function]" value="1" tabindex="-1">
+                                    <input type="checkbox" checked="checked" name="vm-gdpr[function]" id="vm-gdpr-checkbox-0" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Tekniske cookies</p>
+                        <p>Tekniske Cookies er nødvendige for, at langt de fleste hjemmesider fungerer, som de skal. De sørger eks. for, at du ikke hele tiden ryger af den hjemmeside du besøger.&nbsp;</p><p>Tekniske cookies er nødvendige, og er altid slået til.</p>                        <br>
+
+                                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hjemmeside</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            appCurrentDomainId - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer id'en på nuværende domæne, som bliver brugt til at styre sproget                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vmcms - 7 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Hjemmesiden bruger denne cookie til at identificere den besøgende, på tværs af sider, under besøget.                                        </p>
+                                    </div>
+                                                                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                lastHash                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            lastHash - 1 dag                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer den sidste hash værdi i urlen
+                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                Ønskeliste                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            ShopWishlist_UserUUID - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie bruges af systemet for at huske din ønskeliste                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Webshop</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            Shop_UserUUID - 1 md                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Beskriver den unikke kurv                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cookie-indstillinger</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vm-gdpr - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bruges til at huske de valg der tages under Cookie-Indstillinger.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vm-gdpr-accept - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Angiver om cookie-indstillinger er blevet gennemgået / accepteret.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Wix</h4>
+                                                                            <a href="https://da.wix.com/about/privacy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Wix privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            svSession - 6 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Identifies unique visitors and tracks their sessions on the website.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cloudfare</h4>
+                                                                            <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Cloudfare privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __cf_bm - 30 minutter                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Hjælper med at håndtere indgående trafik, der matcher kriterier for bots.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _cfuvid - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Skelner mellem individuelle brugere, der deler samme IP-adresse.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">HubSpot</h4>
+                                                                            <a href="https://legal.hubspot.com/privacy-policy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om HubSpot privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __hssrc - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bestemmer, om besøgende har genstartet deres browser.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __hstc - 13 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Sporer besøgende på et websted over tid.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hotjar</h4>
+                                                                            <a href="https://www.hotjar.com/legal/policies/privacy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Hotjar privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            customerCookie - 30 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Husker om brugeren er privat eller erhvervskunde                                        </p>
+                                    </div>
+                                                                                                        </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="1" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Statistikcookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Statistikcookies</span>
+                    </button>
+
+                    <div id="tab-1" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-1" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Statistikcookies er slået fra" aria-checked="false" data-off-text="Statistikcookies er slået fra" data-on-text="Statistikcookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[statistic]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[statistic]" id="vm-gdpr-checkbox-1" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Statistikcookies</p>
+                        <p>Statistikcookies hjælper udviklere til at optimere hjemmesiden, ved at indsamle oplysninger om hvilke sider der er mest populære, og hvilke sider der tilsyneladende ikke falder i brugernes smag. Dermed kan hjemmesiden og brugervenligheden forbedres.</p><p>Statistikcookies bruges også til at indsamle generel besøgsstatistik gennem simpel optælling.</p><p>De har oftest ingen eller meget lille betydning for din privatsfære, da de ikke registrerer, hvad der søges efter på andre hjemmesider.</p>                        <br>
+
+                                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Google Analytics</h4>
+                                                                            <a href="https://business.safety.google/privacy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Google Analytics privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _ga - 2 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie fra Google bruges til overvågning af trafik på vores hjemmeside og sporing af hver besøgendes antal besøg, tidspunktet for det første besøg, tidligere besøg og det aktuelle besøg.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _ga_* - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bliver brugt til at optælle og gemme antallet af sidevisninger                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">HubSpot</h4>
+                                                                            <a href="https://legal.hubspot.com/privacy-policy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om HubSpot privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            hubspotutk - 13 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Sporer en besøgendes identitet og bruges til at analysere webtrafik og kontaktformularer.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Stape</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __hssc - 30 minutes                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Registrerer session-aktivitet for at vide, hvornår sessionsantallet og tidsstempler i __hstc skal opdateres.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Microsoft</h4>
+                                                                            <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Microsoft privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            MicrosoftApplicationsTelemetryDeviceId - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Tildeler en unik enheds-ID for at overvåge, hvordan brugere interagerer med Microsoft-applikationer, hvilket hjælper med at forbedre ydeevne og pålidelighed.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            MicrosoftApplicationsTelemetryFirstLaunchTime - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Registrerer tidspunktet for din første interaktion med applikationen til overvågning af ydeevne.                                        </p>
+                                    </div>
+                                                                                                        </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="2" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Markedsføringscookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Markedsføringscookies</span>
+                    </button>
+
+                    <div id="tab-2" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-2" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Markedsføringscookies er slået fra" aria-checked="false" data-off-text="Markedsføringscookies er slået fra" data-on-text="Markedsføringscookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[marketing]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[marketing]" id="vm-gdpr-checkbox-2" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Markedsføringscookies</p>
+                        <p>Markedsføringscookies anvendes i kommercielt henseende til at målrette annoncer til dig.</p><p>De indsamler oplysninger om din færden på de enkelte hjemmesider, og danner dermed et overblik over interesser, vaner og aktiviteter, der kan anvendes til at vise relevante annoncer.</p>                        <br>
+
+                                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Facebook</h4>
+                                                                            <a href="https://www.facebook.com/privacy/policy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Facebook privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _fbp - 90 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bruges til at adskille og spore unikke brugere.
+                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _fbc - 90 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Når en bruger ankommet til websitet fra annonce med fbclid i URL                                        </p>
+                                    </div>
+                                                                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                _gcl_au                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _gcl_au - 3 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Formålet med denne cookie er at optimere funktionaliteten på hjemmesiden                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">LinkedIn</h4>
+                                                                            <a href="https://dk.linkedin.com/legal/privacy-policy?trk=homepage-basic_footer-privacy-policy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om LinkedIn privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _uetvid - 13 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bruges til at tracke og gemme besøg på tværs af websider                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            li_fat_id - 30 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Opfanger LinkedIn-annonceklik-ID for at spore konverteringer, retargete brugere og analysere annoncepræstationer.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Bing Ads</h4>
+                                                                            <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Bing Ads privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _uetsid - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie sættes af Bing. Formål er at spore konverteringer på tværs af hjemmesiden.                                        </p>
+                                    </div>
+                                                                                                        </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="3" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Personaliserede cookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Personaliserede cookies</span>
+                    </button>
+
+                    <div id="tab-3" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-3" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Personaliserede cookies er slået fra" aria-checked="false" data-off-text="Personaliserede cookies er slået fra" data-on-text="Personaliserede cookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[personal]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[personal]" id="vm-gdpr-checkbox-3" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Personaliserede cookies</p>
+                        <p>Personaliserede cookies indsamler oplysninger om din færden på hjemmesiden, og kan hjælpe med at foreslå andre sider, nyheder eller produkter for dig, baseret på de ting du har vist interesse.&nbsp;</p><p>Personaliserede cookies anvendes ikke til markedsføring andre steder på nettet.</p>                        <br>
+
+                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                            </div>
+                                            </div>
+                    <div class="vm-gdpr__line"></div>
+                            </div>
+        </div>
+
+        <input type="hidden" name="vm-gdpr-accept" id="vm-gdpr-accept" value="true">        <div class="vm-gdpr__settings__bottom">
+            <div class="vm-gdpr__settings__bottom__btns">
+                <button class="vm-gdpr__btn vm-gdpr__btn--outline vm-gdpr__settings__close" type="button" aria-label="Luk indstillinger">
+                    Luk indstillinger                </button>
+                <button type="submit" class="vm-gdpr__btn vm-gdpr__settings__save" aria-label="Gem cookie-indstillinger">Gem cookie-indstillinger</button>
+            </div>
+            <p class="vm-gdpr__settings__bottom__copyright"></p>
+        </div>
+        </form>    </div>
+</div>
+
+
+
+<script>
+    var GdprWidget = {
+        $settingsWrapper        : document.querySelector('.vm-gdpr__settings__wrapper'),
+        $hideSettings           : document.querySelectorAll('.vm-gdpr__settings__close,.vm-gdpr__settings__bg'),
+        $acceptAndDeclineButtons: document.querySelectorAll('.js-accept-cookies,.js-decline-cookies,.vm-gdpr__settings__save'),
+        $tabs                   : document.querySelectorAll('.vm-gdpr__settings__tabs__tab'),
+        $tabsCheckboxes         : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox input'),
+        $tabsCheckboxLabels     : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label'),
+        $settingsLinks          : document.querySelectorAll('.vm-gdpr__settings__link,.vm-gdpr__options__link-link'),
+        $gdprPopup              : document.querySelector('.vm-gdpr'),
+        $gdprPopupWrapper       : document.querySelector('.vm-gdpr__wrapper'),
+        previousActiveElement   : null,
+        focusableElementsString : 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        utilities               : {
+            removeClass: function (elements, classToRemove) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].classList.remove(classToRemove);
+                }
+            },
+            addEvent   : function (elements, eventType, callback) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].addEventListener(eventType, callback)
+                }
+            }
+        },
+        showGdprBar: function () {
+            GdprWidget.previousActiveElement = document.activeElement;
+            GdprWidget.$gdprPopup.style.display = '';
+            GdprWidget.$gdprPopupWrapper.setAttribute('aria-hidden', 'false');
+
+            let scrollY = window.scrollY;
+			GdprWidget.focusFirstElement(GdprWidget.$gdprPopup);
+            window.scrollTo(0, scrollY);
+
+        },
+        hideGdprBar: function () {
+            GdprWidget.$gdprPopup.style.display = 'none';
+            GdprWidget.$gdprPopupWrapper.setAttribute('aria-hidden', 'true');
+            if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+
+            if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+        },
+        init                    : function () {
+            this.showGdprBar();
+
+            this.utilities.addEvent(this.$settingsLinks, 'click', this.showSettings);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'click', this.saveChoice);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    GdprWidget.saveChoice.call(this, event);
+                }
+            });
+            this.utilities.addEvent(this.$tabs, 'click', this.activeSettingsTab);
+            this.utilities.addEvent(this.$tabs, 'keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    GdprWidget.activeSettingsTab.call(this, event);
+                }
+            });
+            this.utilities.addEvent(this.$tabsCheckboxes, 'change', this.toggleButtonText);
+            this.utilities.addEvent(this.$hideSettings, 'click', this.hideSettings);
+            this.utilities.addEvent(this.$tabsCheckboxLabels, 'keydown', this.handleCheckboxKeydown);
+
+            this.setupTabNavigation();
+        },
+        setupTabNavigation: function () {
+            document.addEventListener('mousedown', (event) => {
+                if (GdprWidget.$gdprPopup.style.display != 'none' && !GdprWidget.$gdprPopupWrapper.contains(event.target) && !GdprWidget.$settingsWrapper.contains(event.target)) {
+                    event.preventDefault();
+                    GdprWidget.$gdprPopupWrapper.focus();
+                }
+            });
+
+            GdprWidget.$gdprPopupWrapper.addEventListener('keydown', (e) => {
+                let focusable = GdprWidget.getFocusableElements(GdprWidget.$gdprPopupWrapper);
+                let lastElement = focusable[focusable.length - 1];
+                let firstElement = focusable[0];
+
+                if (!e.shiftKey && e.key === 'Tab' && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    focusable[0].focus();
+                }
+
+                if (e.shiftKey && e.key === 'Tab' && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                }
+            });
+
+            GdprWidget.$settingsWrapper.addEventListener('keydown', (e) => {
+                let focusable = GdprWidget.getFocusableElements(GdprWidget.$settingsWrapper);
+                let lastElement = focusable[focusable.length - 1];
+                let firstElement = focusable[0];
+
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    GdprWidget.hideSettings();
+                    GdprWidget.$gdprPopupWrapper.focus();
+                }
+
+                if (!e.shiftKey && e.key === 'Tab' && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    focusable[0].focus();
+                }
+
+                if (e.shiftKey && e.key === 'Tab' && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                }
+            });
+        },
+        getFocusableElements: function (container) {
+            return Array.from(container.querySelectorAll(GdprWidget.focusableElementsString))
+                .filter(el => el.tabIndex >= 0);
+        },
+        focusFirstElement: function (container) {
+            let focusable = GdprWidget.getFocusableElements(container);
+            focusable = focusable.filter(el => el.offsetParent !== null);
+
+            if (focusable.length) {
+                focusable[0].focus({ preventScroll: true });
+            }
+        },
+        activeSettingsTab       : function (event) {
+            GdprWidget.utilities.removeClass('.vm-gdpr__settings__tabs__tab,.vm-gdpr__settings__tabs__content__tab', 'active');
+            this.classList.add('active');
+            let tabContent = document.getElementById('tab-' + this.dataset.tab);
+            tabContent.classList.add('active');
+
+            this.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'nearest'
+            });
+
+            if (event && (event.key === 'Enter' || event.key === ' ')) {
+                let focusableElements = tabContent.querySelectorAll(GdprWidget.focusableElementsString);
+
+                if (focusableElements.length > 0) {
+                    focusableElements[0].focus();
+                }
+            }
+        },
+        toggleButtonText        : function () {
+            GdprWidget.setConsentCheckboxText(this);
+        },
+        saveChoice              : function (e) {
+            e.preventDefault();
+            GdprWidget.hideGdprBar();
+            GdprWidget.hideSettings();
+            // move focus to the first focusable element in the page
+            if (e.type === 'keydown') {
+                GdprWidget.focusFirstElement(document.body);
+            }
+
+            var acceptCookies = this.classList.contains('js-accept-cookies');
+            if (acceptCookies) {
+                                GdprWidget.setConsentCheckbox('statistic', true);
+                                GdprWidget.setConsentCheckbox('marketing', true);
+                                GdprWidget.setConsentCheckbox('personal', true);
+                            }
+
+            let options = {
+                                'statistic': document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked ? 1 : 0,
+                                'marketing': document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked ? 1 : 0,
+                                'personal': document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked ? 1 : 0,
+                            };
+
+            Gdpr.saveConsent(options);
+        },
+        hideSettings: function () {
+            GdprWidget.$settingsWrapper.style.display = 'none';
+            GdprWidget.$settingsWrapper.querySelector('.vm-gdpr__settings').setAttribute('aria-hidden', 'true');
+
+            GdprWidget.$gdprPopupWrapper.focus();
+        },
+        showSettings: function () {
+            GdprWidget.$settingsWrapper.style.display = '';
+            GdprWidget.$settingsWrapper.querySelector('.vm-gdpr__settings').setAttribute('aria-hidden', 'false');
+                        GdprWidget.setConsentCheckbox('statistic', Gdpr.hasConsent('statistic'));
+                        GdprWidget.setConsentCheckbox('marketing', Gdpr.hasConsent('marketing'));
+                        GdprWidget.setConsentCheckbox('personal', Gdpr.hasConsent('personal'));
+            
+            GdprWidget.focusFirstElement(GdprWidget.$settingsWrapper);
+        },
+        setConsentCheckbox      : function (type, value) {
+            var checkbox = document.querySelector("[type='checkbox'][name='vm-gdpr[" + type + "]']");
+            checkbox.checked = value;
+            GdprWidget.setConsentCheckboxText(checkbox);
+
+            if (GdprWidget.$gdprPopup.style.display !== 'none') {
+                GdprWidget.focusFirstElement(GdprWidget.$gdprPopup);
+            } else if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+        },
+        setConsentCheckboxText  : function (checkbox) {
+            let checked              = checkbox.checked;
+            let checkboxText         = checkbox.parentElement.parentElement.querySelector('.js-gdpr-option-toggle-text');
+            let switchElement = checkbox.parentElement;
+            checkboxText.textContent = checked ? checkboxText.dataset.onText : checkboxText.dataset.offText;
+            switchElement.setAttribute('aria-checked', checked ? 'true' : 'false');
+            switchElement.setAttribute('aria-label', checked ? switchElement.dataset.onText : switchElement.dataset.offText);
+        },
+        handleCheckboxKeydown: function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+
+                let switchElement = event.currentTarget;
+
+                if (switchElement.parentElement.classList.contains('disabled')) {
+                    return;
+                }
+
+                let checkbox = switchElement.querySelector('input[type="checkbox"]');
+                let isChecked = checkbox.checked;
+
+                checkbox.checked = !isChecked;
+
+                switchElement.setAttribute('aria-checked', checkbox.checked ? 'true' : 'false');
+                switchElement.setAttribute('aria-label', checkbox.checked ? switchElement.dataset.onText : switchElement.dataset.offText);
+
+                GdprWidget.setConsentCheckboxText(checkbox);
+            }
+        },
+    };
+
+    GdprWidget.init();
+</script>
+
+
+<style type="text/css" media="all">.vm-gdpr__wrapper{background-color:#ffffff;color:#222938;.vm-gdpr__wrapper:focus-visible,    .vm-gdpr__settings__wrapper:focus-visible;outline:none;}.vm-gdpr__line{background-color:#222938 !important;}.vm-gdpr__text{color:#222938;}.vm-gdpr__text-link, .vm-gdpr__text > a, .vm-gdpr__text > div > a{color:#222938;}.vm-gdpr__text > a:hover, vm-gdpr__text > div > a:hover{color:#222938;}.vm-gdpr__options{background-color:transparent;color:#222938;}.vm-gdpr__options__btn{color:#ffffff;background-color:#869680;border:1px solid#869680;}.vm-gdpr__options__btn:hover,    .vm-gdpr__options__btn:focus-visible{border:1px solid#869680;color:#869680;background-color:transparent;}.vm-gdpr__options__btn:focus-visible,    .vm-gdpr__options__btn:focus{outline:1px auto -webkit-focus-ring-color;}.vm-gdpr__options__btn--outline{border:1px solid#869680;color:#869680;background-color:transparent;}.vm-gdpr__options__btn--outline:hover,    .vm-gdpr__options__btn--outline:focus-visible{color:#ffffff;border:1px solid transparent;background-color:#869680;}.vm-gdpr__btn{background:#869680;color:#ffffff;border:1px solid#869680;}.vm-gdpr__btn:hover,    .vm-gdpr__btn:focus-visible{background:#ffffff;color:#869680;}.vm-gdpr__btn--outline{border:1px solid#869680;color:#869680;background-color:transparent;}.vm-gdpr__btn--outline:hover,    .vm-gdpr__btn--outline:focus-visible{color:#ffffff !important;background-color:#869680 !important;}.vm-gdpr a:hover{color:#869680;}.vm-gdpr__options__link a{color:#869680;}.vm-gdpr__options__link a:hover{color:#222938 !important;}.vm-gdpr__settings{color:#222938;background-color:#ffffff;}.vm-gdpr__settings__link{color:#869680;}.vm-gdpr__settings__link:hover{color:#222938 !important;}.vm-gdpr__settings__save{background:#869680;color:#ffffff;}.vm-gdpr__settings__tabs__tab{background:none;border:none;width:100%;text-align:left;color:#222938;}.vm-gdpr__settings__tabs__tab:focus-visible{outline:1px auto -webkit-focus-ring-color;}.vm-gdpr__settings__tabs__tab.active{color:#222938;}.vm-gdpr__settings__tabs__content__tab h4{color:#222938;}.vm-gdpr__settings__tabs__content__tab__section__link{color:#222938;}.vm-gdpr__settings__tabs__content__tab__section__link:hover{color:#869680;}.vm-gdpr__settings__tabs__content__tab::-webkit-scrollbar-thumb{background-color:#869680;}.vm-gdpr__settings__tabs__content__tab__section__checkbox .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text.on{color:#869680;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{background-color:#869680;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:focus + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{box-shadow:0 0 1px#869680;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider:before{background-color:#ffffff;}.vm-gdpr a:hover .fa svg{fill:#869680;}</style>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/widget.min.css?timestamp=1761813260"></div>
+
+<script>
+    var gdprLoaded    = false;
+    var gdprWidgetUrl = '/gdpr/widgets/view';
+
+    //If user has considered consent, trigger consent given callbacks
+    if (Gdpr.consentConsidered) {
+        Gdpr.triggerConsentGiven();
+    } else {
+        //Load gdpr if user has not considered consent
+                loadGdpr();
+            }
+
+    function loadGdpr(callback) {
+        if (!gdprLoaded) {
+            // Set up our HTTP request
+            var xhr    = new XMLHttpRequest();
+            xhr.onload = function () {
+                if (xhr.status == 200) {
+                    gdprLoaded = true;
+
+                    // Using createContextualFragment because scripts will not be executed otherwise
+                    var gdprContent = document.createRange().createContextualFragment(xhr.response)
+                    document.querySelector('.js-gdpr-content').appendChild(gdprContent);
+
+                    if (typeof callback !== 'undefined') {
+                                                callback();
+                                            }
+                }
+            }
+
+            xhr.open('GET', gdprWidgetUrl);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7');
+            xhr.send();
+        } else {
+            if (typeof callback !== 'undefined') {
+                callback();
+            }
+        }
+    }
+</script>
+
+
+<button onclick="Gdpr.reconsider()" title="Åben cookie indstillinger" id="vm-gdpr-reconsider-btn" class="vm-gdpr-reconsider vm-gdpr-reconsider--bottom_left">
+    <svg id="vm-gdpr-cookies-reconsider-icon" width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 135">
+
+    <defs>
+        <style>/* SVG animation af Anders Dissing */
+
+            #vm-gdpr-cookies-reconsider-icon .cookieDough {
+            fill: #A25932;
+            stroke: #541B1A;
+            stroke-width: 4.0528;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-miterlimit: 10;
+            animation-timing-function: ease-out;
+            opacity: 1;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .chocolateChip {
+            fill: #541B1A;
+            opacity: 1;
+            animation-timing-function: ease-out;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .vm0 {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-miterlimit: 5;
+            transition: stroke 0.5s ease;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .circle, #vm-gdpr-cookies-reconsider-icon .check {
+            stroke-dasharray: 343.6174011230469;
+            stroke-dashoffset: 343.6174011230469;
+            animation-fill-mode: forwards;
+            animation-timing-function: ease-out;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .vm0 {
+            stroke: #541B1A;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .circle {
+            animation: circle 0.7s forwards;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .check {
+            animation: check 0.8s 0.3s forwards;
+            }
+
+            @keyframes circle {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes check {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes cookieDough {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .cookieDough {
+            animation: cookieDough 1.2s 0.2s forwards; /* Varighed */
+            }
+
+            @keyframes chocolateChip {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .chocolateChip {
+            animation:
+            chocolateChip 1.0s 0.4s forwards; /* Tilføjet delay så den starter efter cookieDough */
+            }
+
+        </style>
+    </defs>
+
+    <g>
+        <path class="cookieDough" d="M118.6,99.2c-17.9,28.2-55.3,36.6-83.5,18.7C6.9,100-1.5,62.6,16.4,34.4C29.2,14.2,52,4.2,74.3,6.7
+		c0.4,3.1,1.9,6,4.2,8.3c-3.6,6.6-1.5,15,5,19.1c0.4,0.2,0.8,0.4,1.2,0.7c0.3,7.2,4,14.2,10.6,18.4c6,3.8,13,4.5,19.2,2.5
+		c0.4,4.3,2.7,8.3,6.7,10.8c2.1,1.4,4.5,2.1,6.8,2.2C127.6,79.2,124.6,89.7,118.6,99.2z"></path>
+    </g>
+
+    <ellipse transform="matrix(9.520802e-03 -1 1 9.520802e-03 -17.2291 184.9279)" class="chocolateChip" cx="84.7" cy="101.2" rx="7.2" ry="7.2"></ellipse>
+    <ellipse transform="matrix(0.3548 -0.9349 0.9349 0.3548 10.7634 65.407)" class="chocolateChip" cx="52.8" cy="24.9" rx="8.3" ry="8.3"></ellipse>
+
+    <path class="chocolateChip" d="M23.5,41.3c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C21.2,45.2,21.6,42.7,23.5,41.3 z"></path>
+    <path class="chocolateChip" d="M56.9,73.8c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C54.6,77.7,55.1,75.2,56.9,73.8z"></path>
+    <path class="chocolateChip" d="M27.6,73.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C24.8,78.7,25.2,75.3,27.6,73.5z"></path>
+    <path class="chocolateChip" d="M60.1,43.9c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C57.2,49.1,57.7,45.7,60.1,43.9 z"></path>
+    <path class="chocolateChip" d="M39.4,100.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1	C36.6,105.7,37.1,102.3,39.4,100.5z"></path>
+    <path class="chocolateChip" d="M94.3,68.2c3.4-2.5,8.2-1.9,10.7,1.5c2.5,3.4,1.9,8.2-1.5,10.7c-3.4,2.5-8.2,1.9-10.7-1.5S90.9,70.7,94.3,68.2z"></path>
+
+
+    <path class="vm0 circle" d="M86 10C75 5 49 1.6 26.8 23.9s-25.1 59.6-2.9 83.4 59.6 25.1 83.4 2.9c8.4-7.8 14-17.6 16.8-27.9 2-7.6 2.5-15.5 1.5-23.2-.4-3-1.1-6.1-1.-9"></path>
+
+    <path class="vm0 check" d="M42 59l26 28 54-80"></path>
+
+</svg>
+</button>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/reconsider.min.css?timestamp=1761813260">
+<style>
+        .vm-gdpr-reconsider {
+        bottom: 0px;
+        left: 0px;
+    }
+                </style>
+
+
+
+<script type="text/javascript" id="gtm-jq-ajax-listen" charset="">(function(){function h(b){typeof jQuery!=="undefined"?(k=jQuery,n()):b<20&&setTimeout(h,500)}function n(){k(document).bind("ajaxComplete",function(b,a,f){var c=document.createElement("a");c.href=f.url;var g=c.pathname[0]==="/"?c.pathname:"/"+c.pathname,d=c.search[0]==="?"?c.search.slice(1):c.search;d=l(d,"\x26","\x3d",!0);var e=l(a.getAllResponseHeaders(),"\n",":");dataLayer.push({event:"ajaxComplete",attributes:{type:f.type||"",url:c.href||"",queryParameters:d,pathname:g||"",hostname:c.hostname||
+"",protocol:c.protocol||"",fragment:c.hash||"",statusCode:a.status||"",statusText:a.statusText||"",headers:e,timestamp:b.timeStamp||"",contentType:f.contentType||"",response:a.responseJSON||a.responseXML||a.responseText||""}})})}function l(b,a,f,c){var g={};if(!b||!a||!f)return{};if(b=b.split(a))for(a=0;a<b.length;a++){var d=c?decodeURIComponent(b[a]):b[a],e=d.split(f);d=m(e[0]);e=m(e[1]);d&&e&&(g[d]=e)}return g}function m(b){if(b)return b.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g,"")}var k;h()})();</script><iframe height="0" width="0" style="display: none; visibility: hidden;"></iframe><script type="text/javascript" id="" charset="">window.addEventListener("copy",function(){window.dataLayer.push({event:"copy_text",copied_text:window.getSelection().toString().trim()})});</script></body></html>

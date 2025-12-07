@@ -1,0 +1,2814 @@
+<html dir="LTR" lang="da"><head><meta http-equiv="origin-trial" content="A7vZI3v+Gz7JfuRolKNM4Aff6zaGuT7X0mf3wtoZTnKv6497cVMnhy03KDqX7kBz/q/iidW7srW31oQbBt4VhgoAAACUeyJvcmlnaW4iOiJodHRwczovL3d3dy5nb29nbGUuY29tOjQ0MyIsImZlYXR1cmUiOiJEaXNhYmxlVGhpcmRQYXJ0eVN0b3JhZ2VQYXJ0aXRpb25pbmczIiwiZXhwaXJ5IjoxNzU3OTgwODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZSwiaXNUaGlyZFBhcnR5Ijp0cnVlfQ==">
+        <meta charset="iso-8859-1">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>forhair.dk</title>
+<meta name="Description" content="forhair.dk">
+<meta name="Keywords" content="forhair.dk">
+<meta name="Reply-to" content="">
+<link rel="SHORTCUT ICON" href="/favicon.ico">
+<meta name="robots" content="index,follow,noodp,noydir">
+<link rel="canonical" href="https://www.forhair.dk/index.php">
+
+		
+        <base href="https://www.forhair.dk/">
+        
+<link href="system/java/bootstrap5/css/bootstrap.min.css" rel="stylesheet">
+<link href="system/java/bootstrap5/css/bootstrap-icons.css" rel="stylesheet">
+<link href="system/java/bootstrap5/css/bootstrap_glyphicon.css" rel="stylesheet">
+<link href="system/java/bootstrap5/css/bs5_compatible_styles.css" rel="stylesheet">
+<link href="system/java/bootstrap/css/font-awesome.min.css" rel="stylesheet">
+<link rel="preload" href="themes/bs5_lumenia/fonts/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="themes/bs5_lumenia/icons/cartzilla-icons.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="themes/bs5_lumenia/icons/cartzilla-icons.min.css">
+<link rel="stylesheet" href="themes/bs5_lumenia/vendor/swiper/swiper-bundle.min.css">
+<link rel="preload" href="themes/bs5_lumenia/theme_css/theme.min.css" as="style">
+<link rel="stylesheet" href="themes/bs5_lumenia/theme_css/theme.min.css" id="theme-styles">
+
+<link href="system/java/bootstrap/css/bootstrap-datepicker.css" rel="stylesheet">
+<link href="system/default_tpls/css/main.css" rel="stylesheet">
+<style type="text/css">
+.zoomWrapper img {
+position:inherit !important;
+}
+</style>
+
+<link rel="stylesheet" type="text/css" href="themes/bs5_lumenia/stylesheet.css?v=1.3">		
+			
+        <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+          <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+          <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+        <![endif]-->
+		
+		    <script type="text/javascript" async="" charset="utf-8" src="https://www.gstatic.com/recaptcha/releases/TkacYOdEJbdB_JjX802TMer9/recaptcha__en.js" crossorigin="anonymous" integrity="sha384-Ft89l3aihBBhSrkZ/Syx/7cCCaryQcJICINmdoWVHhaQefSnqabq/akNl06biiHi"></script><script type="text/javascript" async="" src="https://ssl.google-analytics.com/ga.js"></script><script src="system/java/jquery-3.0.0.min.js"></script>
+	 
+        <script>
+function getCookieName(name) {
+
+    var re = new RegExp(name + "=([^;]+)");
+    var value = re.exec(document.cookie);
+    return (value != null) ? unescape(value[1]) : 'no';
+}
+</script>
+
+
+
+
+
+
+<script type="text/javascript" src="system/java/bootstrap/js/bootstrap-datepicker.js"></script>
+ 
+ 
+ <script type="text/javascript">
+$(document).ready(function(){
+    $('.prod-compare-modal').on('click',function(){
+        var dataURL = $(this).attr('data-href');
+        $('.modal-content').load(dataURL,function(){
+            $('#ProdCompare').modal({show:true});
+        });
+    }); 
+});
+</script>
+ 
+ 
+ 
+ <!-- Quick View-->
+  
+ <script type="text/javascript">
+$(document).ready(function(){
+    $('.btn-quickview').on('click',function(){
+        var dataURL = $(this).attr('data-href');
+        $('.modal-content').load(dataURL,function(){
+            $('#productQuickView').modal({show:true});
+        });
+    }); 
+});
+</script>
+ 
+   
+ <script type="text/javascript">
+ $(document).on('#productQuickView hidden.bs.modal', function (e) {
+$(this).removeData();
+ if ($(e.target).attr('data-refresh') == 'true') {
+        var target = $(e.target);
+        target.removeData('bs.modal')
+              .find(".modal-content").html('');
+			  }
+    });
+</script>
+ 
+<script type="text/javascript" src="system/java/ajax_search.js"></script><script type="text/javascript">
+function getwidth_screen(){
+  var w = $(document).width();
+  w=parseInt(w);
+  return w;
+}
+</script>
+<script type="text/javascript">
+
+// Mobil version
+$(document).ready(function() {  
+
+	// Icon Click Focus
+	$('div.icon').click(function(){
+		$('input#header_ajax_search_mobil').focus();
+	});
+
+	// Live Search
+	// On Search Submit and Get Results
+	function ajax_search_fn() {
+		var query_value = $('input#header_ajax_search_mobil').val();
+		$('b#search-string').html(query_value);
+                //alert(query_value);
+		if(query_value !== ''){
+			$.ajax({
+				type: "POST",
+				url: "system/applications/ajax_search.php",
+                dataType: 'html',
+				data: { query: query_value },
+				cache: false,
+				success: function(html){
+					$("ul#ajax_search_results_mobil").html(html);
+				}
+			});
+		}return false;    
+	}
+
+	$("input#header_ajax_search_mobil").on("keyup", function(e) {
+		// Set Timeout
+		clearTimeout($.data(this, 'timer'));
+
+		// Set Search String
+		var search_string = $(this).val();
+
+		// Do Search
+		if (search_string == '') { 
+			$("ul#ajax_search_results_mobil").fadeOut();
+			$('h4#results-text').fadeOut();
+		}else{
+			$("ul#ajax_search_results_mobil").fadeIn();
+			$('h4#results-text').fadeIn();
+			$(this).data('timer', setTimeout(ajax_search_fn, 100));
+		};
+	});
+
+});
+</script>
+<script>
+// JavaScript to close the dropdown if clicked outside
+document.addEventListener('click', function(event) {
+  const searchInput = document.getElementById('header_ajax_search');
+  const searchResults = document.getElementById('ajax_search_results');
+
+  // Check if the click was outside the search input or the dropdown
+  if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+    searchResults.style.display = 'none'; // Hide the dropdown
+  }
+});
+
+
+document.addEventListener('click', function(event) {
+  const searchInputmobil = document.getElementById('header_ajax_search_mobil');
+  const searchResultsmobil = document.getElementById('ajax_search_results_mobil');
+
+  // Check if the click was outside the search input or the dropdown
+  if (!searchInputmobil.contains(event.target) && !searchResultsmobil.contains(event.target)) {
+    searchResultsmobil.style.display = 'none'; // Hide the dropdown
+  }
+});
+</script>
+<!--<script>
+   var wishlist_on = "false";
+</script>
+<script>
+ $(document).ready(function() {
+  if (wishlist_on === 'true') {
+    $('.ci-heart').closest('.btn.header_wishlist').addClass('d-md-inline-flex');
+  }
+});
+</script>-->
+
+
+  
+   <script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'din-G-konto']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+
+  
+                <script src="https://www.google.com/recaptcha/api.js"></script>
+                
+        
+<link rel="stylesheet" type="text/css" href="system/java/cookieconsent.min.css">
+<script src="system/java/cookieconsent.min.js"></script>
+<script>
+window.addEventListener("load", function(){
+window.cookieconsent.initialise({
+  "content": {
+  "header": 'Cookies used on the website!',
+  "message": 'Vi anvender cookies for at kunne forbedre din oplevelse af vores side.',
+  "dismiss": 'Forstået!',
+  "link": '',
+  "href": '',
+ }
+})});
+</script>
+	
+	
+    </head>
+
+    
+        <body><div role="dialog" aria-live="polite" aria-label="cookieconsent" aria-describedby="cookieconsent:desc" class="cc-window cc-banner cc-type-info cc-theme-block cc-bottom " style=""><!--googleoff: all--><span id="cookieconsent:desc" class="cc-message">Vi anvender cookies for at kunne forbedre din oplevelse af vores side. <a aria-label="learn more about cookies" role="button" tabindex="0" class="cc-link" href="" target="_blank"></a></span><div class="cc-compliance"><a aria-label="dismiss cookie message" role="button" tabindex="0" class="cc-btn cc-dismiss">Forstået!</a></div><!--googleon: all--></div>	
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div id="bodyWrapper" class="container-fluid container_bg container_width">
+            <div class="row">
+
+        <!-- Shopping cart offcanvas -->
+    <div class="offcanvas offcanvas-end pb-sm-2 px-sm-2" id="ShoppingCart" tabindex="-1" aria-labelledby="shoppingCartLabel" style="width: 500px">
+
+     
+
+     <div class="offcanvas-header flex-column align-items-start py-3 pt-lg-4">
+
+        <div class="d-flex align-items-center justify-content-between w-100 mb-3 mb-lg-4">
+
+          <h4 class="offcanvas-title" id="shoppingCartLabel">Indkøbskurv</h4>
+
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+
+        </div>
+
+		 <div class="progress w-100" role="progressbar" aria-label="Free shipping progress" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+        </div>
+
+      </div>
+
+	  <div class="offcanvas-body d-flex flex-column gap-4 pt-2">
+
+	   <div class="d-flex align-items-center main">Din indkøbskurv er tom!</div>
+
+	  </div>
+     
+    </div>
+	
+	<header class="navbar navbar-expand-lg custom-color3 navbar-dark d-block z-fixed p-0" data-sticky-navbar="{&quot;offset&quot;: 200}">
+      <div class="container d-block py-1 py-lg-3" data-bs-theme="dark">
+        <div class="navbar-stuck-hide pt-1"></div>
+        <div class="row flex-nowrap align-items-center g-0">
+          <div class="col col-lg-6 d-flex align-items-center">
+
+            <!-- Mobile offcanvas menu toggler (Hamburger) -->
+            <button type="button" class="navbar-toggler me-4 me-lg-0" data-bs-toggle="offcanvas" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>            </button>
+
+            <!-- Navbar brand (Logo) -->
+            <a href="https://www.forhair.dk/" class="navbar-brand me-0">
+              <span class="d-sm-flex flex-shrink-0 text-primary me-2 storelogo">
+              <svg xmlns="http://www.w3.org/2000/svg" height="100" viewBox="0 0 400 120">
+  <title>forHair.dk</title>
+  <text x="0" y="85" font-family="Inter, Montserrat, \'Helvetica Neue\', Arial, sans-serif" font-size="72">
+    <tspan fill="white" font-style="italic" font-weight="600">for </tspan><tspan fill="#A596B3" font-weight="800">Hair</tspan><tspan fill="white" font-weight="600">.dk</tspan>
+  </text>
+</svg>
+              </span></a>          </div>
+          <div class="col col-lg-6 d-flex align-items-center justify-content-end">
+
+            <!-- Search visible on screens > 991px wide (lg breakpoint) -->
+            <div class="position-relative flex-fill d-none d-lg-block pe-4 pe-xl-5">
+              <form name="quick_find_ajax" action="https://www.forhair.dk/system/applications/advanced_search_result.php" method="get" class="form-horizontal" role="search"><i class="ci-search position-absolute translate-middle-y d-flex fs-lg text-white ms-3" style="top: 45%;"></i><input type="text" name="keywords" id="header_ajax_search" class="form-control input-ajax-search form-control-lg form-icon-start border-white rounded-pill" required="" placeholder="Skriv Søgeord Her...">
+
+<ul id="ajax_search_results" style="visibility: visible; position: absolute; overflow: auto; width: 300px; z-index: 10000; background: none repeat scroll 0% 0% rgb(255, 255, 255); box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.2);"></ul>
+
+</form>
+            </div>
+
+
+
+            <!-- Button group -->
+            <div class="d-flex align-items-center">
+
+              <!-- Navbar stuck nav toggler -->
+              <button type="button" class="navbar-toggler d-none navbar-stuck-show me-3" data-bs-toggle="collapse" data-bs-target="#stuckNav" aria-controls="stuckNav" aria-expanded="false" aria-label="Toggle navigation in navbar stuck state">
+                <span class="navbar-toggler-icon"></span>              </button>
+
+
+              <!-- Search toggle button visible on screens < 992px wide (lg breakpoint) -->
+              <button type="button" class="btn btn-icon btn-lg fs-xl btn-outline-secondary border-0 rounded-circle animate-shake d-lg-none" data-bs-toggle="collapse" data-bs-target="#searchBar" aria-expanded="false" aria-controls="searchBar" aria-label="Toggle search bar">
+                <i class="ci-search animate-target"></i>              </button>
+
+              <!-- Account button visible on screens > 768px wide (md breakpoint) -->
+	    <!-- <div class="btn btn-icon btn-lg fs-lg btn-outline-secondary border-0 rounded-circle animate-shake d-none d-md-inline-flex" style="pointer-events: none;">
+		<a href="https://www.forhair.dk/account.php?bgsid=05a58e326916286b6c8755f53304fe0d" 
+		style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;  text-decoration: none; color: inherit;">
+		<i class="ci-user animate-target"></i>
+		<span class="visually-hidden">Min konto</span>
+		</a>
+             </div>-->
+			 
+			 
+		<div class="dropdown btn btn-icon btn-lg fs-lg btn-outline-secondary border-0 rounded-circle animate-shake d-none d-md-inline-flex">
+			<a class="btn btn-icon btn-lg fs-lg btn-outline-secondary border-0 rounded-circle animate-shake dropdown-toggle" href="#" role="button" id="accountDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+			<i class="ci-user animate-target"></i>
+			<span class="visually-hidden">Min konto</span>
+			</a>
+				  
+		   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+			<li><a class="dropdown-item" href="https://www.forhair.dk/account.php?bgsid=05a58e326916286b6c8755f53304fe0d">Min konto</a></li>
+			<li><hr class="dropdown-divider"></li>
+			<li><a class="dropdown-item" href="https://www.forhair.dk/login.php?bgsid=05a58e326916286b6c8755f53304fe0d">Log på</a></li>
+		  </ul>
+		</div>
+
+			 
+			 
+			 
+
+              <!-- Cart button -->
+              <button type="button" class="btn btn-icon btn-lg btn-secondary-custom-color position-relative rounded-circle ms-2" data-bs-toggle="offcanvas" data-bs-target="#ShoppingCart" aria-controls="ShoppingCart" aria-label="Shopping cart">
+                <span class="position-absolute top-0 start-100 mt-n1 ms-n3 badge custom-color2 rounded-pill" style="--cz-badge-padding-y: .25em; --cz-badge-padding-x: .42em">0</span>
+                <span class="position-absolute top-0 start-0 d-flex align-items-center justify-content-center w-100 h-100 rounded-circle animate-slide-end fs-lg">
+                  <i class="ci-shopping-cart animate-target ms-n1"></i>                </span>              </button>
+            </div>
+          </div>
+        </div>
+        <div class="navbar-stuck-hide pb-1"></div>
+      </div>
+
+      <!-- Search visible on screens < 992px wide (lg breakpoint). It is hidden inside collapse by default -->
+      <div class="collapse position-absolute top-100 z-2 w-100 bg-dark d-lg-none" id="searchBar">
+        <div class="container position-relative my-3" data-bs-theme="dark">
+          <form name="quick_find_ajax_mobil" action="https://www.forhair.dk/system/applications/advanced_search_result.php" method="get" class="form-horizontal" role="search"><i class="ci-search position-absolute translate-middle-y d-flex fs-lg text-white ms-3" style="top: 45%;"></i><input type="text" name="keywords" id="header_ajax_search_mobil" class="form-control input-ajax-search form-control-lg form-icon-start border-white rounded-pill" required="" placeholder="Skriv Søgeord Her...">
+
+<ul id="ajax_search_results_mobil" style="visibility: visible; position: absolute; overflow: auto; width: 300px; z-index: 10000; background: none repeat scroll 0% 0% rgb(255, 255, 255); box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.2);"></ul>
+
+</form>
+        </div>
+      </div>
+
+      <!-- Main navigation that turns into offcanvas on screens < 992px wide (lg breakpoint) -->
+      <div class="collapse navbar-stuck-hide" id="stuckNav">
+        <nav class="offcanvas offcanvas-start" id="navbarNav" tabindex="-1" aria-labelledby="navbarNavLabel">
+          <div class="offcanvas-header py-3">
+            <h5 class="offcanvas-title" id="navbarNavLabel">Navigation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body py-3 py-lg-0">
+            <div class="container px-0 px-lg-3">
+              <div class="row">   
+			  
+			  <!-- Categories mega menu -->
+                <div class="col-lg-3 ps-0 category_sidebar"><div class="navbar-nav">
+                    <div class="dropdown w-100">
+					<!-- Buttton visible on screens > 991px wide (lg breakpoint) -->
+                      <div class="cursor-pointer d-none d-lg-block" data-bs-toggle="dropdown" data-bs-trigger="hover" data-bs-theme="dark">
+                        <a class="position-absolute top-0 start-0 w-100 h-100" href="#" onclick="event.preventDefault()">
+                          <span class="visually-hidden">Varegrupper</span>
+                        </a>
+                        <button type="button" class="btn btn-lg custom-text btn-secondary-custom-color dropdown-toggle w-100 rounded-bottom-0 justify-content-start pe-none">
+                          <i class="ci-grid fs-lg"></i>
+                          <span class="ms-2 me-auto">Varegrupper</span>
+                        </button>
+                      </div>
+					  
+					  <!-- Buttton visible on screens < 992px wide (lg breakpoint) -->
+                      <button type="button" class="btn btn-lg btn-secondary dropdown-toggle w-100 justify-content-start d-lg-none mb-2" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                        <i class="ci-grid fs-lg"></i>
+                        <span class="ms-2 me-auto">Varegrupper</span>
+                      </button>  <ul class="dropdown-menu w-100 rounded-top-0 rounded-bottom-4 py-1 p-lg-1 catmenu dropdown-menu-static" style="--cz-dropdown-spacer: 0; --cz-dropdown-item-padding-y: .625rem; --cz-dropdown-item-spacer: 0"> <li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2" data-bs-toggle="dropdown" data-bs-trigger="hover">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/brands-c-492.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Brands</span>
+                              <i class="ci-chevron-right fs-base ms-auto me-n1"></i>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Brands
+                              <i class="ci-chevron-down fs-base ms-auto me-n1"></i>
+                            </div>
+                          </div><div class="dropdown-menu rounded-4 p-4" style="top: 1rem; height: calc(100% - .1875rem); --cz-dropdown-spacer: .3125rem; animation: none;"><div class="dropdown-scroll-content" style="max-height: calc(100% - .1875rem); overflow-y: auto; padding-right:1rem;"><div class="d-flex flex-column flex-lg-row h-100 gap-4"><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_american_crew-c-492_780.html?bgsid=05a58e326916286b6c8755f53304fe0d">American Crew</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_attitude_pure-c-492_769.html?bgsid=05a58e326916286b6c8755f53304fe0d">Attitude Pure</a></div><ul class="nav flex-column gap-2 mt-n2"> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/attitude_pure_rejsestørrelse_100_ml-c-492_769_771.html?bgsid=05a58e326916286b6c8755f53304fe0d">Rejsestørrelse 100 ml</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/attitude_pure_normal_størrelse___500ml-c-492_769_772.html?bgsid=05a58e326916286b6c8755f53304fe0d">Normal størrelse - 500ml</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/attitude_pure_salonstørrelse___1000_ml-c-492_769_773.html?bgsid=05a58e326916286b6c8755f53304fe0d">Salonstørrelse - 1000 ml</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/attitude_pure_hår_treatment-c-492_769_774.html?bgsid=05a58e326916286b6c8755f53304fe0d">Hår treatment</a></li></ul><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_attitude_styling-c-492_770.html?bgsid=05a58e326916286b6c8755f53304fe0d">Attitude Styling</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_d_fi-c-492_582.html?bgsid=05a58e326916286b6c8755f53304fe0d">D:FI</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_dusy_envite-c-492_656.html?bgsid=05a58e326916286b6c8755f53304fe0d">Dusy Envite</a></div><ul class="nav flex-column gap-2 mt-n2"> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/dusy_envite_dusy_argan-c-492_656_657.html?bgsid=05a58e326916286b6c8755f53304fe0d">Dusy Argan</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/dusy_envite_dusy_envite-c-492_656_658.html?bgsid=05a58e326916286b6c8755f53304fe0d">Dusy Envite</a></li></ul></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_green_collection-c-492_583.html?bgsid=05a58e326916286b6c8755f53304fe0d">Green Collection</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_kent_salon-c-492_697.html?bgsid=05a58e326916286b6c8755f53304fe0d">KENT.SALON</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_kids-c-492_584.html?bgsid=05a58e326916286b6c8755f53304fe0d">KIDS</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_orofluido-c-492_511.html?bgsid=05a58e326916286b6c8755f53304fe0d">Orofluido</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_osmo-c-492_586.html?bgsid=05a58e326916286b6c8755f53304fe0d">OSMO</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_ray_products-c-492_696.html?bgsid=05a58e326916286b6c8755f53304fe0d">RAY products</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_renati-c-492_588.html?bgsid=05a58e326916286b6c8755f53304fe0d">Renati</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_rfa_procare-c-492_587.html?bgsid=05a58e326916286b6c8755f53304fe0d">Rfa-Procare</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_sakse-c-492_693.html?bgsid=05a58e326916286b6c8755f53304fe0d">Sakse</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_sebastian_professionel-c-492_589.html?bgsid=05a58e326916286b6c8755f53304fe0d">Sebastian Professionel</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_stylemaster-c-492_614.html?bgsid=05a58e326916286b6c8755f53304fe0d">Stylemaster</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_wella-c-492_682.html?bgsid=05a58e326916286b6c8755f53304fe0d">Wella</a></div><ul class="nav flex-column gap-2 mt-n2"> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/wella_color_fresh_mask-c-492_682_683.html?bgsid=05a58e326916286b6c8755f53304fe0d">Color Fresh mask</a></li></ul><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/brands_diverse-c-492_557.html?bgsid=05a58e326916286b6c8755f53304fe0d">Diverse</a></div></div></div></div>
+			           </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/børster-c-691.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Børster</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Børster
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/diverse-c-751.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Diverse</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Diverse
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2" data-bs-toggle="dropdown" data-bs-trigger="hover">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/elektronik-c-577.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Elektronik</span>
+                              <i class="ci-chevron-right fs-base ms-auto me-n1"></i>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Elektronik
+                              <i class="ci-chevron-down fs-base ms-auto me-n1"></i>
+                            </div>
+                          </div><div class="dropdown-menu rounded-4 p-4" style="top: 1rem; height: calc(100% - .1875rem); --cz-dropdown-spacer: .3125rem; animation: none;"><div class="dropdown-scroll-content" style="max-height: calc(100% - .1875rem); overflow-y: auto; padding-right:1rem;"><div class="d-flex flex-column flex-lg-row h-100 gap-4"><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_babyliss_pro-c-577_704.html?bgsid=05a58e326916286b6c8755f53304fe0d">BaByliss Pro</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_føntørrer-c-577_688.html?bgsid=05a58e326916286b6c8755f53304fe0d">Føntørrer</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_glattejern-c-577_580.html?bgsid=05a58e326916286b6c8755f53304fe0d">Glattejern</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_klippemaskiner-c-577_594.html?bgsid=05a58e326916286b6c8755f53304fe0d">Klippemaskiner</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_krøllejern-c-577_753.html?bgsid=05a58e326916286b6c8755f53304fe0d">Krøllejern</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/elektronik_varmluftbørster-c-577_695.html?bgsid=05a58e326916286b6c8755f53304fe0d">Varmluftbørster</a></div></div></div></div>
+			           </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/hårpleje_produkter-c-483.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Hårpleje produkter</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Hårpleje produkter
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/kamme-c-791.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Kamme</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Kamme
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/sakse-c-689.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Sakse</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Sakse
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/styling_produkter-c-692.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Styling produkter</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Styling produkter
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2" data-bs-toggle="dropdown" data-bs-trigger="hover">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/subtil-c-578.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">SUBTIL</span>
+                              <i class="ci-chevron-right fs-base ms-auto me-n1"></i>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              SUBTIL
+                              <i class="ci-chevron-down fs-base ms-auto me-n1"></i>
+                            </div>
+                          </div><div class="dropdown-menu rounded-4 p-4" style="top: 1rem; height: calc(100% - .1875rem); --cz-dropdown-spacer: .3125rem; animation: none;"><div class="dropdown-scroll-content" style="max-height: calc(100% - .1875rem); overflow-y: auto; padding-right:1rem;"><div class="d-flex flex-column flex-lg-row h-100 gap-4"><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/subtil_ducastelpro-c-578_631.html?bgsid=05a58e326916286b6c8755f53304fe0d">DucastelPro</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/subtil_subtil_beautist-c-578_733.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil Beautist</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/subtil_subtil_colorlab-c-578_570.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil ColorLab</a></div><ul class="nav flex-column gap-2 mt-n2"> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_instant_detox-c-578_570_613.html?bgsid=05a58e326916286b6c8755f53304fe0d">Instant detox</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_instant_shine-c-578_570_700.html?bgsid=05a58e326916286b6c8755f53304fe0d">Instant shine</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_absolute_repair-c-578_570_571.html?bgsid=05a58e326916286b6c8755f53304fe0d">Absolute Repair</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_deep_hydration-c-578_570_572.html?bgsid=05a58e326916286b6c8755f53304fe0d">Deep Hydration</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_express_beauty-c-578_570_573.html?bgsid=05a58e326916286b6c8755f53304fe0d">Express Beauty</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_infinite_blond-c-578_570_574.html?bgsid=05a58e326916286b6c8755f53304fe0d">Infinite Blond</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_intense_volume-c-578_570_575.html?bgsid=05a58e326916286b6c8755f53304fe0d">Intense Volume</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_colorlab_perfect_frizz_control-c-578_570_576.html?bgsid=05a58e326916286b6c8755f53304fe0d">Perfect Frizz Control</a></li></ul><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/subtil_subtil_farvebalsam-c-578_690.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil farvebalsam</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/subtil_subtil_styling-c-578_510.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil styling</a></div></div></div></div>
+			           </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/vandondulation-c-806.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Vandondulation</span>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Vandondulation
+                            </div>
+                          </div></li><li class="dropend position-static"><div class="position-relative rounded pt-2 pb-1 px-lg-2" data-bs-toggle="dropdown" data-bs-trigger="hover">
+                            <a class="dropdown-item fw-medium stretched-link d-none d-lg-flex" href="https://www.forhair.dk/vitality_s_italien-c-579.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+                              <span class="text-truncate">Vitality's Italien</span>
+                              <i class="ci-chevron-right fs-base ms-auto me-n1"></i>
+                            </a>
+                            <div class="dropdown-item fw-medium text-wrap stretched-link d-lg-none">
+                              Vitality's Italien
+                              <i class="ci-chevron-down fs-base ms-auto me-n1"></i>
+                            </div>
+                          </div><div class="dropdown-menu rounded-4 p-4" style="top: 1rem; height: calc(100% - .1875rem); --cz-dropdown-spacer: .3125rem; animation: none;"><div class="dropdown-scroll-content" style="max-height: calc(100% - .1875rem); overflow-y: auto; padding-right:1rem;"><div class="d-flex flex-column flex-lg-row h-100 gap-4"><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_care___style_blond-c-579_807.html?bgsid=05a58e326916286b6c8755f53304fe0d">Care &amp; Style blond</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_care___style_color-c-579_735.html?bgsid=05a58e326916286b6c8755f53304fe0d">CARE &amp; STYLE COLOR</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_care___style_repair-c-579_785.html?bgsid=05a58e326916286b6c8755f53304fe0d">Care &amp; Style Repair</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_care___style_volume-c-579_734.html?bgsid=05a58e326916286b6c8755f53304fe0d">CARE &amp; STYLE VOLUME</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_color_mousse_art-c-579_730.html?bgsid=05a58e326916286b6c8755f53304fe0d">COLOR MOUSSE ART</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_effecto-c-579_726.html?bgsid=05a58e326916286b6c8755f53304fe0d">EFFECTO</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_epura-c-579_723.html?bgsid=05a58e326916286b6c8755f53304fe0d">EPURA</a></div><ul class="nav flex-column gap-2 mt-n2"> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_energizing-c-579_723_741.html?bgsid=05a58e326916286b6c8755f53304fe0d">ENERGIZING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_sun_care-c-579_723_742.html?bgsid=05a58e326916286b6c8755f53304fe0d">SUN CARE</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_relaxing-c-579_723_743.html?bgsid=05a58e326916286b6c8755f53304fe0d">RELAXING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_balancing-c-579_723_744.html?bgsid=05a58e326916286b6c8755f53304fe0d">BALANCING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_purifying-c-579_723_745.html?bgsid=05a58e326916286b6c8755f53304fe0d">PURIFYING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_moisturising-c-579_723_746.html?bgsid=05a58e326916286b6c8755f53304fe0d">MOISTURISING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_color_saving-c-579_723_747.html?bgsid=05a58e326916286b6c8755f53304fe0d">COLOR SAVING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_reconstructing-c-579_723_748.html?bgsid=05a58e326916286b6c8755f53304fe0d">RECONSTRUCTING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_nourishing-c-579_723_749.html?bgsid=05a58e326916286b6c8755f53304fe0d">NOURISHING</a></li> <li class="d-flex w-100 pt-0"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/epura_urban-c-579_723_750.html?bgsid=05a58e326916286b6c8755f53304fe0d">URBAN</a></li></ul><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_espresso-c-579_725.html?bgsid=05a58e326916286b6c8755f53304fe0d">ESPRESSO</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_for_man-c-579_728.html?bgsid=05a58e326916286b6c8755f53304fe0d">FOR MAN</a></div></div><div style="min-width: 194px"><div class="d-flex w-100"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_instant_colorspray-c-579_727.html?bgsid=05a58e326916286b6c8755f53304fe0d">INSTANT COLORSPRAY</a></div><div class="d-flex w-100 pt-4"><a class="animate-underline animate-target d-inline h6 text-dark-emphasis text-decoration-none text-truncate" href="https://www.forhair.dk/vitality_s_italien_purblond-c-579_724.html?bgsid=05a58e326916286b6c8755f53304fe0d">PURBLOND</a></div></div></div></div>
+			           </div></li></ul>  
+                  </div>
+                </div></div>             
+
+                <!-- Navbar nav -->
+                <div class="col-lg-9 d-lg-flex pt-3 pt-lg-0 ps-lg-0">
+                   <ul class="navbar-nav position-relative">
+                    <li class="nav-item dropdown me-lg-n1 me-xl-0">
+                      <a class="nav-link active" aria-current="page" href="https://www.forhair.dk/" role="button" aria-expanded="false">Hjem</a>
+					 </li>
+					 <li class="nav-item dropdown position-static me-lg-n1 me-xl-0">
+					  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-trigger="hover" aria-expanded="false">Shop</a>
+					  <div class="dropdown-menu rounded-4 p-4"><div class="d-flex flex-column flex-lg-row gap-4 betamegamenu" style="max-height: 400px; overflow-y: auto; padding-right:1rem;"><div style="min-width: 190px"><div class="h6 mb-1"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/brands-c-492.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Brands</span></a></div><ul class="nav flex-column gap-2 mt-0"><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_american_crew-c-492_780.html?bgsid=05a58e326916286b6c8755f53304fe0d">American Crew</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_attitude_pure-c-492_769.html?bgsid=05a58e326916286b6c8755f53304fe0d">Attitude Pure</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_attitude_styling-c-492_770.html?bgsid=05a58e326916286b6c8755f53304fe0d">Attitude Styling</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_d_fi-c-492_582.html?bgsid=05a58e326916286b6c8755f53304fe0d">D:FI</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_dusy_envite-c-492_656.html?bgsid=05a58e326916286b6c8755f53304fe0d">Dusy Envite</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_green_collection-c-492_583.html?bgsid=05a58e326916286b6c8755f53304fe0d">Green Collection</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_kent_salon-c-492_697.html?bgsid=05a58e326916286b6c8755f53304fe0d">KENT.SALON</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_kids-c-492_584.html?bgsid=05a58e326916286b6c8755f53304fe0d">KIDS</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_orofluido-c-492_511.html?bgsid=05a58e326916286b6c8755f53304fe0d">Orofluido</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_osmo-c-492_586.html?bgsid=05a58e326916286b6c8755f53304fe0d">OSMO</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_ray_products-c-492_696.html?bgsid=05a58e326916286b6c8755f53304fe0d">RAY products</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_renati-c-492_588.html?bgsid=05a58e326916286b6c8755f53304fe0d">Renati</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_rfa_procare-c-492_587.html?bgsid=05a58e326916286b6c8755f53304fe0d">Rfa-Procare</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_sakse-c-492_693.html?bgsid=05a58e326916286b6c8755f53304fe0d">Sakse</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_sebastian_professionel-c-492_589.html?bgsid=05a58e326916286b6c8755f53304fe0d">Sebastian Professionel</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_stylemaster-c-492_614.html?bgsid=05a58e326916286b6c8755f53304fe0d">Stylemaster</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_wella-c-492_682.html?bgsid=05a58e326916286b6c8755f53304fe0d">Wella</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/brands_diverse-c-492_557.html?bgsid=05a58e326916286b6c8755f53304fe0d">Diverse</a></li></ul><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/børster-c-691.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Børster</span></a></div><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/diverse-c-751.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Diverse</span></a></div></div><div style="min-width: 190px"><div class="h6 mb-1"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/elektronik-c-577.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Elektronik</span></a></div><ul class="nav flex-column gap-2 mt-0"><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_babyliss_pro-c-577_704.html?bgsid=05a58e326916286b6c8755f53304fe0d">BaByliss Pro</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_føntørrer-c-577_688.html?bgsid=05a58e326916286b6c8755f53304fe0d">Føntørrer</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_glattejern-c-577_580.html?bgsid=05a58e326916286b6c8755f53304fe0d">Glattejern</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_klippemaskiner-c-577_594.html?bgsid=05a58e326916286b6c8755f53304fe0d">Klippemaskiner</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_krøllejern-c-577_753.html?bgsid=05a58e326916286b6c8755f53304fe0d">Krøllejern</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/elektronik_varmluftbørster-c-577_695.html?bgsid=05a58e326916286b6c8755f53304fe0d">Varmluftbørster</a></li></ul><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/hårpleje_produkter-c-483.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Hårpleje produkter</span></a></div><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/kamme-c-791.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Kamme</span></a></div></div><div style="min-width: 190px"><div class="h6 mb-1"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/sakse-c-689.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Sakse</span></a></div><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/styling_produkter-c-692.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Styling produkter</span></a></div><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/subtil-c-578.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">SUBTIL</span></a></div><ul class="nav flex-column gap-2 mt-0"><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_ducastelpro-c-578_631.html?bgsid=05a58e326916286b6c8755f53304fe0d">DucastelPro</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_subtil_beautist-c-578_733.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil Beautist</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_subtil_colorlab-c-578_570.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil ColorLab</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_subtil_farvebalsam-c-578_690.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil farvebalsam</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/subtil_subtil_styling-c-578_510.html?bgsid=05a58e326916286b6c8755f53304fe0d">Subtil styling</a></li></ul></div><div style="min-width: 190px"><div class="h6 mb-1"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/vandondulation-c-806.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Vandondulation</span></a></div><div class="h6 mb-1 pt-4"><a class="nav-link animate-underline text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien-c-579.html?bgsid=05a58e326916286b6c8755f53304fe0d"><span class="animate-target">Vitality's Italien</span></a></div><ul class="nav flex-column gap-2 mt-0"><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_care___style_blond-c-579_807.html?bgsid=05a58e326916286b6c8755f53304fe0d">Care &amp; Style blond</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_care___style_color-c-579_735.html?bgsid=05a58e326916286b6c8755f53304fe0d">CARE &amp; STYLE COLOR</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_care___style_repair-c-579_785.html?bgsid=05a58e326916286b6c8755f53304fe0d">Care &amp; Style Repair</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_care___style_volume-c-579_734.html?bgsid=05a58e326916286b6c8755f53304fe0d">CARE &amp; STYLE VOLUME</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_color_mousse_art-c-579_730.html?bgsid=05a58e326916286b6c8755f53304fe0d">COLOR MOUSSE ART</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_effecto-c-579_726.html?bgsid=05a58e326916286b6c8755f53304fe0d">EFFECTO</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_epura-c-579_723.html?bgsid=05a58e326916286b6c8755f53304fe0d">EPURA</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_espresso-c-579_725.html?bgsid=05a58e326916286b6c8755f53304fe0d">ESPRESSO</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_for_man-c-579_728.html?bgsid=05a58e326916286b6c8755f53304fe0d">FOR MAN</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_instant_colorspray-c-579_727.html?bgsid=05a58e326916286b6c8755f53304fe0d">INSTANT COLORSPRAY</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/vitality_s_italien_purblond-c-579_724.html?bgsid=05a58e326916286b6c8755f53304fe0d">PURBLOND</a></li></ul></div></div></div>
+					 </li>
+					 <li class="nav-item dropdown me-lg-n1 me-xl-0">
+                      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-trigger="hover" data-bs-auto-close="outside" aria-expanded="false">Min konto </a>
+                      <ul class="dropdown-menu">
+                        <li class="dropend">
+						 <a class="dropdown-item dropdown-toggle" href="#!" role="button" data-bs-toggle="dropdown" data-bs-trigger="hover" aria-expanded="false">Min konto sider</a>
+                          <ul class="dropdown-menu">
+						  <li><a class="dropdown-item" href="https://www.forhair.dk/account.php?bgsid=05a58e326916286b6c8755f53304fe0d">Min konto</a></li>
+						  <li class=""><a class="dropdown-item" href="https://www.forhair.dk/create_account.php?bgsid=05a58e326916286b6c8755f53304fe0d">Opret konto</a></li>
+						  <li class="d-none"><a class="dropdown-item" href="https://www.forhair.dk/system/modules/account/account_history.php?bgsid=05a58e326916286b6c8755f53304fe0d">Tidligere ordrer</a></li>
+						  <li><a class="dropdown-item" href="https://www.forhair.dk/login.php?bgsid=05a58e326916286b6c8755f53304fe0d">Log på</a></li>
+						  </ul>
+						  </li><li class="dropend">
+                          <a class="dropdown-item" href="https://www.forhair.dk/system/modules/checkout/checkout_shipping.php?bgsid=05a58e326916286b6c8755f53304fe0d" role="button">Til Kassen</a>              
+						  </li>
+					  </ul>
+					 </li>
+					  <li class="nav-item dropdown me-lg-n1 me-xl-0">
+                      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-trigger="hover" data-bs-auto-close="outside" aria-expanded="false">Information</a>
+					  <ul class="dropdown-menu">
+					  <li class="dropend"><a href="https://www.forhair.dk/handelsbetingelser-i-8.html?bgsid=05a58e326916286b6c8755f53304fe0d" class="dropdown-item" role="button">Handelsbetingelser</a></li>
+<li class="dropend"><a href="https://www.forhair.dk/anvendelse-i-9.html?bgsid=05a58e326916286b6c8755f53304fe0d" class="dropdown-item" role="button">Anvendelse</a></li>
+<li class="dropend"><a href="https://www.forhair.dk/persondata_politik-i-11.html?bgsid=05a58e326916286b6c8755f53304fe0d" class="dropdown-item" role="button">Persondata Politik</a></li>
+
+					  </ul>
+					  </li>
+            <li class="nav-item me-lg-n2 me-xl-0">
+            <a class="nav-link" href="https://www.forhair.dk/system/applications/products_new.php">Nyheder</a>
+          </li>
+          <li class="nav-item me-lg-n2 me-xl-0">
+          <a class="nav-link" href="https://www.forhair.dk/system/applications/specials.php">Tilbud</a>
+        </li>
+					  <li class="nav-item me-lg-n2 me-xl-0">
+                      <a class="nav-link" href="https://www.forhair.dk/contact_us.php?bgsid=05a58e326916286b6c8755f53304fe0d">Kontakt os</a>
+                    </li>
+					</ul>
+					<hr class="d-lg-none my-3">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="offcanvas-header border-top px-0 py-3 mt-3 d-md-none">
+            <div class="nav nav-justified w-100">
+              <a class="nav-link border-end" href="https://www.forhair.dk/account.php?bgsid=05a58e326916286b6c8755f53304fe0d">
+                <i class="ci-user fs-lg opacity-60 me-2"></i>
+                Min konto             
+	      </a>
+              <a class="nav-link " href="https://www.forhair.dk/login.php?bgsid=05a58e326916286b6c8755f53304fe0d">
+                <i class="ci-log-in fs-lg opacity-60 me-2"></i>
+                Log på              
+		</a>  
+       
+          </div>
+         </div>
+        </nav>
+      </div>
+    </header>
+	<nav class="container pt-3 my-3 my-md-2" aria-label="breadcrumb" style="display:none;"><nav aria-label="breadcrumb"><ol itemscope="" itemtype="http://schema.org/BreadcrumbList" class="breadcrumb"><li class="breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem"><a href="https://www.forhair.dk/" itemprop="item"><span itemprop="name">Forside</span></a><meta itemprop="position" content="1"></li>
+</ol></nav></nav><!-- START OF INFO_WIN.PHP -->
+
+<script type="text/javascript">
+<!-- Begin
+function NewWindow(mypage, myname, w, h, scroll) {
+var winl = (screen.width - w) / 2;
+var wint = (screen.height - h) / 2;
+winprops = 'height='+h+',width='+w+',top='+wint+',left='+winl+',scrollbars='+scroll+',resizable'
+win = window.open(mypage, myname, winprops)
+if (parseInt(navigator.appVersion) >= 4) { win.window.focus(); }
+}
+//  End -->
+</script>
+
+<!-- END OF INFO_WIN.PHP -->
+
+
+
+  
+
+            
+	   <div class="container InnerContainerBg"> 
+	   
+	   	     <div class="container-inner-content mx-auto">
+	     
+	    		  <div class="row">
+	    			   
+	               
+
+	   	   
+               <div id="bodyContent" class="col-lg-12  ps-0 pe-0">
+	   
+	   	   
+	    
+<!-- new_products //-->
+
+
+<!-- new_products_eof //--><!-- featured_products //-->
+<!-- featured_products_eof //-->
+<!-- default_specials //-->
+
+
+
+
+<!-- default_specials_eof //--><div class="contentContainer">
+<div class="contentText">
+  <div class="row pt-4">
+    <div class="col-lg-9 offset-lg-3 ps-0 ps-lg-2 pe-0">
+      <div class="position-relative"> <span class="position-absolute top-0 start-0 w-100 h-100 rounded-5 d-none-dark rtl-flip"></span> <span class="position-absolute top-0 start-0 w-100 h-100 rounded-5 d-none d-block-dark rtl-flip"></span>
+        <div class="row justify-content-center position-relative z-2">
+          <div class="col-xl-5 col-xxl-4 offset-xxl-1 d-flex align-items-center mt-xl-n3">
+            <!-- Text content master slider -->
+            <div class="swiper px-4 pe-xl-0 ps-xxl-0 me-xl-n5 swiper-initialized swiper-horizontal swiper-backface-hidden" data-swiper="{
+                    &quot;spaceBetween&quot;: 64,
+                    &quot;loop&quot;: true,
+                    &quot;speed&quot;: 400,
+                    &quot;controlSlider&quot;: &quot;#sliderImages&quot;,
+                    &quot;autoplay&quot;: {
+                      &quot;delay&quot;: 5500,
+                      &quot;disableOnInteraction&quot;: false
+                    },
+                    &quot;scrollbar&quot;: {
+                      &quot;el&quot;: &quot;.swiper-scrollbar&quot;
+                    }
+                  }">
+              <div class="swiper-wrapper" id="swiper-wrapper-93affcbd0868d649" aria-live="off" style="transition-duration: 400ms; transform: translate3d(-666px, 0px, 0px);">
+                <div class="swiper-slide text-center text-xl-start pt-5 py-xl-5 swiper-slide-prev" role="group" aria-label="1 / 3" data-swiper-slide-index="0" style="width: 602px; margin-right: 64px;">
+                  <p class="text-body">Subtil Volume Powder 8g</p>
+                  <h2 class="display-4 pb-2 pb-xl-4">giv enhver frisure et fast løft med denne lette matte pudder</h2>
+                  <a class="btn btn-lg btn-primary" href="https://www.forhair.dk/seb_man_the_multitasker_3in1_shampoo_250_ml-p-8413.html"> Læs mere <i class="ci-arrow-up-right fs-lg ms-2 me-n1"></i> </a> </div>
+                <div class="swiper-slide text-center text-xl-start pt-5 py-xl-5 swiper-slide-active" role="group" aria-label="2 / 3" data-swiper-slide-index="1" style="width: 602px; margin-right: 64px;">
+                  <p class="text-body">C&amp;S Volume shampoo - 250 ml</p>
+                  <h2 class="display-4 pb-2 pb-xl-4">Renser hovedbund og hår skånsomt og grundigt</h2>
+                  <a class="btn btn-lg btn-primary" href="https://www.forhair.dk/subtil_volume_powder_8g-p-8511.html"> Læs mere <i class="ci-arrow-up-right fs-lg ms-2 me-n1"></i> </a> </div>
+                <div class="swiper-slide text-center text-xl-start pt-5 py-xl-5 swiper-slide-next" role="group" aria-label="3 / 3" data-swiper-slide-index="2" style="width: 602px; margin-right: 64px;">
+                  <p class="text-body">Beautist hydrating shampoo 300 ml</p>
+                  <h2 class="display-4 pb-2 pb-xl-4">Fugtgivende shampoo 
+med kirsebær
+blomst</h2>
+                  <a class="btn btn-lg btn-primary" href="https://www.forhair.dk/beautist_hydrating_shampoo_300_ml-p-7335.html"> Læs mere <i class="ci-arrow-up-right fs-lg ms-2 me-n1"></i> </a> </div>
+              </div>
+            <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span></div>
+          </div>
+          <div class="col-9 col-sm-7 col-md-6 col-lg-5 col-xl-7">
+            <!-- Binded images (controlled slider) -->
+            <div class="swiper user-select-none swiper-fade swiper-initialized swiper-horizontal swiper-watch-progress swiper-backface-hidden" id="sliderImages" data-swiper="{
+                    &quot;allowTouchMove&quot;: false,
+                    &quot;loop&quot;: true,
+                    &quot;effect&quot;: &quot;fade&quot;,
+                    &quot;fadeEffect&quot;: {
+                      &quot;crossFade&quot;: true
+                    }
+                  }">
+              <div class="swiper-wrapper" id="swiper-wrapper-e4f3b814fa53fb3e" aria-live="polite" style="transition-duration: 400ms;">
+                <div class="swiper-slide d-flex justify-content-end swiper-slide-prev" role="group" aria-label="1 / 3" data-swiper-slide-index="0" style="width: 369px; opacity: 0; transform: translate3d(0px, 0px, 0px); transition-duration: 400ms;">
+                  <div class="ratio rtl-flip" style="max-width: 495px; --cz-aspect-ratio: calc(537 / 495 * 100%)"> <img src="https://www.robertsfrisorartikler.dk/images/Styling_Subtil/subtil_volume_powder.jpg" alt="Image"> </div>
+                </div>
+                <div class="swiper-slide d-flex justify-content-end swiper-slide-visible swiper-slide-fully-visible swiper-slide-active" role="group" aria-label="2 / 3" data-swiper-slide-index="1" style="width: 369px; opacity: 1; transform: translate3d(-369px, 0px, 0px); transition-duration: 400ms;">
+                  <div class="ratio rtl-flip" style="max-width: 495px; --cz-aspect-ratio: calc(537 / 495 * 100%)"> <img src="https://www.robertsfrisorartikler.dk/images/AMC/care_and_style_sh_250ml.jpg" alt="Image"> </div>
+                </div>
+                <div class="swiper-slide d-flex justify-content-end swiper-slide-next" role="group" aria-label="3 / 3" data-swiper-slide-index="2" style="width: 369px; opacity: 0; transform: translate3d(-738px, 0px, 0px); transition-duration: 400ms;">
+                  <div class="ratio rtl-flip" style="max-width: 495px; --cz-aspect-ratio: calc(537 / 495 * 100%)"> <img src="https://www.robertsfrisorartikler.dk/images/Beautist/hydrating_sh_300ml_beautist.jpg" alt="Image"> </div>
+                </div>
+              </div>
+            <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span><span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span></div>
+          </div>
+        </div>
+        <!-- Scrollbar -->
+        <div class="row justify-content-center" data-bs-theme="dark">
+          <div class="col-xxl-10">
+            <div class="position-relative mx-5 mx-xxl-0">
+              <div class="swiper-scrollbar mb-4 swiper-scrollbar-horizontal"><div class="swiper-scrollbar-drag" style="transform: translate3d(186.99px, 0px, 0px); width: 169.021px; transition-duration: 400ms;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="my-3 pt-5 mt-1 mt-sm-3 mt-lg-4">
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+      <!-- Item -->
+      <div class="col">
+        <div class="d-flex flex-column flex-xxl-row align-items-center">
+          <div class="d-flex text-dark-emphasis bg-body-tertiary rounded-circle p-4 mb-3 mb-xxl-0"> <i class="ci-delivery fs-2 m-xxl-1"></i> </div>
+          <div class="text-center text-xxl-start ps-xxl-3">
+            <h3 class="h6 mb-1">Gratis fragt og retur</h3>
+            <p class="fs-sm mb-0">For alle ordre over 399&nbsp;DKK</p>
+          </div>
+        </div>
+      </div>
+      <!-- Item -->
+      <div class="col">
+        <div class="d-flex flex-column flex-xxl-row align-items-center">
+          <div class="d-flex text-dark-emphasis bg-body-tertiary rounded-circle p-4 mb-3 mb-xxl-0"> <i class="ci-credit-card fs-2 m-xxl-1"></i> </div>
+          <div class="text-center text-xxl-start ps-xxl-3">
+            <h3 class="h6 mb-1">Sikker betaling</h3>
+            <p class="fs-sm mb-0">Vi sørger for sikker betaling</p>
+          </div>
+        </div>
+      </div>
+      <!-- Item -->
+      <div class="col">
+        <div class="d-flex flex-column flex-xxl-row align-items-center">
+          <div class="d-flex text-dark-emphasis bg-body-tertiary rounded-circle p-4 mb-3 mb-xxl-0"> <i class="ci-refresh-cw fs-2 m-xxl-1"></i> </div>
+          <div class="text-center text-xxl-start ps-xxl-3">
+            <h3 class="h6 mb-1">Penge garanti</h3>
+            <p class="fs-sm mb-0">Returnering indenfor 14 dage</p>
+          </div>
+        </div>
+      </div>
+      <!-- Item -->
+      <div class="col">
+        <div class="d-flex flex-column flex-xxl-row align-items-center">
+          <div class="d-flex text-dark-emphasis bg-body-tertiary rounded-circle p-4 mb-3 mb-xxl-0"> <i class="ci-chat fs-2 m-xxl-1"></i> </div>
+          <div class="text-center text-xxl-start ps-xxl-3">
+            <h3 class="h6 mb-1">Hurtig kundesupport</h3>
+            <p class="fs-sm mb-0">Få eksperthjælp</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="my-3 w-100">&nbsp;</div>
+  <div class="my-3"><img src="/customer/images/Diverse/black_friday.jpg" alt=""><img style="float: left;" src="/customer/images/Diverse/black_friday.jpg" alt=""></div>
+  <div class="my-3"></div>
+  <div class="my-3">
+    <h2 class="h3 pb-2 pb-sm-3">Nye produkter i november</h2>
+    <div class="row">
+      <div class="col-sm-6 col-lg-4 d-flex flex-column gap-3 pt-4 py-lg-4"> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/kids_stay_away_75_ml-p-8586.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/kids_wax_1_160_160.jpg" border="0" alt="Kids stay away 75 ml" title=" Kids stay away 75 ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/kids_stay_away_75_ml-p-8586.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">Kids stay away 75 ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">89,50 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/kids_remover_250_ml-p-8585.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/kids_remover_160_160.jpg" border="0" alt="Kids remover 250 ml" title=" Kids remover 250 ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/kids_remover_250_ml-p-8585.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">Kids remover 250 ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">104,50 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/kids_treatment_spray_200ml-p-8584.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/kids_treatment__160_160.jpg" border="0" alt="KIDS TREATMENT SPRAY 200ml" title=" KIDS TREATMENT SPRAY 200ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/kids_treatment_spray_200ml-p-8584.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">KIDS TREATMENT SPRAY 200ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">76,50 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/kids_shampoo_250_ml-p-8583.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/kids_sh_160_160.jpg" border="0" alt="Kids shampoo 250 ml" title=" Kids shampoo 250 ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/kids_shampoo_250_ml-p-8583.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">Kids shampoo 250 ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">76,50 DKK</div>
+
+              </div></div></div><div class="col-sm-6 col-lg-4 d-flex flex-column gap-3 pt-4 py-lg-4"> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_bright_glow_oil_30ml-p-8582.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/biondi_glow_oil_160_160.jpg" border="0" alt="C&amp;S bright glow oil 30ml" title=" C&amp;S bright glow oil 30ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_bright_glow_oil_30ml-p-8582.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S bright glow oil 30ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">159,00 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_bright_shampoo_250ml-p-8581.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/28578_bright_sh_160_160.jpg" border="0" alt="C&amp;S Bright shampoo 250ml" title=" C&amp;S Bright shampoo 250ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_bright_shampoo_250ml-p-8581.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S Bright shampoo 250ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">159,00 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_bright_shampoo_1000ml-p-8580.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/bright_shampoo_1000ml_160_160.jpg" border="0" alt="C&amp;S Bright shampoo 1000ml" title=" C&amp;S Bright shampoo 1000ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_bright_shampoo_1000ml-p-8580.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S Bright shampoo 1000ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">285,00 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_bright_velvet_conditioner_250ml-p-8579.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/28582_velvet_cond_250ml_160_160.jpg" border="0" alt="C&amp;S Bright velvet conditioner 250ml" title=" C&amp;S Bright velvet conditioner 250ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_bright_velvet_conditioner_250ml-p-8579.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S Bright velvet conditioner 250ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">199,50 DKK</div>
+
+              </div></div></div><div class="col-sm-6 col-lg-4 d-flex flex-column gap-3 pt-4 py-lg-4"> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_violet_shampoo_250ml-p-8578.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/28580_blond_sh_160_160.jpg" border="0" alt="C&amp;S Violet shampoo 250ml" title=" C&amp;S Violet shampoo 250ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_violet_shampoo_250ml-p-8578.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S Violet shampoo 250ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">147,50 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/c_s_violet_shampoo_1000ml-p-8577.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/28581_violet_sh_1000ml__160_160.jpg" border="0" alt="C&amp;S Violet shampoo 1000ml" title=" C&amp;S Violet shampoo 1000ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_violet_shampoo_1000ml-p-8577.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">C&amp;S Violet shampoo 1000ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">299,00 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/vandondulation_effecto_normal___24x17_ml-p-8575.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/effecto_vo_160_160.jpg" border="0" alt="Vandondulation Effecto normal - 24x17 ml" title=" Vandondulation Effecto normal - 24x17 ml "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/vandondulation_effecto_normal___24x17_ml-p-8575.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">Vandondulation Effecto normal - 24x17 ml</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">189,00 DKK</div>
+
+              </div></div> <div class="position-relative animate-underline d-flex align-items-center ps-xl-3"><div class="content_prod_image" style="width:110px;"><a href="https://www.forhair.dk/sebastian_potion_9___500_ml_-p-8573.html?bgsid=05a58e326916286b6c8755f53304fe0d"><img src="images/thumbs/potion_9_500ml_97_160.jpg" border="0" alt="Sebastian Potion 9 - 500 ml." title=" Sebastian Potion 9 - 500 ml. "></a></div><div class="w-100 min-w-0 ps-4 ps-sm-3">
+
+	           <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                    <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0"> 
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+                </div>
+
+                <h4 class="mb-2 custom-height">
+
+                  <a class="stretched-link d-block fs-sm fw-medium" href="https://www.forhair.dk/sebastian_potion_9___500_ml_-p-8573.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+                    <span class="animate-target">Sebastian Potion 9 - 500 ml.</span>
+
+                  </a>
+
+                </h4>
+
+                <div class="h5 mb-0 lh-1 prodprice">399,50 DKK</div>
+
+              </div></div></div> </div>
+  </div>
+  <div class="pt-5 mt-2 mt-sm-3 mt-lg-4"></div>
+  <div class="pt-5 mt-sm-2 mt-md-3 mt-lg-4">
+    
+    <div class="pt-5 mt-2 mt-sm-3 mt-lg-4"><div class="d-flex align-items-start align-items-md-center justify-content-between border-bottom pb-3 pb-md-4">
+
+          <div class="d-md-flex align-items-center">
+
+            <h2 class="h3 pe-3 me-3 mb-md-0"><a href="https://www.forhair.dk/system/applications/specials.php?bgsid=05a58e326916286b6c8755f53304fe0d">Tilbud i november</a></h2>
+
+		 </div>
+
+          <div class="nav ms-3">
+
+            <a class="nav-link animate-underline px-0 py-2" href="https://www.forhair.dk/system/applications/specials.php?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+              <span class="animate-target text-nowrap">Se alle</span>
+
+              <i class="ci-chevron-right fs-base ms-1"></i>
+
+            </a>
+
+          </div>
+
+        </div><div class="position-relative mx-md-1"> <button type="button" class="specials-products-prev btn btn-prev btn-icon btn-outline-secondary bg-body rounded-circle animate-slide-start position-absolute top-50 start-0 z-2 translate-middle-y ms-n1 d-inline-flex" aria-label="Previous slide" tabindex="0" aria-controls="swiper-wrapper-5a67fa77d11bca79">
+
+            <i class="ci-chevron-left fs-lg animate-target"></i>
+
+          </button>
+
+          <button type="button" class="specials-products-next btn btn-next btn-icon btn-outline-secondary bg-body rounded-circle animate-slide-end position-absolute top-50 end-0 z-2 translate-middle-y me-n1 d-inline-flex" aria-label="Next slide" tabindex="0" aria-controls="swiper-wrapper-5a67fa77d11bca79">
+
+            <i class="ci-chevron-right fs-lg animate-target"></i>
+
+          </button> <div class="swiper py-4 px-sm-3 swiper-initialized swiper-horizontal" id="specials_products" data-swiper="{
+
+            &quot;slidesPerView&quot;: 2,
+
+            &quot;spaceBetween&quot;: 24,
+
+            &quot;loop&quot;: true,
+
+            &quot;navigation&quot;: {
+
+              &quot;prevEl&quot;: &quot;.specials-products-prev&quot;,
+
+              &quot;nextEl&quot;: &quot;.specials-products-next&quot;
+
+            },
+
+            &quot;breakpoints&quot;: {
+
+              &quot;768&quot;: {
+
+                &quot;slidesPerView&quot;: 3
+
+              },
+
+              &quot;992&quot;: {
+
+                &quot;slidesPerView&quot;: 4
+
+              }
+
+            }
+
+          }"> <div class="swiper-wrapper" id="swiper-wrapper-5a67fa77d11bca79" aria-live="polite">  <div class="swiper-slide swiper-slide-active" role="group" aria-label="1 / 12" data-swiper-slide-index="0" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/osmo_fibre_paste___100_ml_-p-5443.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/osmo_fibrepaste_150_150.jpg" border="0" alt="Osmo fibre paste - 100 ml." title=" Osmo fibre paste - 100 ml. ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/osmo_fibre_paste___100_ml_-p-5443.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Osmo fibre paste - 100 ml.</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>79,00 DKK</s><br><span class="productSpecialPrice">49,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=5443&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide swiper-slide-next" role="group" aria-label="2 / 12" data-swiper-slide-index="1" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks15_18_row-p-7032.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS15_150_150.jpg" border="0" alt="Kent Salon KS15 18 Row" title=" Kent Salon KS15 18 Row ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks15_18_row-p-7032.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent Salon KS15 18 Row</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">269,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7032&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="3 / 12" data-swiper-slide-index="2" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/c_s_heat_protector___150_ml-p-7323.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/chroma_heat_protector_150ml_150_150.jpg" border="0" alt="C&amp;S heat protector - 150 ml" title=" C&amp;S heat protector - 150 ml ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_heat_protector___150_ml-p-7323.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">C&amp;S heat protector - 150 ml</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>159,00 DKK</s><br><span class="productSpecialPrice">119,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7323&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="4 / 12" data-swiper-slide-index="3" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks05_large_paddle-p-7028.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS05_150_150.jpg" border="0" alt="Kent Salon KS05 Large Paddle" title=" Kent Salon KS05 Large Paddle ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks05_large_paddle-p-7028.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent Salon KS05 Large Paddle</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">269,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7028&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="5 / 12" data-swiper-slide-index="4" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks13_rundbørste_25mm-p-7104.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/ks12_kent_150_150.jpg" border="0" alt="Kent.Salon KS13 rundbørste 25mm" title=" Kent.Salon KS13 rundbørste 25mm ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks13_rundbørste_25mm-p-7104.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent.Salon KS13 rundbørste 25mm</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">299,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7104&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="6 / 12" data-swiper-slide-index="5" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks02_curved_vent-p-7026.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS02_150_150.jpg" border="0" alt="Kent Salon KS02 curved vent" title=" Kent Salon KS02 curved vent ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks02_curved_vent-p-7026.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent Salon KS02 curved vent</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">269,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7026&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="7 / 12" data-swiper-slide-index="6" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks10_rundbørste_55mm-p-7101.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS10_kent_150_150.jpg" border="0" alt="Kent.Salon KS10 rundbørste 55mm" title=" Kent.Salon KS10 rundbørste 55mm ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks10_rundbørste_55mm-p-7101.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent.Salon KS10 rundbørste 55mm</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">329,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7101&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="8 / 12" data-swiper-slide-index="7" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/c_s_shine_spray___250_ml-p-7322.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/chroma_shine_spray_150_150.jpg" border="0" alt="C&amp;S shine spray - 250 ml" title=" C&amp;S shine spray - 250 ml ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/c_s_shine_spray___250_ml-p-7322.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">C&amp;S shine spray - 250 ml</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>159,00 DKK</s><br><span class="productSpecialPrice">119,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7322&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="9 / 12" data-swiper-slide-index="8" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks09_børste-p-7030.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS09_150_150.jpg" border="0" alt="Kent Salon KS09 børste" title=" Kent Salon KS09 børste ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks09_børste-p-7030.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent Salon KS09 børste</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>269,00 DKK</s><br><span class="productSpecialPrice">269,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7030&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="10 / 12" data-swiper-slide-index="9" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks04_toupering-p-7027.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/KS04_150_150.jpg" border="0" alt="Kent Salon KS04 Toupering" title=" Kent Salon KS04 Toupering ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks04_toupering-p-7027.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent Salon KS04 Toupering</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>249,00 DKK</s><br><span class="productSpecialPrice">249,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7027&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="11 / 12" data-swiper-slide-index="10" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/kent_salon_ks12_rundbørste_35mm-p-7103.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/ks12_kent_150_150.jpg" border="0" alt="Kent.Salon KS12 rundbørste 35mm" title=" Kent.Salon KS12 rundbørste 35mm ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/kent_salon_ks12_rundbørste_35mm-p-7103.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Kent.Salon KS12 rundbørste 35mm</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>399,00 DKK</s><br><span class="productSpecialPrice">299,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=7103&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div> <div class="swiper-slide" role="group" aria-label="12 / 12" data-swiper-slide-index="11" style="width: 309px; margin-right: 24px;">  <div class="product-card animate-underline hover-effect-opacity bg-body rounded"> <div class="position-relative">
+
+			<div class="position-absolute top-0 end-0 z-2 hover-effect-target opacity-0 mt-3 me-3">
+
+			  <div class="d-flex flex-column gap-2">
+
+			   <a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-pulse d-none d-lg-inline-flex" aria-label="Føj til huskeseddel">
+
+				  <i class="ci-heart fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+				<a href="" class="d-none">
+
+				<button type="button" class="btn btn-icon btn-secondary animate-rotate d-none d-lg-inline-flex" aria-label="Sammenlign">
+
+				  <i class="ci-refresh-cw fs-base animate-target"></i>
+
+				</button>
+
+				</a>
+
+			  </div>
+
+			</div>
+
+			<div class="dropdown d-lg-none position-absolute top-0 end-0 z-2 mt-2 me-2 d-none">
+
+			  <button type="button" class="btn btn-icon btn-sm btn-secondary bg-body" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+
+				<i class="ci-more-vertical fs-lg"></i>
+
+			  </button>
+
+			  <ul class="dropdown-menu dropdown-menu-end fs-xs p-2" style="min-width: auto">
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-heart fs-sm ms-n1 me-2"></i>
+
+					Føj til huskeseddel
+
+				  </a>
+
+				</li>
+
+				<li>
+
+				  <a class="dropdown-item d-none" href="">
+
+					<i class="ci-refresh-cw fs-sm ms-n1 me-2"></i>
+
+					Sammenlign
+
+				  </a>
+
+				</li>
+
+			  </ul>
+
+			</div>
+
+			<a class="d-block rounded-top overflow-hidden p-3 p-sm-4" href="https://www.forhair.dk/osmo_matte_clay_wax_extreme_100_ml-p-5442.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+			  <div style="min-height:180px;display: flex; justify-content: center; align-items: center;">
+
+				<img src="images/thumbs/osmo_matte_clay_ex_150_150.jpg" border="0" alt="Osmo matte clay wax extreme 100 ml" title=" Osmo matte clay wax extreme 100 ml ">
+
+			  </div>
+
+			</a>
+
+		  </div>
+
+		  <div class="w-100 min-w-0 px-1 pb-2 px-sm-3 pb-sm-3">
+
+		   <div class="d-flex align-items-center gap-2 mb-2 d-none">
+
+                  <div class="d-flex gap-1 reviewtxt">
+
+                   <span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><span class="glyphicon glyphicon-star-empty"></span><meta itemprop="rating" content="0">
+
+                  </div>
+
+                  <span class="text-body-tertiary fs-xs">(0)</span>
+
+            </div>
+
+			<h3 class="mb-2 custom-height">
+
+			  <a class="d-block fs-sm fw-medium" href="https://www.forhair.dk/osmo_matte_clay_wax_extreme_100_ml-p-5442.html?bgsid=05a58e326916286b6c8755f53304fe0d">
+
+				<span class="animate-target">Osmo matte clay wax extreme 100 ml</span>
+
+			  </a>
+
+			</h3>
+
+			<div class="d-flex align-items-center justify-content-between">
+
+			  <div class="h5 lh-1 mb-0 prodprice"><s>89,00 DKK</s><br><span class="productSpecialPrice">49,00 DKK</span></div>
+
+			  <a href="https://www.forhair.dk/index.php?products_id=5442&amp;action=buy_now&amp;bgsid=05a58e326916286b6c8755f53304fe0d" role="button">
+
+			  <button type="button" class="product-card-button btn btn-icon btn-secondary animate-slide-end ms-2" aria-label="Add to Cart">
+
+				<i class="ci-shopping-cart fs-base animate-target"></i>
+
+			  </button>
+
+			 </a>
+
+			</div>
+
+			<div class="progress mt-3 mb-2" role="progressbar" aria-label="Available in stock" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 4px">
+
+			  </div>
+
+
+		  </div></div></div></div><span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span></div> </div></div>
+    <!--<div class="my-3"></div>-->
+    <div class="pt-4 pt-md-5 pb-5 mt-sm-2 mb-2 mb-sm-3 mb-md-4 mb-lg-5"></div>
+  </div>
+</div>
+  
+</div> <!-- bodyContent //-->
+
+  
+  
+ 	</div>
+  
+      </div>
+ 
+ 
+  </div> <!-- PageContainer -->
+  
+  
+  </div> <!-- row -->
+
+</div> <!-- bodyWrapper //-->
+
+<script type="text/javascript">
+    function newsletter_subscribe_frm() {
+        if (document.newsletter_subscribe.email.value == "Indtast e-mail") {
+            document.newsletter_subscribe.email.value = '';
+        }
+    }
+
+</script>
+<script type="text/javascript">
+<!-- Ghost
+    var fieldstocheck = new Array();
+    fieldnames = new Array();
+    function chkform_signup() {
+        for (i = 0; i < fieldstocheck.length; i++) {
+            if (eval("document.newsletter_subscribe.elements['" + fieldstocheck[i] + "'].value") == "") {
+                alert("Please enter your " + fieldnames[i]);
+                eval("document.newsletter_subscribe.elements['" + fieldstocheck[i] + "'].focus()");
+                return false;
+            }
+        }
+        return true;
+    }
+    function addFieldToCheck(value, name) {
+        fieldstocheck[fieldstocheck.length] = value;
+        fieldnames[fieldnames.length] = name;
+    } 
+-->
+</script>
+
+<link rel="stylesheet" type="text/css" href="system/java/css/footer_category_menu.css">
+<!-- Page footer -->
+
+<footer class="footer position-relative custom-color3"> <span class="position-absolute top-0 start-0 w-100 h-100 bg-body d-none d-block-dark"></span>
+  <div class="container position-relative z-1 pt-sm-2 pt-md-3 pt-lg-4" data-bs-theme="dark">
+    <!-- Columns with links that are turned into accordion on screens < 500px wide (sm breakpoint) -->
+    <div class="accordion py-5" id="footerLinks">
+      <div class="row">
+        <div class="col-md-6 d-sm-flex flex-md-column align-items-center align-items-md-start pb-3 mb-sm-4 pe-5 ps-0">
+              <h4 class="mb-sm-0 mb-md-4 me-4">
+                <a class="text-dark-emphasis text-decoration-none" href="https://www.forhair.dk/">ForHair.dk</a>
+              </h4>
+              <p class="text-body fs-sm text-sm-end text-md-start mb-sm-0 mb-md-3 ms-0 ms-sm-auto ms-md-0 me-4">Hos forhair.dk får du frisørens favoritter direkte hjem til badeværelset.
+
+Vi er en del af Roberts Frisørartikler, som i mere end 40 år har leveret professionelle produkter til saloner i hele landet. <br><br>Nu kan du som privatkunde få adgang til de samme kvalitetsprodukter, som frisørerne selv bruger og anbefaler.
+
+
+
+I vores webshop finder du nøje udvalgte hårpleje-, styling- og skønhedsprodukter, der kombinerer høj kvalitet, effektiv funktion og de nyeste trends - altid til skarpe priser.
+
+<br><br>Når du handler hos os, får du ikke bare produkter, men også den tryghed, der følger med, når fagfolk står bag. Vi deler gerne ud af vores erfaring, så du kan vælge det helt rigtige til dit hår.
+
+
+
+forhair.dk ? professionel kvalitet til dit hjemmebadeværelse.</p>
+              <a href="https://www.facebook.com/groups/736856423025172/?locale=da_DK" class="btn bg-social bg-r-square btn-facebook"><i class="fa fa-facebook"></i></a>
+         </div>
+        <div class="col-md-6 ps-0">
+          <div class="row row-cols-1 row-cols-sm-2 gx-2 gx-md-4">
+            <div class="accordion-item col border-0 ps-0">
+              <h6 class="accordion-header" id="accountHeading"> <span class="text-dark-emphasis d-none d-sm-block">Information</span>
+                <button type="button" class="accordion-button collapsed py-3 d-sm-none" data-bs-toggle="collapse" data-bs-target="#accountLinks" aria-expanded="false" aria-controls="accountLinks">Information</button>
+              </h6>
+              <div class="accordion-collapse collapse d-sm-block" id="accountLinks" aria-labelledby="accountHeading" data-bs-parent="#footerLinks">
+              <ul class="nav flex-column gap-2 pt-sm-3 pb-3 mt-n1 mb-1">
+              <li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/handelsbetingelser-i-8.html?bgsid=05a58e326916286b6c8755f53304fe0d">Handelsbetingelser</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/anvendelse-i-9.html?bgsid=05a58e326916286b6c8755f53304fe0d">Anvendelse</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/persondata_politik-i-11.html?bgsid=05a58e326916286b6c8755f53304fe0d">Persondata Politik</a></li><li class="d-flex w-100 pt-1"><a class="nav-link animate-underline animate-target d-inline fw-normal text-truncate p-0" href="https://www.forhair.dk/sitemap.php?bgsid=05a58e326916286b6c8755f53304fe0d">Sitemap</a></li>
+            </ul>
+              
+              </div>
+              <hr class="d-sm-none my-0">
+            </div>
+            <div class="accordion-item col border-0 ps-0">
+              <h6 class="accordion-header" id="customerHeading"> <span class="text-dark-emphasis d-none d-sm-block">Kontakt</span>
+                <button type="button" class="accordion-button collapsed py-3 d-sm-none" data-bs-toggle="collapse" data-bs-target="#customerLinks" aria-expanded="false" aria-controls="customerLinks">Kontakt</button>
+              </h6>
+              <div class="accordion-collapse collapse d-sm-block" id="customerLinks" aria-labelledby="customerHeading" data-bs-parent="#footerLinks">
+              ForHair.dk
+              v/ Roberts <br>
+              Frisørartikler Aps <br>
+              Tårnfalkevej 4<br>
+              2650 Hvidovre<br>
+              CVR: 27905323<br><br>
+              Tlf. 36174797<br>
+              E: salg@forhair.dk
+              
+              </div>
+              <hr class="d-sm-none my-0">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Category / tag links -->
+    <div class="d-flex flex-column gap-3 pb-3 pb-md-4 pb-lg-5 mt-n2 mt-sm-n4 mt-lg-0 mb-4"> <ul class="nav align-items-center text-body-tertiary gap-2"><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/brands-c-492.html?bgsid=05a58e326916286b6c8755f53304fe0d">Brands</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/børster-c-691.html?bgsid=05a58e326916286b6c8755f53304fe0d">Børster</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/diverse-c-751.html?bgsid=05a58e326916286b6c8755f53304fe0d">Diverse</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/elektronik-c-577.html?bgsid=05a58e326916286b6c8755f53304fe0d">Elektronik</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/hårpleje_produkter-c-483.html?bgsid=05a58e326916286b6c8755f53304fe0d">Hårpleje produkter</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/kamme-c-791.html?bgsid=05a58e326916286b6c8755f53304fe0d">Kamme</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/sakse-c-689.html?bgsid=05a58e326916286b6c8755f53304fe0d">Sakse</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/styling_produkter-c-692.html?bgsid=05a58e326916286b6c8755f53304fe0d">Styling produkter</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/subtil-c-578.html?bgsid=05a58e326916286b6c8755f53304fe0d">SUBTIL</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/vandondulation-c-806.html?bgsid=05a58e326916286b6c8755f53304fe0d">Vandondulation</a></li>     <li class="px-1">/</li><li class="animate-underline">
+
+              <a class="nav-link fw-normal p-0 animate-target" href="https://www.forhair.dk/vitality_s_italien-c-579.html?bgsid=05a58e326916286b6c8755f53304fe0d">Vitality's Italien</a></li></ul> </div>
+    <!-- Copyright + Payment methods -->
+    <div class="d-md-flex align-items-center border-top py-4">
+      <div class="d-flex gap-2 gap-sm-3 justify-content-center ms-md-auto mb-4 mb-md-0 order-md-2">
+        <div> <img src="themes/bs5_lumenia/images/payment-methods/dankort.png" class="footer-payment-icon" alt="Dankort"> </div>
+
+		
+        
+      </div>
+      <p class="text-body fs-xs text-center text-md-start mb-0 me-4 order-md-1">Copyright © 2025 <b>ForHair.dk</b> - System fra <a class="text-white" href="https://www.e-shop.dk/" target="_blank">e-shop.dk</a></p>
+    </div>
+  </div>
+</footer>
+<button type="button" class="fixed-bottom z-sticky w-100 btn btn-lg btn-dark border-0 border-top border-light border-opacity-10 rounded-0 pb-4 d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#LeftColumnSidebar" aria-controls="LeftColumnSidebar" data-bs-theme="light" style="display:none;"> <i class="ci-filter fs-base me-2"></i> Sidebar Navigation </button>
+<!-- Back to top button -->
+<div class="floating-buttons position-fixed top-50 end-0 z-sticky me-3 me-xl-4 pb-4"> <a id="back-to-top" class="btn-scroll-top btn btn-sm bg-body border-0 rounded-pill shadow animate-slide-end" href="#" data-original-title="Toppen af siden!"> Top <i class="ci-arrow-right fs-base ms-1 me-n1 animate-target"></i> <span class="position-absolute top-0 start-0 w-100 h-100 border rounded-pill z-0"></span>
+  <svg class="position-absolute top-0 start-0 w-100 h-100 z-1" viewBox="0 0 62 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x=".75" y=".75" width="60.5" height="30.5" rx="15.25" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" style="stroke-dasharray: 155.201; stroke-dashoffset: 155.201;"></rect>
+  </svg>
+  </a> </div>
+   
+	  <!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>-->
+	  
+ 
+
+<script src="themes/bs5_lumenia/vendor/swiper/swiper-bundle.min.js"></script>
+	  <script src="themes/bs5_lumenia/theme_js/theme.min.js"></script>
+    
+    <script language="javascript" src="system/java/jquery.validate.min.js"></script>
+    
+<script>
+    $(document).ready(function(){
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > 50) {
+                $('#back-to-top').fadeIn();
+            } else {
+                $('#back-to-top').fadeOut();
+            }
+        });
+        $('#back-to-top').click(function () {
+            $('#back-to-top').tooltip('hide');
+            $('body,html').animate({scrollTop: 0}, 800); 
+            return false; 
+        });
+        $('#back-to-top').tooltip('show');});
+    </script>
+<script>
+    $(document).ready(function() {
+
+        $('#list').click(function(event){event.preventDefault();$('#products .item').addClass('list-group-item');;$('#products .item').removeClass('grid-group-item');});
+        $('#grid').click(function(event){event.preventDefault();$('#products .item').removeClass('list-group-item');$('#products .item').addClass('grid-group-item');});
+
+    });
+	
+     </script>
+<script>
+        $(document).ready(function(){
+            $('#bodyContent').addClass('ps-0 pe-0');
+        });
+ </script>
+<script>
+        $(document).ready(function(){
+            $('.category_sidebar .catmenu').addClass('dropdown-menu-static');
+        });
+ </script>    	
+
+
+</div></body></html>

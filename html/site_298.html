@@ -1,0 +1,1953 @@
+<html lang="da"><head><script src="https://connect.facebook.net/en_US/sdk.js?hash=5874707f1e44076861af25b9ae0a0267" async="" crossorigin="anonymous"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-MFSGD8N"></script><script>
+    if (typeof gtag === 'undefined') {
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments)
+        }
+    }
+
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+        /**
+         * init
+         */
+        init                       : function () {
+            
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+                this.consents.push('functional');
+            }
+
+            var consentOptions = this.getConsentOptionsFromCookie();
+            if (consentOptions) {
+                                if (parseInt(consentOptions.statistic)) {
+                    this.consents.push('statistic');
+                }
+                                if (parseInt(consentOptions.marketing)) {
+                    this.consents.push('marketing');
+                }
+                                if (parseInt(consentOptions.personal)) {
+                    this.consents.push('personal');
+                }
+                            }
+            
+            this.setConsentMode('default')
+        },
+        consentGivenCallbacks      : [],
+        consentGiven               : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent                 : function (type) {
+            if (!this.hasConsent(type)) {
+                this.consents.push(type);
+            }
+        },
+        removeConsent              : function (type) {
+            if (this.hasConsent(type)) {
+                this.consents.splice(this.consents.indexOf(type), 1);
+            }
+        },
+        triggerConsentGiven        : function () {
+            this.setConsentMode('update')
+
+            for (const callback of this.consentGivenCallbacks) {
+                callback.apply(this);
+            }
+        },
+        hasConsent                 : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider                 : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        getConsentOptionsFromCookie: function () {
+            var cookies    = document.cookie;
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                return JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+            }
+            return false;
+        },
+        changeConsent              : function (types) { //Object with type and value = 1 or 0
+            let consentOptions = this.getConsentOptionsFromCookie();
+            //Loop types object
+            for (var type in types) {
+                consentOptions[type] = types[type];
+            }
+
+            this.saveConsent(consentOptions);
+        },
+        saveConsent(options) { //SHOULD ONLY BE USED BY changeConsent or GdprWidget.saveChoice unless you know what you are doing.
+            var data = {
+                'vm-gdpr-accept': true,
+                'vm-gdpr'       : options,
+            };
+
+            this.consents = []; //Reset consent in case a consent is removed.
+                        if (parseInt(data['vm-gdpr']['statistic'])) {
+                Gdpr.addConsent('statistic');
+            }
+                        if (parseInt(data['vm-gdpr']['marketing'])) {
+                Gdpr.addConsent('marketing');
+            }
+                        if (parseInt(data['vm-gdpr']['personal'])) {
+                Gdpr.addConsent('personal');
+            }
+            
+            Gdpr.triggerConsentGiven();
+            Gdpr.saveCookieSettings(data);
+        },
+        saveCookieSettings: function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert('Beklager, der skete en fejl. Prøv igen...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        setConsentMode(type) {
+            let options = {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted',
+                personalization_storage: 'granted',
+                security_storage       : 'granted',
+            }
+
+            if (type === 'default') {
+                gtag('set', 'url_passthrough', true)
+                gtag('set', 'ads_data_redaction', true)
+
+                options = {
+                    ad_storage             : 'denied',
+                    ad_user_data           : 'denied',
+                    ad_personalization     : 'denied',
+                    analytics_storage      : 'denied',
+                    functionality_storage  : 'denied',
+                    personalization_storage: 'denied',
+                    security_storage       : 'denied',
+                    wait_for_update        : 15000                }
+            }
+
+            gtag('consent', type, options)
+        },
+        loadScripts(scripts) {
+            for (const script of scripts) {
+                if (script.tagName.toLowerCase() === 'script' && script.getAttribute('type') === 'text/text') {
+                    const newScriptEl     = document.createElement('script')
+                    newScriptEl.innerHTML = script.innerHTML
+
+                    script.parentNode.appendChild(newScriptEl)
+                    script.parentNode.removeChild(script)
+                } else if (script.tagName.toLowerCase() === 'source') {
+                    var video    = script.parentNode;
+                    var newVideo = video.cloneNode(true);
+
+                    newVideo.querySelectorAll('source').forEach(source => {
+                        if (source.hasAttribute('data-gdpr-src')) {
+                            source.src = source.getAttribute('data-gdpr-src');
+                            source.removeAttribute('data-gdpr-src');
+                        }
+                    });
+
+                    video.parentNode.insertBefore(newVideo, video);
+                    video.remove()
+                } else {
+                    script.setAttribute('src', script.dataset.gdprSrc)
+                }
+            }
+        }
+    };
+
+    Gdpr.init();
+
+    Gdpr.consentGiven(function () {
+        this.loadScripts(document.querySelectorAll('[data-gdpr-category="functional"]'));
+
+                if (this.hasConsent('statistic')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="statistic"]'));
+        }
+                if (this.hasConsent('marketing')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="marketing"]'));
+        }
+                if (this.hasConsent('personal')) {
+            this.loadScripts(document.querySelectorAll('[data-gdpr-category="personal"]'));
+        }
+            });
+
+    </script>
+
+    <meta charset="utf-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lemvig-Thyborøn Håndbold A/S</title>
+    <meta property="og:title" content="Lemvig-Thyborøn Håndbold A/S"><link rel="canonical" href="https://www.lt-haandbold.dk/"><link rel="next" href="https://www.lt-haandbold.dk/?page=2">    <link rel="stylesheet" href="/app/plugins/LTHaandboldNyTheme/webroot/css/styles.min.css?timestamp=1756813976">    
+<style type="text/css" media="all">#image-with-text-section-605{position:relative;width:100%;height:100%;border-radius:0 0 5px 5px;}#image-with-text-section-605 > .image-with-text__filter{border-radius:0 0 5px 5px;opacity:0.6;background-color:grey;}#image-with-text-section-605 > .image-with-text__bg-image{background:url('/app/webroot/_resized/uploads/20250926_lth_odh-11-0fb085f4d148182230a5e5ebe8a481cc.webp') no-repeat center;background-size:cover;border-radius:0 0 5px 5px;height:calc(100vw * 0.47801047120419);}@media only screen and (min-width: 992px){#image-with-text-section-605 > .image-with-text__bg-image{height:calc(597px * 0.47801047120419);}}@media only screen and (min-width: 1200px){#image-with-text-section-605 > .image-with-text__bg-image{height:70vh;}}@media only screen and (min-width: 1400px){#image-with-text-section-605 > .image-with-text__bg-image{height:70vh;}}</style>
+<style type="text/css" media="all">#image-with-text-section-933{position:relative;width:100%;height:100%;border-radius:0 0 5px 0;}#image-with-text-section-933 > .image-with-text__filter{border-radius:0 0 5px 0;opacity:0.1;background-color:#e41a28;}#image-with-text-section-933 > .image-with-text__bg-image{background:url('/app/webroot/_resized/uploads/6bc11676-9820-43b2-9b0a-993ff41a24cc-1426c0576d85b16f06cb18de83d49b01.webp') no-repeat center;background-size:cover;border-radius:0 0 5px 0;height:calc(100vw * 0.53846153846154);}@media only screen and (min-width: 992px){#image-with-text-section-933 > .image-with-text__bg-image{height:calc(426px * 0.53846153846154);}}@media only screen and (min-width: 1200px){#image-with-text-section-933 > .image-with-text__bg-image{height:calc(569px * 0.53846153846154);}}@media only screen and (min-width: 1400px){#image-with-text-section-933 > .image-with-text__bg-image{height:350px;}}</style><style>
+    </style><style>
+    </style>
+<style type="text/css" media="all">.vmcms-navigation-container-default-214{padding:30px 0 90px 0;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-default-306{padding:0px 0 0px 0;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-default-307{padding:60px 0 0px 0;}</style><style>
+    </style><style>
+    </style><style>
+    </style><style>
+    </style><style>
+    </style>
+<style type="text/css" media="all">.vmcms-navigation-container-default-315{padding:90px 0 90px 0;}</style>
+<style type="text/css" media="all">#form-section-id-640 .form-control{color:#000000;}</style>
+<style type="text/css" media="all">.alternative-container-212{/ / background-color:#26324a;background-image:url(/app/webroot/_resized/uploads/465602909_1634458984052925_4172195181269611256_n-2e77dac6a7c04f2e36972bcb59df8689.webp);background-size:cover;background-position:center;padding:170px 0 170px 0;border-radius:5px;position:relative;}.alternative-container__color-overlay{background-color:#26324a;opacity:0.5;position:absolute;top:0;left:0;width:100%;height:100%;border-radius:5px;z-index:1;}.alternative-container__content{padding:0 15px;position:relative;z-index:2;height:100%;}.alternative-container__content h1{text-align:center;}</style>
+<style type="text/css" media="all">#widget-30{height:142px;}</style>
+<style type="text/css" media="all">#widget-33 .dropdown{height:142px;line-height:142px;color:#e41a28;}.header-sidemenu{right:-100vw;position:fixed;display:flex;flex-direction:column;width:100%;top:0;bottom:0;z-index:100;background-color:#26324a;transition:300ms;font-size:14px;font-weight:400;}.header-sidemenu ul{list-style:none;}.header-sidemenu ul li{margin-bottom:10px;}.header-sidemenu ul li ul{margin-top:10px;}.header-sidemenu ul li ul li:last-child{margin-bottom:0;}.header-sidemenu ul li > a{transition:300ms;}.header-sidemenu .parent__icon{display:inline-block;transition:300ms;cursor:pointer;padding:0 10px;}.header-sidemenu.open{right:0;box-shadow:-2px 0px 15px -3px #000000;}.header-sidemenu__info__ul a span{padding-left:10px;}.header-sidemenu__ul{padding:0;list-style:none;}.navigation-menu-wrapper{height:100%;overflow-y:auto;}.header-sidemenu__info__ul{list-style:none;margin:0;padding:0 0 71px 0;}.header-sidemenu__close-wrapper{height:123px;display:flex;justify-content:end;align-items:center;}.header-sidemenu__close-wrapper i{font-weight:400;font-size:53px;cursor:pointer;}.header-sidemenu--rotate{transform:rotate(180deg);}.header-sidemenu ul li a:hover{font-weight:bold;}.header-sidemenu *{text-transform:uppercase;}@media (min-width: 768px){.header-sidemenu__close-wrapper{height:142px;display:flex;justify-content:end;align-items:center;}}</style><style>
+    #widget-group-10 {
+        background-color: ;
+        color: ;
+        font-weight: ;
+    }
+</style><style>body {overflow-x:hidden !important;}</style>
+                        <!-- Google Tag Manager -->
+                        <script>
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-MFSGD8N");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        <link href="/uploads/logo/favicon.png" type="image/x-icon" rel="icon"><link href="/uploads/logo/favicon.png" type="image/x-icon" rel="shortcut icon"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Lemvig-Thyborøn Håndbold A/S","headline":"Lemvig-Thyborøn Håndbold A/S","datePublished":"2023-02-10T15:21:00+01:00","dateModified":"2024-07-15T14:32:55+02:00","publisher":{"@type":"Organization","name":"Lemvig-Thyborøn Håndbold","url":"https://www.lt-haandbold.dk/","logo":"https://www.lt-haandbold.dk/uploads/logo/favicon.png","sameAs":[],"address":{"@type":"PostalAddress","addressCountry":"DK"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","areaServed":"DK","availableLanguage":["da"]},"knowsAbout":[]},"copyrightHolder":{"@id":null},"mainEntityOfPage":"https://www.lt-haandbold.dk/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lemvig-Thyborøn Håndbold","alternateName":"Lemvig-Thyborøn Håndbold","url":"https://www.lt-haandbold.dk/","potentialAction":{"@type":"SearchAction","query-input":"required name=search_term_string","target":{"@type":"EntryPoint","urlTemplate":"https://www.lt-haandbold.dk/search?query={search_term_string}"}}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lemvig-Thyborøn Håndbold","url":"https://www.lt-haandbold.dk/","logo":"https://www.lt-haandbold.dk/uploads/logo/favicon.png","sameAs":[],"address":{"@type":"PostalAddress","addressCountry":"DK"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","areaServed":"DK","availableLanguage":["da"]},"knowsAbout":[]}</script><style></style><style type="text/css" data-fbcssmodules="css:fb.css.base css:fb.css.dialog css:fb.css.iframewidget">.fb_hidden{position:absolute;top:-10000px;z-index:10001}.fb_reposition{overflow:hidden;position:relative}.fb_invisible{display:none}.fb_reset{background:none;border:0px;border-spacing:0;color:#000;cursor:auto;direction:ltr;font-family:lucida grande,tahoma,verdana,arial,sans-serif;font-size:11px;font-style:normal;font-variant:normal;font-weight:400;letter-spacing:normal;line-height:1;margin:0;overflow:visible;padding:0;text-align:left;text-decoration:none;text-indent:0;text-shadow:none;text-transform:none;visibility:visible;white-space:normal;word-spacing:normal}.fb_reset>div{overflow:hidden}@keyframes fb_transform{0%{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}.fb_animate{animation:fb_transform .3s forwards}
+
+.fb_dialog{background:#525252b3;position:absolute;top:-10000px;z-index:10001}.fb_dialog_advanced{border-radius:8px;padding:10px}.fb_dialog_content{background:#fff;color:#373737}.fb_dialog_close_icon{background:url(https://connect.facebook.net/rsrc.php/v4/yq/r/IE9JII6Z1Ys.png) no-repeat scroll 0 0 transparent;cursor:pointer;display:block;height:15px;position:absolute;right:18px;top:17px;width:15px}.fb_dialog_mobile .fb_dialog_close_icon{left:5px;right:auto;top:5px}.fb_dialog_padding{background-color:transparent;position:absolute;width:1px;z-index:-1}.fb_dialog_close_icon:hover{background:url(https://connect.facebook.net/rsrc.php/v4/yq/r/IE9JII6Z1Ys.png) no-repeat scroll 0 -15px transparent}.fb_dialog_close_icon:active{background:url(https://connect.facebook.net/rsrc.php/v4/yq/r/IE9JII6Z1Ys.png) no-repeat scroll 0 -30px transparent}.fb_dialog_iframe{line-height:0}.fb_dialog_content .dialog_title{background:#6d84b4;border:1px solid #365899;color:#fff;font-size:14px;font-weight:700;margin:0}.fb_dialog_content .dialog_title>span{background:url(https://connect.facebook.net/rsrc.php/v4/yd/r/Cou7n-nqK52.gif) no-repeat 5px 50%;float:left;padding:5px 0 7px 26px}body.fb_hidden{height:100%;left:0;margin:0;overflow:visible;position:absolute;top:-10000px;transform:none;width:100%}.fb_dialog.fb_dialog_mobile.loading{background:url(https://connect.facebook.net/rsrc.php/v4/ya/r/3rhSv5V8j3o.gif) #fff no-repeat 50% 50%;min-height:100%;min-width:100%;overflow:hidden;position:absolute;top:0;z-index:10001}.fb_dialog.fb_dialog_mobile.loading.centered{background:none;height:auto;min-height:initial;min-width:initial;width:auto}.fb_dialog.fb_dialog_mobile.loading.centered #fb_dialog_loader_spinner{width:100%}.fb_dialog.fb_dialog_mobile.loading.centered .fb_dialog_content{background:none}.loading.centered #fb_dialog_loader_close{clear:both;color:#fff;display:block;font-size:18px;padding-top:20px}#fb-root #fb_dialog_ipad_overlay{background:#0006;inset:0;min-height:100%;position:absolute;width:100%;z-index:10000}#fb-root #fb_dialog_ipad_overlay.hidden{display:none}.fb_dialog.fb_dialog_mobile.loading iframe{visibility:hidden}.fb_dialog_mobile .fb_dialog_iframe{position:sticky;top:0}.fb_dialog_content .dialog_header{background:linear-gradient(from(#738aba),to(#2c4987));border-bottom:1px solid;border-color:#043b87;box-shadow:#fff 0 1px 1px -1px inset;color:#fff;font:700 14px Helvetica,sans-serif;text-overflow:ellipsis;text-shadow:rgba(0,30,84,.296875) 0px -1px 0px;vertical-align:middle;white-space:nowrap}.fb_dialog_content .dialog_header table{height:43px;width:100%}.fb_dialog_content .dialog_header td.header_left{font-size:12px;padding-left:5px;vertical-align:middle;width:60px}.fb_dialog_content .dialog_header td.header_right{font-size:12px;padding-right:5px;vertical-align:middle;width:60px}.fb_dialog_content .touchable_button{background:linear-gradient(from(#4267B2),to(#2a4887));background-clip:padding-box;border:1px solid #29487d;border-radius:3px;display:inline-block;line-height:18px;margin-top:3px;max-width:85px;padding:4px 12px;position:relative}.fb_dialog_content .dialog_header .touchable_button input{background:none;border:none;color:#fff;font:700 12px Helvetica,sans-serif;margin:2px -12px;padding:2px 6px 3px;text-shadow:rgba(0,30,84,.296875) 0px -1px 0px}.fb_dialog_content .dialog_header .header_center{color:#fff;font-size:16px;font-weight:700;line-height:18px;text-align:center;vertical-align:middle}.fb_dialog_content .dialog_content{background:url(https://connect.facebook.net/rsrc.php/v4/y9/r/jKEcVPZFk-2.gif) no-repeat 50% 50%;border:1px solid #4A4A4A;border-bottom:0;border-top:0;height:150px}.fb_dialog_content .dialog_footer{background:#f5f6f7;border:1px solid #4A4A4A;border-top-color:#ccc;height:40px}#fb_dialog_loader_close{float:left}.fb_dialog.fb_dialog_mobile .fb_dialog_close_icon{visibility:hidden}#fb_dialog_loader_spinner{animation:rotateSpinner 1.2s linear infinite;background-color:transparent;background-image:url(https://connect.facebook.net/rsrc.php/v4/yD/r/t-wz8gw1xG1.png);background-position:50% 50%;background-repeat:no-repeat;height:24px;width:24px}@keyframes rotateSpinner{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.fb_iframe_widget{display:inline-block;position:relative}.fb_iframe_widget span{display:inline-block;position:relative;text-align:justify}.fb_iframe_widget iframe{position:absolute}.fb_iframe_widget_fluid_desktop,.fb_iframe_widget_fluid_desktop span,.fb_iframe_widget_fluid_desktop iframe{max-width:100%}.fb_iframe_widget_fluid_desktop iframe{min-width:220px;position:relative}.fb_iframe_widget_lift{z-index:1}.fb_iframe_widget_fluid{display:inline}.fb_iframe_widget_fluid span{width:100%}
+</style></head>
+<body>
+                        <script type="text/text" data-gdpr-category="functional">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprFunctionalEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="personal">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprPersonalEnabled'});
+                        </script>
+                        
+<!-- Load Facebook SDK for JavaScript -->
+<div id="fb-root" class=" fb_reset"><div style="position: absolute; top: -10000px; width: 0px; height: 0px;"><div></div></div></div>
+<script async="" defer="" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&amp;version=v3.2"></script>
+<header class="header-wrapper">
+    <div class="container-fluid px-0" style=""><div id="widget-group-10" class="header-widget    ">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 d-flex">
+                
+<div id="widget-30" class="header-logo-widget   float-start ">
+    <a href="https://www.lt-haandbold.dk/"><img src="/app/webroot/_resized/uploads/logo-og-grafik/logoer/1-1059006560a8fd22e2119072b310e987.webp" class="img-fluid header-logo-widget__logo d-block lazyload-ignore" alt=""></a><a href="https://www.lt-haandbold.dk/"><img src="/app/webroot/_resized/uploads/logo-og-grafik/logoer/1-1059006560a8fd22e2119072b310e987.webp" class="img-fluid header-logo-widget__logo d-none lazyload-ignore" alt=""></a></div>
+
+<div id="widget-31" class="top-login">
+            <a class="top-login__link" href="/users/login">
+            <i class="fas fa-lock"></i> Login        </a>
+        </div>
+<div id="widget-32" class="basket-widget">
+    <a class="basket" href="https://www.lt-haandbold.dk/shop/checkout/checkout/1">
+        <i class="fa-regular fa-basket-shopping basket__icon">
+            <i class="fa-solid fa-circle basket__amount__icon">
+                <div class="basket__amount">0</div>
+            </i>
+        </i>
+    </a>
+</div>
+
+<div id="widget-33">
+    <a class="dropdown js-header-sidemenu-open" href="javascript:void(0);" style="text-decoration: none;">
+        <i class="fa-regular fa-bars"></i>
+    </a>
+</div>
+
+<div class="header-sidemenu js-header-sidemenu">
+    <div class="row">
+        <div class="col-12">
+            <div class="container-fluid">
+                <div class="header-sidemenu__close-wrapper">
+                    <i class="js-header-sidemenu__close header-sidemenu__close fa-regular fa-xmark" aria-hidden="true"></i>
+                </div>
+            </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="container">
+
+                <div class="navigation-menu-wrapper"><ul class="show-icon header-sidemenu__ul header-sidemenu-primary-menu level-1"><li id="navigation-menu-item-61" class="header-sidemenu__li js-header-sidemenu__li"><a href="/billet" id="navigation-menu-61" class="header-sidemenu__a" target="_self">Køb billet</a></li><li id="navigation-menu-item-98" class="header-sidemenu__li js-header-sidemenu__li"><a href="/merchandise" id="navigation-menu-98" class="header-sidemenu__a" target="_self">Merchandise</a></li><li id="navigation-menu-item-62" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/nyheder" id="navigation-menu-62" class="header-sidemenu__a" target="_self">Nyheder</a></li><li id="navigation-menu-item-63" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/stilling" id="navigation-menu-63" class="header-sidemenu__a" target="_self">Stilling</a></li><li id="navigation-menu-item-101" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/kampe" id="navigation-menu-101" class="header-sidemenu__a" target="_self">Kampprogram</a></li><li id="navigation-menu-item-69" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/holdet/lth-tv" id="navigation-menu-69" class="header-sidemenu__a" target="_self">LTH TV</a></li><li id="navigation-menu-item-64" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/holdet" id="navigation-menu-64" class="header-sidemenu__a" target="_self">Holdet</a></li><li id="navigation-menu-item-65" class="header-sidemenu__li header-sidemenu__li--parent js-header-sidemenu"><a href="/sponsorer/sponsorer" id="navigation-menu-65" class="header-sidemenu__a header-sidemenu__a--parent js-header-sidemenu-a" target="_self">Sponsorer</a><ul class="sub-menu js-submenu level-2"><li id="navigation-menu-item-70" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/sponsorer/sponsorer" id="navigation-menu-70" class="header-sidemenu__a" target="_self">Sponsorer</a></li><li id="navigation-menu-item-73" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/sponsorer/hovedsponsor" id="navigation-menu-73" class="header-sidemenu__a" target="_self">Hovedsponsor</a></li><li id="navigation-menu-item-74" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/sponsorer/bliv-sponsor" id="navigation-menu-74" class="header-sidemenu__a" target="_self">Bliv sponsor</a></li></ul></li><li id="navigation-menu-item-66" class="header-sidemenu__li header-sidemenu__li--parent js-header-sidemenu"><a href="https://www.lt-haandbold.dk/om-os" id="navigation-menu-66" class="header-sidemenu__a header-sidemenu__a--parent js-header-sidemenu-a" target="_self">Om os</a><ul class="sub-menu js-submenu level-2"><li id="navigation-menu-item-72" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/om-os/kontakt" id="navigation-menu-72" class="header-sidemenu__a" target="_self">Kontakt</a></li><li id="navigation-menu-item-71" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/om-os/medier-og-presse" id="navigation-menu-71" class="header-sidemenu__a" target="_self">Medier og presse</a></li><li id="navigation-menu-item-93" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/om-os/bliv-frivillig" id="navigation-menu-93" class="header-sidemenu__a" target="_self">Bliv frivillig</a></li><li id="navigation-menu-item-75" class="header-sidemenu__li js-header-sidemenu__li"><a href="https://www.lt-haandbold.dk/om-os/handelsbetingelser" id="navigation-menu-75" class="header-sidemenu__a" target="_self">Handelsbetingelser</a></li></ul></li><li id="navigation-menu-item-67" class="header-sidemenu__li js-header-sidemenu__li"><a href="http://ln-haandbold.dk/" id="navigation-menu-67" class="header-sidemenu__a" target="_blank" rel="noopener">LNH</a></li></ul></div>
+                
+                                    <div class="header-sidemenu__spacer"></div>
+                    <div class="header-sidemenu__social-media">
+                        <ul class="header-sidemenu__social-media__ul">
+                                                            <li class="header-sidemenu__social-media__ul__li">
+                                    <a href="https://da-dk.facebook.com/LTHaandbold/" class="header-sidemenu__social-media__ul__li__a">
+                                        <i class="fa-brands fa-facebook-f"></i>
+                                    </a>
+                                </li>
+                                                            <li class="header-sidemenu__social-media__ul__li">
+                                    <a href="https://www.instagram.com/lemvigthyboron/?hl=da" class="header-sidemenu__social-media__ul__li__a">
+                                        <i class="fa-brands fa-instagram"></i>
+                                    </a>
+                                </li>
+                                                            <li class="header-sidemenu__social-media__ul__li">
+                                    <a href="https://www.youtube.com/channel/UC5Nt2UN8nTyhAYHCBIH1J1Q" class="header-sidemenu__social-media__ul__li__a">
+                                        <i class="fa-brands fa-youtube"></i>
+                                    </a>
+                                </li>
+                                                    </ul>
+                    </div>
+                            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+</div></div></header>
+
+
+<section class="vmcms-navigation-container-top-container vmcms-navigation-container-top-container-209"><div class="container-fluid px-0"><div class="row gx-0">
+    <div class="col-12 col-lg-7">
+        
+<div class="row gx-3 gy-3">
+    <div class="col-12">
+        <a href="https://www.lt-haandbold.dk/artikler/lth-saelger-mads-thymann-i-rekordstor-transfer" class="image-with-text" id="image-with-text-section-605">
+            <div class="image-with-text__filter"></div>
+            <span class="image-with-text__bg-image"></span>
+            <div class="image-with-text__content">
+                <div class="image-with-text__content__date">
+                    28. oktober 2025                </div>
+                                    <h2 class="image-with-text__content__article-title">
+                        LTH sælger Mads Thymann i rekordstor transfer                    </h2>
+                                <div class="image-with-text__content__text">
+                                    </div>
+
+                <div class="image-with-text__content__logo">
+                                    </div>
+            </div>
+        </a>
+    </div>
+
+    </div>
+
+
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="col-12">
+            
+<div class="row gx-3 gy-3">
+    <div class="col-12">
+        <a href="https://www.lt-haandbold.dk/artikler/jonas-porup-vender-hjem-til-lemvig-thyboroen-haandbold" class="image-with-text" id="image-with-text-section-933">
+            <div class="image-with-text__filter"></div>
+            <span class="image-with-text__bg-image"></span>
+            <div class="image-with-text__content">
+                <div class="image-with-text__content__date">
+                    17. juni 2025                </div>
+                                    <h2 class="image-with-text__content__article-title">
+                        Jonas Porup vender hjem til Lemvig-Thyborøn Håndbold                     </h2>
+                                <div class="image-with-text__content__text">
+                                    </div>
+
+                <div class="image-with-text__content__logo">
+                                    </div>
+            </div>
+        </a>
+    </div>
+
+    </div>
+
+
+        </div>
+
+                    <div class="col-12">
+                
+<div class="matches-slider">
+    <div class="matches-slider__controls" aria-label="Carousel Navigation" tabindex="0">
+        <span class="matches-slider__controls__left" aria-controls="tns1" tabindex="-1" data-controls="prev">
+            <i class="fa-solid fa-caret-left matches-slider__controls__left__arrow"></i>
+        </span>
+
+        <span class="matches-slider__controls__right" aria-controls="tns1" tabindex="-1" data-controls="next">
+            <i class="fa-solid fa-caret-right matches-slider__controls__right__arrow"></i>
+        </span>
+    </div>
+    <div class="matches-slider__container" style="height: auto">
+        <div class="tns-outer" id="tns1-ow"><div class="tns-liveregion tns-visually-hidden" aria-live="polite" aria-atomic="true">slide <span class="current">2</span>  of 14</div><div id="tns1-mw" class="tns-ovh"><div class="tns-inner" id="tns1-iw"><div class="matches-slider__carousel  tns-slider tns-carousel tns-subpixel tns-calc tns-horizontal" id="tns1" style="transition-duration: 0s; transform: translate3d(-6.25%, 0px, 0px);"><div class="matches-slider__carousel__item-wrapper tns-item tns-slide-cloned" data-match-height-group="slider-item" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Rækker Mølle Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/hold-uden-liga/rak-7329f1f52702291719ee53e8a5878b4a.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        29.03.2026 - kl. 16.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                <div class="matches-slider__carousel__item-wrapper tns-item tns-slide-active" data-match-height-group="slider-item" id="tns1-item0">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/hold-uden-liga/rak-7329f1f52702291719ee53e8a5878b4a.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Rækker Mølle Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Rækker Mølle hallen hal 1                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        28.11.2025 - kl. 19.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item1" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/tmt-dc19cc41adcf7696647d973c5a1f985e.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">TM Tønder Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Tønder Sport- og FritidsCenter, Hal 2                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        07.12.2025 - kl. 15.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item2" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Team Sydhavsøerne</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/syd-ace6dfcafbae4291981c13b08d408a46.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        13.12.2025 - kl. 14.30                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item3" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/esv-e4f9d5cad5e7ad2bb020449bc2149f6e.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Elitesport Vendsyssel</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Hallen Park Vendia, Hjørring                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        19.12.2025 - kl. 19.30                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item4" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">HC København</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/team-logos/hck0-111b4559d3c0a35b9e56fc7095ef33db.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        18.01.2026 - kl. 14.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item5" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/odh-422ec2378c5c4be3ba04f0070b91c922.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Odder Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Spektrum Odder hal 1                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        25.01.2026 - kl. 15.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item6" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">KIF Kolding</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/kif-049dfdbc387ab316efc7bfab1a0859b2.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        31.01.2026 - kl. 14.30                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item7" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/team-logos/ghk-3b29b994a25d5a3728168d9aa36e72e1.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Give Håndboldklub</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Vestjysk Bank Arena - Hal 1                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        07.02.2026 - kl. 15.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item8" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Skive fH</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/sfh-d40dc0de16a8afeea21aaab15f193c59.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        13.02.2026 - kl. 19.30                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item9" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/ahb-cd1d818fac4845ae37a20fb743811676.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Aarhus Håndbold Herrer</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Skæringhallen A                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        22.02.2026 - kl. 17.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item10" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Norddjurs Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/ndh-d8c4ee9cd3892aa2e7b2c4a9cae63899.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        27.02.2026 - kl. 19.30                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item11" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/1-div-herrer/hcm-f94af2f47fe8a82bdcbf33ffe21173cf.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">HC Midtjylland</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Sand Spedition Arena Herning                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        05.03.2026 - kl. 19.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item12" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/team-logos/tik0-8d06e9db149f6767e2e350655743ecd6.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">TIK - Taastrup</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Taastrup Idrætscenter – Hal C                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        14.03.2026 - kl. 15.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="matches-slider__carousel__item-wrapper tns-item" data-match-height-group="slider-item" id="tns1-item13" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Lemvig-Thyborøn Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Rækker Mølle Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/hold-uden-liga/rak-7329f1f52702291719ee53e8a5878b4a.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Jysk Energi Arena Lemvig                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        29.03.2026 - kl. 16.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                            <a href="/billet" target="_self" class="btn btn-primary matches-slider__carousel__item__button">KØB BILLET</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="matches-slider__carousel__item-wrapper tns-item tns-slide-cloned" data-match-height-group="slider-item" aria-hidden="true" tabindex="-1">
+                        <div class="matches-slider__carousel__item" data-match-height="slider-item">
+                            <div class="matches-slider__carousel__item__container">
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/hold-uden-liga/rak-7329f1f52702291719ee53e8a5878b4a.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                                <div class="matches-slider__carousel__item__text__container text-center">
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--hometeam">Rækker Mølle Håndbold</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--versus">VS</h3>
+                                    <h3 class="matches-slider__carousel__item__text matches-slider__carousel__item__text--awayteam">Lemvig-Thyborøn Håndbold</h3>
+                                </div>
+                                <img src="/app/webroot/_resized/toplog.dk/uploads/teams/logoer/klublogoer/herreliga/lth-794a96035cbcd04754678fa898fe3f5f.webp" class="img-fluid" style="width:auto;" width="74" height="74" alt="">                            </div>
+                            <div class="matches-slider__carousel__item__info__container">
+                                <div class="matches-slider__carousel__item__info">
+                                    <h3 class="matches-slider__carousel__item__info__arena">
+                                        Rækker Mølle hallen hal 1                                    </h3>
+
+                                    <p class="matches-slider__carousel__item__info__date">
+                                        28.11.2025 - kl. 19.00                                    </p>
+
+                                    <div class="matches-slider__carousel__item__info__sponsor">
+                                                                            </div>
+                                </div>
+
+                                <div class="matches-slider__carousel__item__button__container">
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div></div></div></div></div>
+    </div>
+</div>
+
+
+            </div>
+            </div>
+</div>
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-214" style="position: relative; padding-top: 30px; padding-bottom: 90px;"><div class="container" style="position: relative;"><div>
+        <div class="row gx-3 gy-3"><div class="col-12 d-block d-md-block d-lg-block d-xl-block"><div id="section-925" style="padding: 0% 0% 0% 0%">
+    <h2 style="text-align: center;">HOVEDSPONSOR</h2></div>
+
+</div><div class="col-12 col-xl-4 offset-xl-2 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-615" href="https://www.vestjyskbank.dk/">
+    <img src="/app/webroot/_resized/uploads/lth/sponsorer/hovedsponsorer/vestjysk-bank-rgb-4483fc814eb3faed93fa23232ce83e33.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+            <p class="sponsor__text">HOVEDSPONSOR</p>
+    </a>
+</div><div class="col-12 col-xl-4 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-614" href="https://www.sparinvest.dk/">
+    <img src="/app/webroot/_resized/uploads/lth/sponsorer/hovedsponsorer/sparinvest-rgb-29b3ced57ea7d0331e22ab854d296abd.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+            <p class="sponsor__text">HOVEDSPONSOR</p>
+    </a>
+</div></div></div>
+
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-306" style="position: relative; padding-top: 0px; padding-bottom: 0px;"><div class="container-fluid px-0"><div>
+        </div>
+
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-307" style="position: relative; background-color: rgb(228, 26, 40); padding-top: 60px; padding-bottom: 0px;"><div class="container" style="position: relative;"><div>
+        <div class="row gx-3 gy-3"><div class="col-12 d-block d-md-block d-lg-block d-xl-block">
+<div class="articles">
+    <h1 class="articles__heading">Nyheder</h1>
+    <div class="row gx-3 gy-3 js-article-list articles__row">
+                    <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
+                <a class="articles__article" href="https://www.lt-haandbold.dk/artikler/havskov-svineproduktion-fortsaetter-som-personlig-sponsor-for-jonas-porup">
+                    <div class="articles__article__image">
+                                                    <img src="/app/webroot/_resized/uploads/red-and-black-modern-futuristic-e-sport-team-instagram-post--39--cc3368f770d908c2fcc5ed9aa56565e4.webp" class="articles__article__image__img img-fluid" width="398" height="284" alt="">                                            </div>
+
+                    <div class="articles__article__info">
+                        <p class="articles__article__info__date">
+                            26/11-2025                        </p>
+
+                        <b class="articles__article__info__title">
+                            Havskov Svineproduktion fortsætter som personlig sponsor for Jonas Porup                        </b>
+                    </div>
+                </a>
+            </div>
+                    <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
+                <a class="articles__article" href="https://www.lt-haandbold.dk/artikler/nikolai-kloeigaard-foer-tik-taastrup-vi-boer-have-gode-muligheder-for-at-ride-videre-paa-boelgen">
+                    <div class="articles__article__image">
+                                                    <img src="/app/webroot/_resized/uploads/2025-09-12_lth_esv-3-f2edcd60c21e51cab037dc0513741d31.webp" class="articles__article__image__img img-fluid" width="398" height="284" alt="">                                            </div>
+
+                    <div class="articles__article__info">
+                        <p class="articles__article__info__date">
+                            21/11-2025                        </p>
+
+                        <b class="articles__article__info__title">
+                            Nikolai Kløigaard før TIK Taastrup "Vi bør have gode muligheder for at ride videre på bølgen"                        </b>
+                    </div>
+                </a>
+            </div>
+                    <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
+                <a class="articles__article" href="https://www.lt-haandbold.dk/artikler/generelforsamling-lth-2025">
+                    <div class="articles__article__image">
+                                                    <img src="/app/webroot/_resized/uploads/lth---logo-652d37633a1243987aef8cade4f0ceb7.webp" class="articles__article__image__img img-fluid" width="398" height="284" alt="">                                            </div>
+
+                    <div class="articles__article__info">
+                        <p class="articles__article__info__date">
+                            16/11-2025                        </p>
+
+                        <b class="articles__article__info__title">
+                            Generelforsamling LTH 2025                        </b>
+                    </div>
+                </a>
+            </div>
+                    <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
+                <a class="articles__article" href="https://www.lt-haandbold.dk/artikler/to-kulturbaerere-forlaenger-med-lemvig-thyboroen-haandbold-til-2028">
+                    <div class="articles__article__image">
+                                                    <img src="/app/webroot/_resized/uploads/red-and-black-modern-futuristic-e-sport-team-instagram-post--37--731b86f98a2554f59c3c530dda6ea1f7.webp" class="articles__article__image__img img-fluid" width="398" height="284" alt="">                                            </div>
+
+                    <div class="articles__article__info">
+                        <p class="articles__article__info__date">
+                            14/11-2025                        </p>
+
+                        <b class="articles__article__info__title">
+                            To kulturbærere forlænger med Lemvig-Thyborøn Håndbold til 2028                        </b>
+                    </div>
+                </a>
+            </div>
+            </div>
+            <div class="load-more-btn__wrapper">
+            <button class="js-load-more btn btn-primary">Vis flere</button>
+        </div>
+        <div class="jsAjaxSpinner container text-center mb-5 article__loader" style="display: none">
+        <i class="fas fa-spinner fa-pulse fa-3x"></i>
+        <p class="article__loader__text">HENTER</p>
+    </div>
+</div>
+
+</div></div></div>
+
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-315" style="position: relative; padding-top: 90px; padding-bottom: 90px;"><div class="container" style="position: relative;"><div>
+        <div class="row gx-3 gy-3"><div class="col-2 offset-xl-1 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-986" href="https://www.vestjyskbank.dk/">
+    <img src="/app/webroot/_resized/uploads/lth/sponsorer/hovedsponsorer/vestjysk-bank-rgb-4483fc814eb3faed93fa23232ce83e33.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+            <p class="sponsor__text">HOVEDSPONSOR</p>
+    </a>
+</div><div class="col-2 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-987" href="https://www.sparinvest.dk/">
+    <img src="/app/webroot/_resized/uploads/lth/sponsorer/hovedsponsorer/sparinvest-rgb-29b3ced57ea7d0331e22ab854d296abd.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+            <p class="sponsor__text">HOVEDSPONSOR</p>
+    </a>
+</div><div class="col-2 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-988" href="https://skovgaardenergy.dk/">
+    <img src="/app/webroot/_resized/uploads/sponsorer/skovgaard-d467141a60d587f5f6a7a02d378314d3.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+    </a>
+</div><div class="col-2 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-989" href="https://www.cloudberry.no/en/">
+    <img src="/app/webroot/_resized/uploads/sponsorer/sort-cloudberry-pdf-722e72a46123ef4fcbbe8a76d1537b8b.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+    </a>
+</div><div class="col-2 d-block d-md-block d-lg-block d-xl-block"><a class="sponsor sponsor--small" id="sponsor-990" href="https://lemvig.dk/">
+    <img src="/app/webroot/_resized/uploads/sponsorer/lemvig-kommune-sort-5b7bc110a749f9153f049b067622363f.webp" class="sponsor__image img-fluid" width="403" height="186" alt="">
+    </a>
+</div></div></div>
+
+
+</div></section><section class="vmcms-navigation-container-alternate vmcms-navigation-container-alternate-212"><div class="container"><div class="alternative-container alternative-container-212">
+    <div class="alternative-container__color-overlay"></div>
+    <div class="alternative-container__content">
+        <div class="row gx-3 gy-3"><div class="col-12 col-xl-5 offset-xl-1 d-block d-md-block d-lg-block d-xl-block"><div id="section-639" style="padding: 15% 0% 15% 0%">
+    <h1 style="color: white;">VIL DU VÆRE SIKKER PÅ AT FÅ DE SENESTE NYHEDER?</h1></div>
+
+</div><div class="col-12 col-xl-4 offset-xl-1 d-block d-md-block d-lg-block d-xl-block">
+<div class="form--standard" id="form-section-id-640">
+    <form method="post" accept-charset="utf-8" id="section-640-form-3" action="/"><input class="form-control" type="hidden" name="form_template_option_id" value="3"><div class="hidden d-none">Efterlad følgende felt tom<div class="form-group">Tjekker<input class="form-control" type="text" name="tjekker" id="tjekker"></div></div>    <div class="row"><div class="col-12 d-block d-md-block d-lg-block d-xl-block"><div class="form-group"><input type="text" name="navn" placeholder="Navn*" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="Navn er et påkrævet felt" oninput="this.setCustomValidity('')" id="navn" value="" class="form-control form-control-lg form--standard__textbox"></div></div><div class="col-12 d-block d-md-block d-lg-block d-xl-block"><div class="form-group email required"><input type="email" name="eMail" placeholder="E-mail*" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="E-mail er et påkrævet felt" oninput="this.setCustomValidity('')" id="email" value="" class="form-control form-control-lg form--standard__textbox"></div></div><div class="col-12 d-block d-md-block d-lg-block d-xl-block"><div class="form-check"><input type="hidden" name="jegAcceptereAtLemvigThyborNHNdboldMBrugeMineOplysningerTilAtFremsendeMigNyhedsmail" value="0" class="form-control form-control-lg form--standard__textbox"><label for="jegacceptereatlemvigthybornhndboldmbrugemineoplysningertilatfremsendemignyhedsmail"><input type="checkbox" name="jegAcceptereAtLemvigThyborNHNdboldMBrugeMineOplysningerTilAtFremsendeMigNyhedsmail" value="1" placeholder="" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="Du skal acceptere samtykke" oninput="this.setCustomValidity('')" onclick="Array.prototype.map.call( document.getElementsByName('jegAcceptereAtLemvigThyborNHNdboldMBrugeMineOplysningerTilAtFremsendeMigNyhedsmail'), function(n){n.setCustomValidity('');});" id="jegacceptereatlemvigthybornhndboldmbrugemineoplysningertilatfremsendemignyhedsmail" class="form-check-input">Jeg acceptere at Lemvig-Thyborøn håndbold må bruge mine oplysninger til at fremsende mig nyhedsmail. *</label></div></div><div class="col-12 col-xl-6 offset-xl-3 d-block d-md-block d-lg-block d-xl-block"><input type="submit" name="" empty="TILMELD" id="tilmeld" value="TILMELD" class="btn btn-primary form--standard__submit-btn"></div></div>    </form></div>
+</div></div>    </div>
+</div>
+
+</div></section>
+<footer class="footer-wrapper">
+    <div class="container-fluid px-0" style=""><div class="footer">
+    <div class="container h-100 footer__container">
+        <div class="row d-flex align-items-end h-100 footer__row">
+            <div class="col-12 col-xl-6 d-block d-md-block d-lg-block d-xl-block widget-widget-virksomhedsinfo widget-groupwidget-default">
+<h4>Lemvig-Thyborøn Håndbold A/S</h4>
+<p>Lemvig Idræts- og Kulturcenter<br>Christinelystvej 8<br>7620 Lemvig</p>
+<p>Tlf.: 9663 5010</p>
+<p>CVR: 2984 5476</p></div><div class="col-12 col-xl-6 d-none d-md-none d-lg-none d-xl-none widget-widget-sociale-medier widget-groupwidget-socialmedia">
+<ul class="socialmedia ">
+                <li class="socialmedia__item">
+                <a class="socialmedia__item__link fa-brands fa-facebook-f" href="https://www.facebook.com/VestjyskMarketing" target="_blank" rel="noopener"></a>
+            </li>
+                        <li class="socialmedia__item">
+                <a class="socialmedia__item__link fa-brands fa-youtube" href="https://www.youtube.com/user/VestjyskMarketing1" target="_blank" rel="noopener"></a>
+            </li>
+                        <li class="socialmedia__item">
+                <a class="socialmedia__item__link fa-brands fa-linkedin-in" href="http://www.linkedin.com/company/524344" target="_blank" rel="noopener"></a>
+            </li>
+                        <li class="socialmedia__item">
+                <a class="socialmedia__item__link fa-brands fa-instagram" href="https://www.instagram.com/vestjyskmarketing/" target="_blank" rel="noopener"></a>
+            </li>
+                        <li class="socialmedia__item">
+                <a class="socialmedia__item__link fa-brands fa-pinterest-p" href="http://google.dk" target="_blank" rel="noopener"></a>
+            </li>
+            </ul>
+</div><div class="col-12 d-block d-md-block d-lg-block d-xl-block widget-widget-vjm-logo widget-groupwidget-vestjyskmarketing-logo">
+    <a href="https://www.vestjyskmarketing.dk" target="_blank" class="footer__vestjyskmarketing-logo" title="Vestjysk Marketing" rel="noopener">
+        <img src="https://www.vestjyskmarketing.dk/app/plugins/VestjyskMarketingTheme/webroot/footer-logo/logo-vm-sort.svg" style="filter: invert(1);" alt="">    </a>
+</div>        </div>
+    </div>
+</div>
+</div></footer>
+
+<script src="/app/plugins/LTHaandboldNyTheme/webroot/js/scripts.min.js?timestamp=1756813759"></script><script src="/app/plugins/LTHaandboldNyTheme/webroot/vendor/cosyAlert/jquery.cosyAlert.js?timestamp=1756811002"></script><script>
+    var slider = window.tns({
+        container        : '.matches-slider__carousel',
+        items            : 1,
+        mouseDrag        : true,
+        nav              : false,
+        controls         : true,
+        controlsContainer: '.matches-slider__controls',
+        navPosition      : 'bottom',
+    });
+</script><script>
+    var containerclass = 'vmcms-navigation-container-default-214';
+    var container      = $('.' + containerclass);
+    var moveBgImage    = $('.jsMove-' + containerclass);
+    container.css({
+        position       : 'relative',
+        backgroundColor: '',
+        paddingTop     : '30px',
+        paddingBottom  : '90px'
+    });
+
+    container.find('.container').first().css({
+        position: 'relative',
+    });
+
+    if (moveBgImage) {
+        moveBgImage.prependTo(container);
+    }
+</script><script>
+    var containerclass = 'vmcms-navigation-container-default-306';
+    var container      = $('.' + containerclass);
+    var moveBgImage    = $('.jsMove-' + containerclass);
+    container.css({
+        position       : 'relative',
+        backgroundColor: '',
+        paddingTop     : '0px',
+        paddingBottom  : '0px'
+    });
+
+    container.find('.container').first().css({
+        position: 'relative',
+    });
+
+    if (moveBgImage) {
+        moveBgImage.prependTo(container);
+    }
+</script><script>
+        $(document).ready(function () {
+            // elements
+            var $win        = $(window);
+            var $itemsContainer = $('.js-article-list');
+            var $loader         = $('.jsAjaxSpinner');
+            var $button         = $('.js-load-more');
+            // params
+            var itemsLoaded = true;
+            var currentPage = 1;
+
+            $button.on('click', function () {
+                if (itemsLoaded) {
+                    $loader.show();
+                    itemsLoaded = false;
+                    currentPage++;
+                    $.ajax({
+                        url     : window.location.href + (window.location.search != '' ? '&' : '?') + 'page=' + currentPage,
+                        dataType: 'html',
+                        success : function (html) {
+                            html = $('<div>' + html + '</div>').find('.js-article-list').children();
+                            $itemsContainer.first().append(html);
+                            itemsLoaded = true;
+                        },
+                        error   : function () {
+                            // show error message
+                        },
+                        complete: function () {
+                            $loader.hide();
+                        }
+                    });
+                }
+            });
+        });
+    </script><script>
+    var containerclass = 'vmcms-navigation-container-default-307';
+    var container      = $('.' + containerclass);
+    var moveBgImage    = $('.jsMove-' + containerclass);
+    container.css({
+        position       : 'relative',
+        backgroundColor: '#e41a28',
+        paddingTop     : '60px',
+        paddingBottom  : '0px'
+    });
+
+    container.find('.container').first().css({
+        position: 'relative',
+    });
+
+    if (moveBgImage) {
+        moveBgImage.prependTo(container);
+    }
+</script><script>
+    var containerclass = 'vmcms-navigation-container-default-315';
+    var container      = $('.' + containerclass);
+    var moveBgImage    = $('.jsMove-' + containerclass);
+    container.css({
+        position       : 'relative',
+        backgroundColor: '',
+        paddingTop     : '90px',
+        paddingBottom  : '90px'
+    });
+
+    container.find('.container').first().css({
+        position: 'relative',
+    });
+
+    if (moveBgImage) {
+        moveBgImage.prependTo(container);
+    }
+</script><script>
+    $('.js-header-sidemenu-open,.js-header-sidemenu__close').on('click', function () {
+        $('.js-header-sidemenu').toggleClass('open');
+        $('body').toggleClass('header-open');
+    });
+
+    $('.header-sidemenu-primary-menu > .parent .parent__icon, .header-sidemenu-primary-menu > .current-page-ancestor .parent__icon').on('click', function (event) {
+        event.preventDefault();
+        $(this).toggleClass('header-sidemenu--rotate');
+        $(this).next('ul').slideToggle('fast');
+    });
+    $('.header-sidemenu__li--parent').on('click', function (event) {
+        if ($(this).hasClass('li--hovered')) {
+            //do nothing
+        }
+        else{
+            event.preventDefault();
+            $('.header-sidemenu__li--parent').removeClass('li--hovered')
+            $(this).addClass('li--hovered');
+        }
+    });
+</script>
+<div class="js-gdpr-content">
+
+<div class="vm-gdpr vm-gdpr-design-1" style="">
+    <div class="container-fluid vm-gdpr__wrapper" role="dialog" aria-label="GDPR samtykke popup" aria-describedby="gdpr-desc" aria-hidden="false" tabindex="0">
+        <div class="row">
+            <div class="col-12 col-xs-12 vm-gdpr__logo">
+                <img src="/app/webroot/_resized/uploads/logo-og-grafik/logoer/1-7d20b113d5e38df056c689c176d16711.webp" class="vm-gdpr__logo__image" alt="" width="300">            </div>
+            <div class="col-12 col-xs-12 vm-gdpr__text">
+                <span id="gdpr-desc">
+                    Dette websted benytter egne og tredjeparters cookies for at fungere, analysere din brug af vores produkter og tjenester, hjælpe med vores salgsfremmende og marketingsmæssige indsats og levere indhold fra tredjeparter.                    &nbsp;
+                    <a rel="nofollow" href="/om-os/cookie-og-privatlivspolitik" class="vm-gdpr__text-link" title="Læs vores cookiepolitik">
+                        <u>Læs mere</u>
+                    </a>
+                </span>
+            </div>
+
+            <div class="vm-gdpr__options">
+                <div class="vm-gdpr__options__link">
+                    <button class="vm-gdpr__options__link-link" type="button" aria-label="Åbn cookieindstillinger">
+                        Cookie indstillinger                    </button>
+                </div>
+                <button type="button" class="btn btn-wide vm-gdpr__options__btn vm-gdpr__options__btn--outline js-decline-cookies" aria-label="Accepter kun nødvendige cookies">
+                    Kun nødvendige cookies                </button>
+                <button type="button" class="btn vm-gdpr__options__btn js-accept-cookies" aria-label="Accepter alle cookies">
+                    Accepter alle cookies                </button>
+            </div>
+        </div>
+    </div>
+    <div class="vm-gdpr__overlay" aria-hidden="true"></div>
+</div>
+
+
+<div class="vm-gdpr__settings__wrapper" style="display:none;">
+    <div class="vm-gdpr__settings__bg"></div>
+    <div class="vm-gdpr__settings" role="dialog" aria-label="GDPR cookie indstillinger popup" aria-hidden="true" tabindex="0">
+        <div class="col-12 col-xs-12 vm-gdpr__logo">
+            <img src="/app/webroot/_resized/uploads/logo-og-grafik/logoer/1-da51a069ac3f7c4511e07cff2c9de227.webp" class="vm-gdpr__logo__image" alt="" height="50">        </div>
+
+        <div class="vm-gdpr__line"></div>
+
+        <form method="post" accept-charset="utf-8" action="/gdpr/widgets/save">        <div class="vm-gdpr__settings__tabs__content">
+            <div class="vm-gdpr__settings__tabs">
+                <button type="button" data-tab="info" class="vm-gdpr__settings__tabs__tab vm-gdpr__settings__tabs__tab--info active" aria-label="Læs om hvad cookies er">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Om cookies</span>
+                </button>
+
+
+                <div id="tab-info" class="vm-gdpr__settings__tabs__content__tab active">
+                    <p style="font-size: 24px; font-weight: bold;">Hvad er cookies?</p>
+                    <p>En cookie er en fil, som browseren lægger på din computer. Den gør det muligt at genkende din computer, og huske valg du tidligere har truffet på hjemmesiden. En cookie kan ikke sprede computervirus eller andre skadelige programmer. Cookies sletter sig selv efter et vist antal måneder (kan variere), men de fornyes efter hvert besøg. Cookien kan ikke se, hvem du er, hvad du hedder, hvor du bor eller om computeren bruges af en eller flere personer. Hvis du giver personlige oplysninger til en hjemmeside, så kan en cookie dog anvendes til at huske dig til næste gang du besøger hjemmesiden.</p>
+                    <br>
+                    <p>Klik på menupunkterne til venstre for at læse om de forskellige cookies og slå kategorier af cookies til eller fra.</p>
+
+                                            <a rel="nofollow" href="/om-os/cookie-og-privatlivspolitik" class="vm-gdpr__text-link" title="Læs vores cookiepolitik">
+                            <u>Læs mere</u>
+                        </a>
+                                    </div>
+                <div class="vm-gdpr__line vm-gdpr__line--top"></div>
+
+                                                        <button type="button" data-tab="0" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Tekniske cookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Tekniske cookies</span>
+                    </button>
+
+                    <div id="tab-0" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox disabled">
+                                                        <label for="vm-gdpr-checkbox-0" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Tekniske cookies er slået til" aria-disabled="true" aria-checked="true" data-off-text="Tekniske cookies er slået fra" data-on-text="Tekniske cookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[function]" value="1" tabindex="-1">
+                                    <input type="checkbox" checked="checked" name="vm-gdpr[function]" id="vm-gdpr-checkbox-0" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Tekniske cookies</p>
+                        <p>Tekniske Cookies er nødvendige for, at langt de fleste hjemmesider fungerer, som de skal. De sørger eks. for, at du ikke hele tiden ryger af den hjemmeside du besøger.&nbsp;</p><p>Tekniske cookies er nødvendige, og er altid slået til.</p>                        <br>
+
+                                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hjemmeside</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            appCurrentDomainId - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer id'en på nuværende domæne, som bliver brugt til at styre sproget                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vmcms - 7 dage                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Hjemmesiden bruger denne cookie til at identificere den besøgende, på tværs af sider, under besøget.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            logged-in - 1 uge                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Checker om en bruger er logget ind eller ikke                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            ASPSESSIONID* - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie er afgørende for at opretholde din session på hjemmesiden. Den sikrer, at dine interaktioner forbliver konsistente på tværs af sider under dit besøg.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            PHPSESSID - Slettes når browseren lukkes                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Hjemmesiden bruger denne cookie til at huske brugerens session.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            XSRF-TOKEN - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Anvendes til at forhindre CSRF-angreb ved at sikre, at anmodninger kommer fra en betroet kilde.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            SessionID - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Opretholder din session ved at gemme en unik identifikator, hvilket sikrer en problemfri browsingoplevelse under dit besøg.                                        </p>
+                                    </div>
+                                                                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                lastHash                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            lastHash - 1 dag                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer den sidste hash værdi i urlen
+                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                Ønskeliste                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            ShopWishlist_UserUUID - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie bruges af systemet for at huske din ønskeliste                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                                wordpress_test_cookie                                            </h4>
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            wordpress_test_cookie - Sessionsbaseret                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Læser om cookies kan placeres                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Webshop</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            Shop_UserUUID - 1 md                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Beskriver den unikke kurv                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cookie-indstillinger</h4>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vm-gdpr - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bruges til at huske de valg der tages under Cookie-Indstillinger.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            vm-gdpr-accept - 1 måned                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Angiver om cookie-indstillinger er blevet gennemgået / accepteret.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Matomo</h4>
+                                                                            <a href="https://matomo.org/privacy-policy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Matomo privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _pk_ses* - Sessionsbaseret                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer en unik bruger id                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cloudfare</h4>
+                                                                            <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Cloudfare privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __cf_bm - 30 minutter                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Hjælper med at håndtere indgående trafik, der matcher kriterier for bots.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _cfuvid - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Skelner mellem individuelle brugere, der deler samme IP-adresse.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">TikTok</h4>
+                                                                            <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/da" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om TikTok privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            __RequestVerificationToken - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Forhindrer 'cross-site request forgery' via token-validering.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Klarna</h4>
+                                                                            <a href="https://cdn.klarna.com/1.0/shared/content/legal/terms/da-DK/privacy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Klarna privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            ARRAffinity - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Binder bruger til en serverinstans for session.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Microsoft</h4>
+                                                                            <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Microsoft privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            ASP_NET_SessionId - Session                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie opretholder brugerens sessionsstatus under deres besøg, hvilket gør det muligt for serveren at gemme bruger-specifik information på tværs af flere anmodninger.                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Bing Ads</h4>
+                                                                            <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Bing Ads privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            Dynamicweb - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bruges til at huske brugerindstillinger og loginoplysninger.                                        </p>
+                                    </div>
+                                                                                                        </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="1" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Statistikcookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Statistikcookies</span>
+                    </button>
+
+                    <div id="tab-1" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-1" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Statistikcookies er slået fra" aria-checked="false" data-off-text="Statistikcookies er slået fra" data-on-text="Statistikcookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[statistic]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[statistic]" id="vm-gdpr-checkbox-1" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Statistikcookies</p>
+                        <p>Statistikcookies hjælper udviklere til at optimere hjemmesiden, ved at indsamle oplysninger om hvilke sider der er mest populære, og hvilke sider der tilsyneladende ikke falder i brugernes smag. Dermed kan hjemmesiden og brugervenligheden forbedres.</p><p>Statistikcookies bruges også til at indsamle generel besøgsstatistik gennem simpel optælling.</p><p>De har oftest ingen eller meget lille betydning for din privatsfære, da de ikke registrerer, hvad der søges efter på andre hjemmesider.</p>                        <br>
+
+                                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Google Analytics</h4>
+                                                                            <a href="https://business.safety.google/privacy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Google Analytics privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _ga - 2 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Denne cookie fra Google bruges til overvågning af trafik på vores hjemmeside og sporing af hver besøgendes antal besøg, tidspunktet for det første besøg, tidligere besøg og det aktuelle besøg.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _ga_* - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Bliver brugt til at optælle og gemme antallet af sidevisninger                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Matomo</h4>
+                                                                            <a href="https://matomo.org/privacy-policy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Matomo privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _pk_id* - 13 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer en unik user id                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            _pk_ref* - 6 måneder                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Gemmer referer ID's                                        </p>
+                                    </div>
+                                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Microsoft</h4>
+                                                                            <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" title="Læs mere om Microsoft privatlivspolitik" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            MicrosoftApplicationsTelemetryDeviceId - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Tildeler en unik enheds-ID for at overvåge, hvordan brugere interagerer med Microsoft-applikationer, hvilket hjælper med at forbedre ydeevne og pålidelighed.                                        </p>
+                                    </div>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                        
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                            MicrosoftApplicationsTelemetryFirstLaunchTime - 1 år                                        </p>
+                                        <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                            Registrerer tidspunktet for din første interaktion med applikationen til overvågning af ydeevne.                                        </p>
+                                    </div>
+                                                                                                        </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="2" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Markedsføringscookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Markedsføringscookies</span>
+                    </button>
+
+                    <div id="tab-2" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-2" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Markedsføringscookies er slået fra" aria-checked="false" data-off-text="Markedsføringscookies er slået fra" data-on-text="Markedsføringscookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[marketing]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[marketing]" id="vm-gdpr-checkbox-2" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Markedsføringscookies</p>
+                        <p>Markedsføringscookies anvendes i kommercielt henseende til at målrette annoncer til dig.</p><p>De indsamler oplysninger om din færden på de enkelte hjemmesider, og danner dermed et overblik over interesser, vaner og aktiviteter, der kan anvendes til at vise relevante annoncer.</p>                        <br>
+
+                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                            </div>
+                                            </div>
+                    <div class="vm-gdpr__line"></div>
+                                                        <button type="button" data-tab="3" class="vm-gdpr__settings__tabs__tab" aria-label="Læs om Personaliserede cookies">
+                        <span class="vm-gdpr__settings__tabs__tab__text">Personaliserede cookies</span>
+                    </button>
+
+                    <div id="tab-3" class="vm-gdpr__settings__tabs__content__tab">
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                        <label for="vm-gdpr-checkbox-3" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                            <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til" aria-hidden="true"></span>
+                                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch" tabindex="0" role="switch" aria-label="Personaliserede cookies er slået fra" aria-checked="false" data-off-text="Personaliserede cookies er slået fra" data-on-text="Personaliserede cookies er slået til">
+                                    <input type="hidden" name="vm-gdpr[personal]" value="0" tabindex="-1">
+                                    <input type="checkbox" name="vm-gdpr[personal]" id="vm-gdpr-checkbox-3" value="1" tabindex="-1">
+                                    <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <p style="font-size: 24px; font-weight: bold;">Personaliserede cookies</p>
+                        <p>Personaliserede cookies indsamler oplysninger om din færden på hjemmesiden, og kan hjælpe med at foreslå andre sider, nyheder eller produkter for dig, baseret på de ting du har vist interesse.&nbsp;</p><p>Personaliserede cookies anvendes ikke til markedsføring andre steder på nettet.</p>                        <br>
+
+                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                            </div>
+                                            </div>
+                    <div class="vm-gdpr__line"></div>
+                            </div>
+        </div>
+
+        <input class="form-control" type="hidden" name="vm-gdpr-accept" id="vm-gdpr-accept" value="true">        <div class="vm-gdpr__settings__bottom">
+            <div class="vm-gdpr__settings__bottom__btns">
+                <button class="vm-gdpr__btn vm-gdpr__btn--outline vm-gdpr__settings__close" type="button" aria-label="Luk indstillinger">
+                    Luk indstillinger                </button>
+                <button type="submit" class="vm-gdpr__btn vm-gdpr__settings__save" aria-label="Gem cookie-indstillinger">Gem cookie-indstillinger</button>
+            </div>
+            <p class="vm-gdpr__settings__bottom__copyright"></p>
+        </div>
+        </form>    </div>
+</div>
+
+
+
+<script>
+    var GdprWidget = {
+        $settingsWrapper        : document.querySelector('.vm-gdpr__settings__wrapper'),
+        $hideSettings           : document.querySelectorAll('.vm-gdpr__settings__close,.vm-gdpr__settings__bg'),
+        $acceptAndDeclineButtons: document.querySelectorAll('.js-accept-cookies,.js-decline-cookies,.vm-gdpr__settings__save'),
+        $tabs                   : document.querySelectorAll('.vm-gdpr__settings__tabs__tab'),
+        $tabsCheckboxes         : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox input'),
+        $tabsCheckboxLabels     : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label'),
+        $settingsLinks          : document.querySelectorAll('.vm-gdpr__settings__link,.vm-gdpr__options__link-link'),
+        $gdprPopup              : document.querySelector('.vm-gdpr'),
+        $gdprPopupWrapper       : document.querySelector('.vm-gdpr__wrapper'),
+        previousActiveElement   : null,
+        focusableElementsString : 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        utilities               : {
+            removeClass: function (elements, classToRemove) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].classList.remove(classToRemove);
+                }
+            },
+            addEvent   : function (elements, eventType, callback) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].addEventListener(eventType, callback)
+                }
+            }
+        },
+        showGdprBar: function () {
+            GdprWidget.previousActiveElement = document.activeElement;
+            GdprWidget.$gdprPopup.style.display = '';
+            GdprWidget.$gdprPopupWrapper.setAttribute('aria-hidden', 'false');
+
+            let scrollY = window.scrollY;
+			GdprWidget.focusFirstElement(GdprWidget.$gdprPopup);
+            window.scrollTo(0, scrollY);
+
+        },
+        hideGdprBar: function () {
+            GdprWidget.$gdprPopup.style.display = 'none';
+            GdprWidget.$gdprPopupWrapper.setAttribute('aria-hidden', 'true');
+            if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+
+            if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+        },
+        init                    : function () {
+            this.showGdprBar();
+
+            this.utilities.addEvent(this.$settingsLinks, 'click', this.showSettings);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'click', this.saveChoice);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    GdprWidget.saveChoice.call(this, event);
+                }
+            });
+            this.utilities.addEvent(this.$tabs, 'click', this.activeSettingsTab);
+            this.utilities.addEvent(this.$tabs, 'keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    GdprWidget.activeSettingsTab.call(this, event);
+                }
+            });
+            this.utilities.addEvent(this.$tabsCheckboxes, 'change', this.toggleButtonText);
+            this.utilities.addEvent(this.$hideSettings, 'click', this.hideSettings);
+            this.utilities.addEvent(this.$tabsCheckboxLabels, 'keydown', this.handleCheckboxKeydown);
+
+            this.setupTabNavigation();
+        },
+        setupTabNavigation: function () {
+            document.addEventListener('mousedown', (event) => {
+                if (GdprWidget.$gdprPopup.style.display != 'none' && !GdprWidget.$gdprPopupWrapper.contains(event.target) && !GdprWidget.$settingsWrapper.contains(event.target)) {
+                    event.preventDefault();
+                    GdprWidget.$gdprPopupWrapper.focus();
+                }
+            });
+
+            GdprWidget.$gdprPopupWrapper.addEventListener('keydown', (e) => {
+                let focusable = GdprWidget.getFocusableElements(GdprWidget.$gdprPopupWrapper);
+                let lastElement = focusable[focusable.length - 1];
+                let firstElement = focusable[0];
+
+                if (!e.shiftKey && e.key === 'Tab' && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    focusable[0].focus();
+                }
+
+                if (e.shiftKey && e.key === 'Tab' && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                }
+            });
+
+            GdprWidget.$settingsWrapper.addEventListener('keydown', (e) => {
+                let focusable = GdprWidget.getFocusableElements(GdprWidget.$settingsWrapper);
+                let lastElement = focusable[focusable.length - 1];
+                let firstElement = focusable[0];
+
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    GdprWidget.hideSettings();
+                    GdprWidget.$gdprPopupWrapper.focus();
+                }
+
+                if (!e.shiftKey && e.key === 'Tab' && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    focusable[0].focus();
+                }
+
+                if (e.shiftKey && e.key === 'Tab' && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                }
+            });
+        },
+        getFocusableElements: function (container) {
+            return Array.from(container.querySelectorAll(GdprWidget.focusableElementsString))
+                .filter(el => el.tabIndex >= 0);
+        },
+        focusFirstElement: function (container) {
+            let focusable = GdprWidget.getFocusableElements(container);
+            focusable = focusable.filter(el => el.offsetParent !== null);
+
+            if (focusable.length) {
+                focusable[0].focus({ preventScroll: true });
+            }
+        },
+        activeSettingsTab       : function (event) {
+            GdprWidget.utilities.removeClass('.vm-gdpr__settings__tabs__tab,.vm-gdpr__settings__tabs__content__tab', 'active');
+            this.classList.add('active');
+            let tabContent = document.getElementById('tab-' + this.dataset.tab);
+            tabContent.classList.add('active');
+
+            this.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'nearest'
+            });
+
+            if (event && (event.key === 'Enter' || event.key === ' ')) {
+                let focusableElements = tabContent.querySelectorAll(GdprWidget.focusableElementsString);
+
+                if (focusableElements.length > 0) {
+                    focusableElements[0].focus();
+                }
+            }
+        },
+        toggleButtonText        : function () {
+            GdprWidget.setConsentCheckboxText(this);
+        },
+        saveChoice              : function (e) {
+            e.preventDefault();
+            GdprWidget.hideGdprBar();
+            GdprWidget.hideSettings();
+            // move focus to the first focusable element in the page
+            if (e.type === 'keydown') {
+                GdprWidget.focusFirstElement(document.body);
+            }
+
+            var acceptCookies = this.classList.contains('js-accept-cookies');
+            if (acceptCookies) {
+                                GdprWidget.setConsentCheckbox('statistic', true);
+                                GdprWidget.setConsentCheckbox('marketing', true);
+                                GdprWidget.setConsentCheckbox('personal', true);
+                            }
+
+            let options = {
+                                'statistic': document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked ? 1 : 0,
+                                'marketing': document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked ? 1 : 0,
+                                'personal': document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked ? 1 : 0,
+                            };
+
+            Gdpr.saveConsent(options);
+        },
+        hideSettings: function () {
+            GdprWidget.$settingsWrapper.style.display = 'none';
+            GdprWidget.$settingsWrapper.querySelector('.vm-gdpr__settings').setAttribute('aria-hidden', 'true');
+
+            GdprWidget.$gdprPopupWrapper.focus();
+        },
+        showSettings: function () {
+            GdprWidget.$settingsWrapper.style.display = '';
+            GdprWidget.$settingsWrapper.querySelector('.vm-gdpr__settings').setAttribute('aria-hidden', 'false');
+                        GdprWidget.setConsentCheckbox('statistic', Gdpr.hasConsent('statistic'));
+                        GdprWidget.setConsentCheckbox('marketing', Gdpr.hasConsent('marketing'));
+                        GdprWidget.setConsentCheckbox('personal', Gdpr.hasConsent('personal'));
+            
+            GdprWidget.focusFirstElement(GdprWidget.$settingsWrapper);
+        },
+        setConsentCheckbox      : function (type, value) {
+            var checkbox = document.querySelector("[type='checkbox'][name='vm-gdpr[" + type + "]']");
+            checkbox.checked = value;
+            GdprWidget.setConsentCheckboxText(checkbox);
+
+            if (GdprWidget.$gdprPopup.style.display !== 'none') {
+                GdprWidget.focusFirstElement(GdprWidget.$gdprPopup);
+            } else if (GdprWidget.previousActiveElement) {
+                GdprWidget.previousActiveElement.focus();
+            }
+        },
+        setConsentCheckboxText  : function (checkbox) {
+            let checked              = checkbox.checked;
+            let checkboxText         = checkbox.parentElement.parentElement.querySelector('.js-gdpr-option-toggle-text');
+            let switchElement = checkbox.parentElement;
+            checkboxText.textContent = checked ? checkboxText.dataset.onText : checkboxText.dataset.offText;
+            switchElement.setAttribute('aria-checked', checked ? 'true' : 'false');
+            switchElement.setAttribute('aria-label', checked ? switchElement.dataset.onText : switchElement.dataset.offText);
+        },
+        handleCheckboxKeydown: function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+
+                let switchElement = event.currentTarget;
+
+                if (switchElement.parentElement.classList.contains('disabled')) {
+                    return;
+                }
+
+                let checkbox = switchElement.querySelector('input[type="checkbox"]');
+                let isChecked = checkbox.checked;
+
+                checkbox.checked = !isChecked;
+
+                switchElement.setAttribute('aria-checked', checkbox.checked ? 'true' : 'false');
+                switchElement.setAttribute('aria-label', checkbox.checked ? switchElement.dataset.onText : switchElement.dataset.offText);
+
+                GdprWidget.setConsentCheckboxText(checkbox);
+            }
+        },
+    };
+
+    GdprWidget.init();
+</script>
+
+
+<style type="text/css" media="all">.vm-gdpr__wrapper{background-color:#000000;color:white;.vm-gdpr__wrapper:focus-visible,    .vm-gdpr__settings__wrapper:focus-visible;outline:none;}.vm-gdpr__line{background-color:white !important;}.vm-gdpr__text{color:white;}.vm-gdpr__text-link, .vm-gdpr__text > a, .vm-gdpr__text > div > a{color:#ff6b00;}.vm-gdpr__text > a:hover, vm-gdpr__text > div > a:hover{color:white;}.vm-gdpr__options{background-color:transparent;color:white;}.vm-gdpr__options__btn{color:#000000;background-color:#ff6b00;border:1px solid#ff6b00;}.vm-gdpr__options__btn:hover,    .vm-gdpr__options__btn:focus-visible{border:1px solid#e41a28;color:#e41a28;background-color:transparent;}.vm-gdpr__options__btn:focus-visible,    .vm-gdpr__options__btn:focus{outline:1px auto -webkit-focus-ring-color;}.vm-gdpr__options__btn--outline{border:1px solid#e41a28;color:#e41a28;background-color:transparent;}.vm-gdpr__options__btn--outline:hover,    .vm-gdpr__options__btn--outline:focus-visible{color:#000000;border:1px solid transparent;background-color:#ff6b00;}.vm-gdpr__btn{background:#ff6b00;color:#000000;border:1px solid#ff6b00;}.vm-gdpr__btn:hover,    .vm-gdpr__btn:focus-visible{background:#000000;color:#ff6b00;}.vm-gdpr__btn--outline{border:1px solid#e41a28;color:#e41a28;background-color:transparent;}.vm-gdpr__btn--outline:hover,    .vm-gdpr__btn--outline:focus-visible{color:#000000 !important;background-color:#ff6b00 !important;}.vm-gdpr a:hover{color:#e41a28;}.vm-gdpr__options__link a{color:#e41a28;}.vm-gdpr__options__link a:hover{color:#ff6b00 !important;}.vm-gdpr__settings{color:white;background-color:#000000;}.vm-gdpr__settings__link{color:#e41a28;}.vm-gdpr__settings__link:hover{color:#ff6b00 !important;}.vm-gdpr__settings__save{background:#ff6b00;color:#000000;}.vm-gdpr__settings__tabs__tab{background:none;border:none;width:100%;text-align:left;color:white;}.vm-gdpr__settings__tabs__tab:focus-visible{outline:1px auto -webkit-focus-ring-color;}.vm-gdpr__settings__tabs__tab.active{color:#ff6b00;}.vm-gdpr__settings__tabs__content__tab h4{color:white;}.vm-gdpr__settings__tabs__content__tab__section__link{color:#ff6b00;}.vm-gdpr__settings__tabs__content__tab__section__link:hover{color:#e41a28;}.vm-gdpr__settings__tabs__content__tab::-webkit-scrollbar-thumb{background-color:#ff6b00;}.vm-gdpr__settings__tabs__content__tab__section__checkbox .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text.on{color:#ff6b00;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{background-color:#ff6b00;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:focus + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{box-shadow:0 0 1px#ff6b00;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider:before{background-color:#000000;}.vm-gdpr a:hover .fa svg{fill:#e41a28;}</style>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/widget.min.css?timestamp=1756810974"></div>
+
+<script>
+    var gdprLoaded    = false;
+    var gdprWidgetUrl = '/gdpr/widgets/view';
+
+    //If user has considered consent, trigger consent given callbacks
+    if (Gdpr.consentConsidered) {
+        Gdpr.triggerConsentGiven();
+    } else {
+        //Load gdpr if user has not considered consent
+                loadGdpr();
+            }
+
+    function loadGdpr(callback) {
+        if (!gdprLoaded) {
+            // Set up our HTTP request
+            var xhr    = new XMLHttpRequest();
+            xhr.onload = function () {
+                if (xhr.status == 200) {
+                    gdprLoaded = true;
+
+                    // Using createContextualFragment because scripts will not be executed otherwise
+                    var gdprContent = document.createRange().createContextualFragment(xhr.response)
+                    document.querySelector('.js-gdpr-content').appendChild(gdprContent);
+
+                    if (typeof callback !== 'undefined') {
+                                                callback();
+                                            }
+                }
+            }
+
+            xhr.open('GET', gdprWidgetUrl);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7');
+            xhr.send();
+        } else {
+            if (typeof callback !== 'undefined') {
+                callback();
+            }
+        }
+    }
+</script>
+
+
+<button onclick="Gdpr.reconsider()" title="Åben cookie indstillinger" id="vm-gdpr-reconsider-btn" class="vm-gdpr-reconsider vm-gdpr-reconsider--bottom_left">
+    <svg id="vm-gdpr-cookies-reconsider-icon" width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 135">
+
+    <defs>
+        <style>/* SVG animation af Anders Dissing */
+
+            #vm-gdpr-cookies-reconsider-icon .cookieDough {
+            fill: #A25932;
+            stroke: #541B1A;
+            stroke-width: 4.0528;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-miterlimit: 10;
+            animation-timing-function: ease-out;
+            opacity: 1;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .chocolateChip {
+            fill: #541B1A;
+            opacity: 1;
+            animation-timing-function: ease-out;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .vm0 {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-miterlimit: 5;
+            transition: stroke 0.5s ease;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .circle, #vm-gdpr-cookies-reconsider-icon .check {
+            stroke-dasharray: 343.6174011230469;
+            stroke-dashoffset: 343.6174011230469;
+            animation-fill-mode: forwards;
+            animation-timing-function: ease-out;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .vm0 {
+            stroke: #541B1A;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .circle {
+            animation: circle 0.7s forwards;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .check {
+            animation: check 0.8s 0.3s forwards;
+            }
+
+            @keyframes circle {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes check {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes cookieDough {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .cookieDough {
+            animation: cookieDough 1.2s 0.2s forwards; /* Varighed */
+            }
+
+            @keyframes chocolateChip {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .chocolateChip {
+            animation:
+            chocolateChip 1.0s 0.4s forwards; /* Tilføjet delay så den starter efter cookieDough */
+            }
+
+        </style>
+    </defs>
+
+    <g>
+        <path class="cookieDough" d="M118.6,99.2c-17.9,28.2-55.3,36.6-83.5,18.7C6.9,100-1.5,62.6,16.4,34.4C29.2,14.2,52,4.2,74.3,6.7
+		c0.4,3.1,1.9,6,4.2,8.3c-3.6,6.6-1.5,15,5,19.1c0.4,0.2,0.8,0.4,1.2,0.7c0.3,7.2,4,14.2,10.6,18.4c6,3.8,13,4.5,19.2,2.5
+		c0.4,4.3,2.7,8.3,6.7,10.8c2.1,1.4,4.5,2.1,6.8,2.2C127.6,79.2,124.6,89.7,118.6,99.2z"></path>
+    </g>
+
+    <ellipse transform="matrix(9.520802e-03 -1 1 9.520802e-03 -17.2291 184.9279)" class="chocolateChip" cx="84.7" cy="101.2" rx="7.2" ry="7.2"></ellipse>
+    <ellipse transform="matrix(0.3548 -0.9349 0.9349 0.3548 10.7634 65.407)" class="chocolateChip" cx="52.8" cy="24.9" rx="8.3" ry="8.3"></ellipse>
+
+    <path class="chocolateChip" d="M23.5,41.3c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C21.2,45.2,21.6,42.7,23.5,41.3 z"></path>
+    <path class="chocolateChip" d="M56.9,73.8c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C54.6,77.7,55.1,75.2,56.9,73.8z"></path>
+    <path class="chocolateChip" d="M27.6,73.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C24.8,78.7,25.2,75.3,27.6,73.5z"></path>
+    <path class="chocolateChip" d="M60.1,43.9c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C57.2,49.1,57.7,45.7,60.1,43.9 z"></path>
+    <path class="chocolateChip" d="M39.4,100.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1	C36.6,105.7,37.1,102.3,39.4,100.5z"></path>
+    <path class="chocolateChip" d="M94.3,68.2c3.4-2.5,8.2-1.9,10.7,1.5c2.5,3.4,1.9,8.2-1.5,10.7c-3.4,2.5-8.2,1.9-10.7-1.5S90.9,70.7,94.3,68.2z"></path>
+
+
+    <path class="vm0 circle" d="M86 10C75 5 49 1.6 26.8 23.9s-25.1 59.6-2.9 83.4 59.6 25.1 83.4 2.9c8.4-7.8 14-17.6 16.8-27.9 2-7.6 2.5-15.5 1.5-23.2-.4-3-1.1-6.1-1.-9"></path>
+
+    <path class="vm0 check" d="M42 59l26 28 54-80"></path>
+
+</svg>
+</button>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/reconsider.min.css?timestamp=1756810974">
+<style>
+        .vm-gdpr-reconsider {
+        bottom: 0px;
+        left: 0px;
+    }
+                </style>
+
+
+
+</body></html>

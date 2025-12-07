@@ -1,0 +1,1333 @@
+<html lang="da-DK" class=""><head><script>
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+        /**
+         * init
+         */
+        init                       : function () {
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+                this.consents.push('functional');
+            }
+
+            var consentOptions = this.getConsentOptionsFromCookie();
+            if (consentOptions) {
+                                if (parseInt(consentOptions.statistic)) {
+                    this.consents.push('statistic');
+                }
+                                if (parseInt(consentOptions.marketing)) {
+                    this.consents.push('marketing');
+                }
+                                if (parseInt(consentOptions.personal)) {
+                    this.consents.push('personal');
+                }
+                            }
+
+            this.setDefaultConsentMode();
+        },
+        consentGivenCallbacks      : [],
+        consentGiven               : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent                 : function (type) {
+            if (!this.hasConsent(type)) {
+                this.consents.push(type);
+            }
+        },
+        removeConsent              : function (type) {
+            if (this.hasConsent(type)) {
+                this.consents.splice(this.consents.indexOf(type), 1);
+            }
+        },
+        triggerConsentGiven        : function () {
+            this.updateConsentMode();
+
+            for (const callback of this.consentGivenCallbacks) {
+                callback.apply(this);
+            }
+        },
+        hasConsent                 : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider                 : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        getConsentOptionsFromCookie: function () {
+            var cookies    = document.cookie;
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                return JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+            }
+            return false;
+        },
+        changeConsent              : function (types) { //Object with type and value = 1 or 0
+            let consentOptions = this.getConsentOptionsFromCookie();
+            //Loop types object
+            for (var type in types) {
+                consentOptions[type] = types[type];
+            }
+
+            this.saveConsent(consentOptions);
+        },
+        saveConsent(options) { //SHOULD ONLY BE USED BY changeConsent or GdprWidget.saveChoice unless you know what you are doing.
+            var data = {
+                'vm-gdpr-accept': true,
+                'vm-gdpr'       : options,
+            };
+
+            this.consents = []; //Reset consent in case a consent is removed.
+                        if (parseInt(data['vm-gdpr']['statistic'])) {
+                Gdpr.addConsent('statistic');
+            }
+                        if (parseInt(data['vm-gdpr']['marketing'])) {
+                Gdpr.addConsent('marketing');
+            }
+                        if (parseInt(data['vm-gdpr']['personal'])) {
+                Gdpr.addConsent('personal');
+            }
+            
+            Gdpr.triggerConsentGiven();
+            Gdpr.saveCookieSettings(data);
+        },
+        saveCookieSettings: function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert('Beklager, der skete en fejl. Prøv igen...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        setConsentMode() {
+            window.dataLayer = window.dataLayer || [];
+            dataLayer.push(arguments);
+        },
+        setDefaultConsentMode() {
+            this.setConsentMode('consent', 'default', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted', // functional
+                wait_for_update        : 2000            })
+        },
+        updateConsentMode() {
+            this.setConsentMode('consent', 'update', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted' // functional
+            })
+        }
+    };
+
+    Gdpr.init();
+</script>
+
+    <meta charset="utf-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sportstøj, sportsudstyr og profilbeklædning - spar op til 60 %</title>
+    <meta property="og:title" content="Sportstøj, sportsudstyr og profilbeklædning - spar op til 60 %"><meta name="description" content="Her finder du det store udvalg - til priser, der tåler ENHVER sammenligning! Her er naturligvis fuld retur- og bytteret. Vi holder UDSALG året rundt - spar op til 60 %."><meta property="og:description" content="Her finder du det store udvalg - til priser, der tåler ENHVER sammenligning! Her er naturligvis fuld retur- og bytteret. Vi holder UDSALG året rundt - spar op til 60 %."><link rel="canonical" href="https://www.billig-sport.dk/">    <link rel="stylesheet" href="/app/plugins/BilligskitojTheme/webroot/css/styles.min.css?timestamp=1726138001">    
+<style type="text/css" media="all">.section-59.slider__item .slider__item__content{color:#ffffff;padding:45px;float:left;font-size:14px;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-slider-style-2-13 .container-fluid{padding:0;}.vmcms-navigation-container-slider-style-2-13 .one .slider__entry-box__overlay{background-color:rgba(124, 181, 77, 0.3);color:#ffffff;}.vmcms-navigation-container-slider-style-2-13 .one:hover .slider__entry-box__overlay{background-color:rgba(124, 181, 77, 0.9);color:#ffffff;}</style>
+<style type="text/css" media="all">#widget-10 .footer--style-1__top{background-color:#313131;color:#969595;}#widget-10 .footer--style-1__top h1, #widget-10 .footer--style-1__top h2, #widget-10 .footer--style-1__top h3, #widget-10 .footer--style-1__top h4, #widget-10 .footer--style-1__top h5, #widget-10 .footer--style-1__top h6{color:#ffffff;}#widget-10 .footer--style-1__top .footer-content-wrapper{border-color:#3a3a3a;}#widget-10 .footer--style-1__top .socialmedia__item__link{background-color:#4a4a4a;color:#6b6b6b;}#widget-10 .footer--style-1__top .socialmedia__item__link:hover{background-color:#7cb54d;color:#ffffff;}#widget-10 .footer--style-1__bottom{background-color:#2d2d2d;color:#969595;}</style>
+<style type="text/css" media="all">#widget-15 .logo{height:100px;line-height:100px;}</style>
+<style type="text/css" media="all">#widget-16 .dropdown{height:100px;line-height:100px;color:#4fc1e9;}</style>
+
+<style type="text/css" media="all">#widget-17.search{height:40px;width:100%;margin-bottom:20px;}#widget-17.search .search__input{height:40px;line-height:40px;color:#313131;background-color:#ececed;}#widget-17.search .search__btn{width:40px;height:40px;line-height:40px;color:#ffffff;background-color:#4a4a4a;}#widget-17.search .search__btn:hover{color:#ffffff;background-color:#7cb54d;}@media only screen and (min-width: 768px){#widget-17.search{margin-top:calc(100px / 2 - 40px / 2);margin-bottom:0;width:auto;}}</style>
+<style type="text/css" media="all">@media only screen and (max-width: 992px){#widget-group-7{min-height:auto !important;}}#widget-group-7{background-color:#ffffff;color:#4a4a4a;font-weight:1;clear:both;min-height:100px;}</style>
+<style type="text/css" media="all">#widget-19 .primary-menu{line-height:70px;}#widget-19 .primary-menu > li > a{font-size:14px;text-transform:uppercase;font-weight: 700;}@media only screen and (max-width: 992px){#widget-19 .primary-menu-mobil li a{border-top:solid 1px #4a4a4a;color:#ffffff;}#widget-19 .primary-menu .parent__icon{background-color:#4a4a4a;color:#7cb54d;}}@media only screen and (min-width: 993px){#widget-19 .primary-menu > li{margin-left:0px;}#widget-19 .primary-menu > li > a{padding:0 20px;background-color:#313131;color:#ffffff;}#widget-19 .primary-menu > li > a:hover{background-color:#7cb54d;color:#ffffff;}#widget-19 .primary-menu > .current-page > a, #widget-19 .primary-menu > .current-page-ancestor > a{background-color:#7cb54d;color:#ffffff;}#widget-19 .primary-menu .sub-menu{top:70px;border-color:#ffffff;}#widget-19 .primary-menu .sub-menu li{border-color:#f5f7f9;}#widget-19 .primary-menu .sub-menu li a{background-color:#ffffff;color:#313131;}#widget-19 .primary-menu .sub-menu li a:hover{background-color:#f5f7f9;color:#7cb54d;}}</style>
+<style type="text/css" media="all">@media only screen and (max-width: 992px){#widget-group-8{min-height:auto !important;}}#widget-group-8{background-color:#313131;color:#ffffff;font-weight:700;clear:both;min-height:70px;}</style>        <script type="text/javascript">var applicationWebroot = '/';</script>
+
+                        <!-- Google Tag Manager -->
+                        <script type="text/text" data-gdpr-category="functional">
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-KK92MG8");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        <style type="text/css">.fancybox-margin{margin-right:15px;}</style></head>
+
+<body class="site" style="background-image: url('/app/webroot/uploads/billeder/bg2.jpg?timestamp=1490091808'); background-attachment: fixed;">
+                        <script type="text/text" data-gdpr-category="functional">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprFunctionalEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="personal">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprPersonalEnabled'});
+                        </script>
+                        
+<div class="site__wrapper--box">
+    
+<div class="row">
+	</div>
+	<div id="widget-group-7" class="header    ">
+
+					<div class="container">
+				<div class="row">
+					<div class="col-xs-12">
+							<div class="widget-widget-logo widget-groupwidget-header-logo">
+	<div id="widget-15" class="header__logo   pull-left ">
+		<a href="https://www.billig-sport.dk/"><img src="/app/webroot/uploads/billig-sport-logo.png?timestamp=1489741513" class="logo" alt="Billigsport"></a>				</div>
+
+</div><div class="widget-widget-dropdown widget-groupwidget-header-dropdownmenu">
+<div id="widget-16">
+	<a class="dropdown hidden-md hidden-lg" href="javascript:void(0);" style="text-decoration: none;">
+		<span class="icon"></span>
+	</a>
+</div>
+
+
+</div><div class="widget-widget-kurv widget-groupwidget-header-basket">
+
+<div id="widget-18" class="    ">
+	<a href="/shop/checkout/checkout/2">
+	<div class="basket">
+		<span class="icon"></span>
+		<div class="basket__amount">0</div>
+	</div>
+</a>
+</div>
+
+
+
+
+</div><div class="widget-widget-sogning widget-groupwidget-header-search">
+	<div id="widget-17" class="search    ">
+		<form method="get" action="/search">
+			<input type="text" name="query" class="search__input" value="" placeholder="Søg produkt..." "="">
+			<button type="submit" class="search__btn">
+				<span class="icon"></span>
+			</button>
+		</form>
+	</div>
+
+</div>
+							</div>
+				</div>
+			</div>
+	
+	</div>
+
+
+	<div id="widget-group-8" class="header    ">
+
+							<div class="widget-widget-menu widget-groupwidget-header-menu">
+	<div id="widget-19" class="primary-menu__wrapper pull-left">
+		<nav>
+
+			<ul class="show-icon primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-10" class="current-page"><a href="https://www.billig-sport.dk" id="navigation-menu-10" class="" target="_self">Forside</a></li><li id="navigation-menu-item-11"><a href="https://www.billig-sport.dk/butikken" id="navigation-menu-11" target="_self">Butikken</a></li><li id="navigation-menu-item-12"><a href="https://www.billig-sport.dk/betingelser" id="navigation-menu-12" target="_self">Betingelser</a></li><li id="navigation-menu-item-15"><a href="https://www.billig-sport.dk/kontakt" id="navigation-menu-15" target="_self">Kontakt</a></li><li id="navigation-menu-item-20"><a href="https://www.billig-sport.dk/gdpr" id="navigation-menu-20" target="_self">GDPR</a></li><li id="navigation-menu-item-21"><a href="https://www.billig-sport.dk/baeredygtighed" id="navigation-menu-21" target="_self">BÆREDYGTIGHED</a></li></ul>		</nav>
+	</div>
+
+</div>
+		
+	</div>
+
+
+
+        
+<section class="vmcms-navigation-container-slider-style-2 vmcms-navigation-container-slider-style-2-13"><div class="container">
+<div class="row">
+	<div class="col-xs-12  col-md-12">
+		<section id="container-13" class="slider">
+
+			
+<div class="section-59 slider__item color-tone--dark" style="background: url('/app/webroot/_resized/uploads/black-friday-ny_2-a65feba52725ccc30975ba72236b4b15.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover; height: 460px">
+
+	<div class="slider__shadow opacity--50" style="background-color: #0a0a0a;"></div>
+
+	<div class="slider__item__content__wrapper">
+		<div class="slider__item__content width--small heading--large">
+								</div>
+	</div>
+
+</div>
+
+		</section>
+	</div>
+	</div>
+
+
+</div></section><section class="vmcms-navigation-container-product vmcms-navigation-container-product-14"><div class="container">
+<section id="container-14" class="product " style="position: relative;  padding-top: 0px;  padding-bottom: 0px;">
+
+	
+	<div class="row">
+		<div class="col-xs-12 col-md-3">
+			<div class="sidebar-shop">
+	<div class="visible-xs sidebar-shop__submenu">
+		<p class="sidebar-shop__submenu__toggle sidebar-shop__submenu--open">Vis kategorier<span class="icon"></span></p>
+		<p class=" sidebar-shop__submenu__toggle sidebar-shop__submenu--close hidden">Skjul kategorier<span class="icon"></span></p>
+	</div>
+
+	<div class="sidebar-shop__nav" style="display: none">
+		<h4 class="sidebar-shop__heading">Kategorier</h4>
+		<nav>
+			<ul class="primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-484"><a href="https://www.billig-sport.dk/bolde" id="navigation-menu-484">Bolde</a></li><li id="navigation-menu-item-463"><a href="https://www.billig-sport.dk/badminton" id="navigation-menu-463">Badminton</a></li><li id="navigation-menu-item-962" class="parent"><a href="https://www.billig-sport.dk/bordtennis" id="navigation-menu-962">Bordtennis diverse</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-989"><a href="https://www.billig-sport.dk/bordtennis/bordtennis-bat" id="navigation-menu-989">Bordtennis bat</a></li><li id="navigation-menu-item-990"><a href="https://www.billig-sport.dk/bordtennis/bordtennis-bolde" id="navigation-menu-990">Bordtennis bolde </a></li><li id="navigation-menu-item-992"><a href="https://www.billig-sport.dk/bordtennis/bordtennis-net" id="navigation-menu-992">Bordtennis net</a></li></ul></li><li id="navigation-menu-item-465" class="parent"><a href="https://www.billig-sport.dk/fodbold" id="navigation-menu-465">Fodbold</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-740"><a href="https://www.billig-sport.dk/fodbold/fodbolde" id="navigation-menu-740">Fodbolde</a></li><li id="navigation-menu-item-741"><a href="https://www.billig-sport.dk/fodbold/maalmands-handsker" id="navigation-menu-741">Målmands handsker</a></li><li id="navigation-menu-item-634"><a href="https://www.billig-sport.dk/fodbold/sportscare" id="navigation-menu-634">Sportscare</a></li><li id="navigation-menu-item-633"><a href="https://www.billig-sport.dk/fodbold/sportsbind" id="navigation-menu-633">Sportsbind</a></li></ul></li><li id="navigation-menu-item-464" class="parent"><a href="https://www.billig-sport.dk/haandbold" id="navigation-menu-464">Håndbold</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-629"><a href="https://www.billig-sport.dk/haandbold/handboldtoj-handbolde" id="navigation-menu-629">Håndbolde</a></li><li id="navigation-menu-item-630"><a href="https://www.billig-sport.dk/haandbold/harpiks" id="navigation-menu-630">Harpiks</a></li><li id="navigation-menu-item-628"><a href="https://www.billig-sport.dk/haandbold/sportsbind" id="navigation-menu-628">Sportsbind</a></li><li id="navigation-menu-item-627"><a href="https://www.billig-sport.dk/haandbold/sportscare" id="navigation-menu-627">Sportscare</a></li></ul></li><li id="navigation-menu-item-466" class="parent"><a href="https://www.billig-sport.dk/loeb" id="navigation-menu-466">Løb</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-636"><a href="https://www.billig-sport.dk/loeb/loebetoej-kvinder" id="navigation-menu-636">Løbetøj kvinder</a></li><li id="navigation-menu-item-637"><a href="https://www.billig-sport.dk/loeb/loebetoej-maend" id="navigation-menu-637">Løbetøj mænd</a></li><li id="navigation-menu-item-638"><a href="https://www.billig-sport.dk/loeb/loebetoej-boern" id="navigation-menu-638">Løbetøj børn</a></li><li id="navigation-menu-item-735"><a href="https://www.billig-sport.dk/loeb/loebe-t-shirts" id="navigation-menu-735">løbe t-shirts</a></li><li id="navigation-menu-item-738"><a href="https://www.billig-sport.dk/loeb/loebe-tights" id="navigation-menu-738">Løbe tights</a></li><li id="navigation-menu-item-994"><a href="https://www.billig-sport.dk/loeb/loebe-stroemper" id="navigation-menu-994">løbe strømper</a></li><li id="navigation-menu-item-639"><a href="https://www.billig-sport.dk/loeb/loebe-tilbehoer" id="navigation-menu-639">Løbe tilbehør</a></li></ul></li><li id="navigation-menu-item-1066" class="parent"><a href="https://www.billig-sport.dk/padel" id="navigation-menu-1066">Padel tennis</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-1067"><a href="https://www.billig-sport.dk/padel/padel-bat" id="navigation-menu-1067">Padel bat</a></li><li id="navigation-menu-item-1068"><a href="https://www.billig-sport.dk/padel/padel-bolde" id="navigation-menu-1068">Padel bolde</a></li></ul></li><li id="navigation-menu-item-807" class="parent"><a href="https://www.billig-sport.dk/svoemning" id="navigation-menu-807">Svømning</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-808"><a href="https://www.billig-sport.dk/svoemning/til-boern" id="navigation-menu-808">Til børn</a></li></ul></li><li id="navigation-menu-item-1114"><a href="https://www.billig-sport.dk/stiga-rebounder-100-cm" id="navigation-menu-1114">STIGA Rebounder </a></li><li id="navigation-menu-item-450" class="parent"><a href="https://www.billig-sport.dk/sportsbind" id="navigation-menu-450">Sportsbind</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-604"><a href="https://www.billig-sport.dk/sportsbind/ankelstoette/ankelbandage" id="navigation-menu-604">Ankelstøtte/ankelbandage</a></li><li id="navigation-menu-item-1041"><a href="https://www.billig-sport.dk/sportsbind/albuebind" id="navigation-menu-1041">Albuebind</a></li><li id="navigation-menu-item-1040"><a href="https://www.billig-sport.dk/sportsbind/haandledsbind" id="navigation-menu-1040">Håndledsbind</a></li><li id="navigation-menu-item-1037"><a href="https://www.billig-sport.dk/sportsbind/knaebind" id="navigation-menu-1037">Knæbind</a></li><li id="navigation-menu-item-1039"><a href="https://www.billig-sport.dk/sportsbind/laarbind" id="navigation-menu-1039">Lårbind</a></li><li id="navigation-menu-item-1026"><a href="https://www.billig-sport.dk/sportsbind/kompresssions-bind" id="navigation-menu-1026">Kompresssions bind</a></li><li id="navigation-menu-item-602"><a href="https://www.billig-sport.dk/sportsbind/neoprenbind" id="navigation-menu-602">Neoprenbind</a></li><li id="navigation-menu-item-603"><a href="https://www.billig-sport.dk/sportsbind/elastikbind" id="navigation-menu-603">Elastikbind</a></li></ul></li><li id="navigation-menu-item-451"><a href="https://www.billig-sport.dk/sportscare" id="navigation-menu-451">Sportscare</a></li><li id="navigation-menu-item-674"><a href="https://www.billig-sport.dk/sports-rekvisitter" id="navigation-menu-674">Sports rekvisitter</a></li><li id="navigation-menu-item-905"><a href="https://www.billig-sport.dk/diverse" id="navigation-menu-905">Diverse</a></li><li id="navigation-menu-item-445" class="parent"><a href="https://www.billig-sport.dk/t-shirts" id="navigation-menu-445">T-shirts</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-584"><a href="https://www.billig-sport.dk/t-shirts/t-shirts-t-shirts-kvinder" id="navigation-menu-584">T-shirts kvinder</a></li><li id="navigation-menu-item-585"><a href="https://www.billig-sport.dk/t-shirts/t-shirts-t-shirts-maend" id="navigation-menu-585">T-shirts mænd</a></li><li id="navigation-menu-item-586"><a href="https://www.billig-sport.dk/t-shirts/t-shirts-boern" id="navigation-menu-586">T-shirts børn</a></li><li id="navigation-menu-item-588"><a href="https://www.billig-sport.dk/t-shirts/langaermet-t-shirts" id="navigation-menu-588">Langærmet t-shirts</a></li><li id="navigation-menu-item-794"><a href="https://www.billig-sport.dk/t-shirts/pro-wear-t-shirts" id="navigation-menu-794">PRO Wear T-shirts </a></li><li id="navigation-menu-item-587"><a href="https://www.billig-sport.dk/t-shirts/toppe" id="navigation-menu-587">Toppe</a></li><li id="navigation-menu-item-1105"><a href="https://www.billig-sport.dk/t-shirts/sports-t-shirts" id="navigation-menu-1105">Active T-shirts</a></li></ul></li><li id="navigation-menu-item-447" class="parent"><a href="https://www.billig-sport.dk/polo-t-shirts" id="navigation-menu-447">Polo t-shirts</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-594"><a href="https://www.billig-sport.dk/polo-t-shirts/polo-t-shirts-polo-t-shirts-kvinder" id="navigation-menu-594">Polo t-shirts kvinder</a></li><li id="navigation-menu-item-595"><a href="https://www.billig-sport.dk/polo-t-shirts/polo-t-shirts-polo-t-shirts-maend" id="navigation-menu-595">Polo t-shirts mænd</a></li><li id="navigation-menu-item-795"><a href="https://www.billig-sport.dk/polo-t-shirts/polo-t-shirts-pro-wear-polo" id="navigation-menu-795">PRO WEAR polo</a></li></ul></li><li id="navigation-menu-item-448" class="parent"><a href="https://www.billig-sport.dk/sweatshirts" id="navigation-menu-448">Sweatshirts</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-597"><a href="https://www.billig-sport.dk/sweatshirts/sweatshirts-sweatshirts-kvinder" id="navigation-menu-597">Sweatshirts kvinder</a></li><li id="navigation-menu-item-598"><a href="https://www.billig-sport.dk/sweatshirts/sweatshirts-sweatshirts-maend" id="navigation-menu-598">Sweatshirts mænd</a></li><li id="navigation-menu-item-599"><a href="https://www.billig-sport.dk/sweatshirts/sweatshirts-sweatshirts-born" id="navigation-menu-599">Sweatshirts børn</a></li><li id="navigation-menu-item-796"><a href="https://www.billig-sport.dk/sweatshirts/sweatshirts-pro-wear-sweatshirt" id="navigation-menu-796">Pro Wear Sweatshirt</a></li></ul></li><li id="navigation-menu-item-907" class="parent"><a href="https://www.billig-sport.dk/arbejdstoej" id="navigation-menu-907">Arbejdstøj Pro Wear</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-908"><a href="https://www.billig-sport.dk/arbejdstoej/arbejdstoj-sweatshirt" id="navigation-menu-908">Sweatshirt</a></li><li id="navigation-menu-item-909"><a href="https://www.billig-sport.dk/arbejdstoej/arbejdstoj-t-shirt" id="navigation-menu-909">T-shirt</a></li></ul></li><li id="navigation-menu-item-446" class="parent"><a href="https://www.billig-sport.dk/born" id="navigation-menu-446">Børn</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-590"><a href="https://www.billig-sport.dk/born/born-sport" id="navigation-menu-590">Sport</a></li><li id="navigation-menu-item-592"><a href="https://www.billig-sport.dk/born/born-t-shirt" id="navigation-menu-592">T-shirt</a></li><li id="navigation-menu-item-593"><a href="https://www.billig-sport.dk/born/born-sweat" id="navigation-menu-593">Sweat</a></li><li id="navigation-menu-item-726"><a href="https://www.billig-sport.dk/born/born-overtoj" id="navigation-menu-726">Overtøj</a></li></ul></li><li id="navigation-menu-item-459" class="parent"><a href="https://www.billig-sport.dk/jakker-og-overtoj" id="navigation-menu-459">Jakker og overtøj</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-611"><a href="https://www.billig-sport.dk/jakker-og-overtoj/jakker-og-overtoj-jakker-kvinder" id="navigation-menu-611">Jakker kvinder</a></li><li id="navigation-menu-item-610"><a href="https://www.billig-sport.dk/jakker-og-overtoj/jakker-og-overtoj-jakker-maend" id="navigation-menu-610">Jakker mænd</a></li></ul></li><li id="navigation-menu-item-617"><a href="https://www.billig-sport.dk/fleece" id="navigation-menu-617">Fleece</a></li><li id="navigation-menu-item-485"><a href="https://www.billig-sport.dk/veste" id="navigation-menu-485">Veste</a></li><li id="navigation-menu-item-729"><a href="https://www.billig-sport.dk/fritids-toj" id="navigation-menu-729">Fritids tøj</a></li><li id="navigation-menu-item-457"><a href="https://www.billig-sport.dk/bukser" id="navigation-menu-457">Bukser</a></li><li id="navigation-menu-item-455"><a href="https://www.billig-sport.dk/stromper" id="navigation-menu-455">Strømper</a></li><li id="navigation-menu-item-1054"><a href="https://www.billig-sport.dk/undertoj" id="navigation-menu-1054">Undertøj</a></li><li id="navigation-menu-item-444"><a href="https://www.billig-sport.dk/tasker" id="navigation-menu-444">Tasker</a></li><li id="navigation-menu-item-skiing_equipment" class="parent"><a href="javascript:void(0)" id="navigation-menu-skiing_equipment">Skiudstyr</a><span class="parent__icon icon"></span><ul class="sub-menu level-2"><li id="navigation-menu-item-1183"><a href="https://www.billig-sport.dk/skiudstyr/nyheder-til-born" id="navigation-menu-1183">NYHEDER til børn</a></li><li id="navigation-menu-item-4" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/ski" id="navigation-menu-4">Ski</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-881"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-atomic-ski" id="navigation-menu-881">Atomic ski</a></li><li id="navigation-menu-item-179"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-blizzard-ski" id="navigation-menu-179">Blizzard ski</a></li><li id="navigation-menu-item-129"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-head-ski" id="navigation-menu-129">Head ski</a></li><li id="navigation-menu-item-130"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-nordica-ski" id="navigation-menu-130">Nordica ski</a></li><li id="navigation-menu-item-131"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-salomon-ski" id="navigation-menu-131">Salomon ski</a></li><li id="navigation-menu-item-800"><a href="https://www.billig-sport.dk/skiudstyr/ski/skidor-twintip-ski" id="navigation-menu-800">Twintip Ski</a></li><li id="navigation-menu-item-180"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-snowblades" id="navigation-menu-180">Snowblades</a></li><li id="navigation-menu-item-408"><a href="https://www.billig-sport.dk/skiudstyr/ski/ski-borneski" id="navigation-menu-408">Børneski</a></li></ul></li><li id="navigation-menu-item-9" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skistovler" id="navigation-menu-9">Skistøvler</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-407"><a href="https://www.billig-sport.dk/skiudstyr/skistovler/skistovler-borne-skistovler" id="navigation-menu-407">Børne skistøvler</a></li></ul></li><li id="navigation-menu-item-88" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skistave" id="navigation-menu-88">Skistave</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-285"><a href="https://www.billig-sport.dk/skiudstyr/skistave/skistave-fizan-skistave" id="navigation-menu-285">Fizan skistave</a></li><li id="navigation-menu-item-286"><a href="https://www.billig-sport.dk/skiudstyr/skistave/skistave-salomon-skistave" id="navigation-menu-286">Salomon skistave</a></li><li id="navigation-menu-item-884"><a href="https://www.billig-sport.dk/skiudstyr/skistave/skidstavar-skistave-til-born" id="navigation-menu-884">Skistave til børn</a></li></ul></li><li id="navigation-menu-item-1108"><a href="https://www.billig-sport.dk/skiudstyr/langrend-skistave" id="navigation-menu-1108">Langrend skistave </a></li><li id="navigation-menu-item-158" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/rygskjold" id="navigation-menu-158">Rygskjold </a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-798"><a href="https://www.billig-sport.dk/skiudstyr/rygskjold/rygskjold-salomon-rygskjold" id="navigation-menu-798">Salomon Rygskjold</a></li><li id="navigation-menu-item-403"><a href="https://www.billig-sport.dk/skiudstyr/rygskjold/rygskjold-rygskjold-og-crashpants-til-born" id="navigation-menu-403">Rygskjold og Crashpants til børn</a></li></ul></li><li id="navigation-menu-item-1" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm" id="navigation-menu-1">Skihjelm</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-835"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skidhjalmar-ryggskydd-hjelm-med-visir" id="navigation-menu-835">Hjelm med visir</a></li><li id="navigation-menu-item-138"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skihjelm-alpina-skihjelm" id="navigation-menu-138">Alpina skihjelm</a></li><li id="navigation-menu-item-204"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skihjelm-atomic-skihjelm" id="navigation-menu-204">Atomic skihjelm</a></li><li id="navigation-menu-item-987"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/relax-skihjelme" id="navigation-menu-987">Relax skihjelme</a></li><li id="navigation-menu-item-139"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skihjelm-salomon-skihjelm" id="navigation-menu-139">Salomon skihjelm</a></li><li id="navigation-menu-item-725"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skidhjalmar-ryggskydd-tenson-skihjelm" id="navigation-menu-725">Tenson skihjelm</a></li><li id="navigation-menu-item-401"><a href="https://www.billig-sport.dk/skiudstyr/skihjelm/skihjelm-skihjelme-til-born" id="navigation-menu-401">Skihjelme til børn</a></li></ul></li><li id="navigation-menu-item-5" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller" id="navigation-menu-5">Skibriller &amp; Solbriller</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-149"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/skibriller-solbriller-alpina-skibriller" id="navigation-menu-149">Alpina skibriller</a></li><li id="navigation-menu-item-778"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/sol-skidglasogon-atomic" id="navigation-menu-778">Atomic </a></li><li id="navigation-menu-item-1003"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/relax-skibriller" id="navigation-menu-1003">Relax skibriller</a></li><li id="navigation-menu-item-437"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/skibriller-solbriller-salomon-skibriller" id="navigation-menu-437">Salomon skibriller</a></li><li id="navigation-menu-item-157"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/skibriller-solbriller-skibriller-med-plads-til-briller" id="navigation-menu-157">Skibriller med plads til briller</a></li><li id="navigation-menu-item-298"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/skibriller-solbriller-alpina-solbriller" id="navigation-menu-298">Alpina solbriller</a></li><li id="navigation-menu-item-400"><a href="https://www.billig-sport.dk/skiudstyr/skibriller-solbriller/skibriller-solbriller-skibriller-og-solbriller-til-born" id="navigation-menu-400">Skibriller og solbriller til børn</a></li></ul></li><li id="navigation-menu-item-3" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born" id="navigation-menu-3">Skitøj / vintertøj til børn</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-983"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/vinterjakker-til-born" id="navigation-menu-983">Vinterjakker til børn</a></li><li id="navigation-menu-item-18"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skijakke-til-born" id="navigation-menu-18">Skijakke til børn</a></li><li id="navigation-menu-item-17"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skibukser-til-born" id="navigation-menu-17">Skibukser til børn</a></li><li id="navigation-menu-item-760"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/till-barnen-flyverdragter" id="navigation-menu-760">Flyverdragter</a></li><li id="navigation-menu-item-1071"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/fleece-til-born" id="navigation-menu-1071">Fleece til børn</a></li><li id="navigation-menu-item-1070"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/termo-saet-til-born" id="navigation-menu-1070">Termo sæt til børn</a></li><li id="navigation-menu-item-22"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skipulli-til-born" id="navigation-menu-22">Skipulli til børn</a></li><li id="navigation-menu-item-20"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skiundertoj-til-born" id="navigation-menu-20">Skiundertøj til børn</a></li><li id="navigation-menu-item-23"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skisokker-til-born" id="navigation-menu-23">Skisokker til børn</a></li><li id="navigation-menu-item-19"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-handsker-til-born" id="navigation-menu-19">Handsker til børn</a></li><li id="navigation-menu-item-813"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/till-barnen-luffer-til-born" id="navigation-menu-813">Luffer til børn</a></li><li id="navigation-menu-item-824"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/till-barnen-halsedisser-og-pandeband" id="navigation-menu-824">Halsedisser og pandebånd</a></li><li id="navigation-menu-item-295"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-hue-til-born" id="navigation-menu-295">Hue til børn</a></li><li id="navigation-menu-item-1018"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/rygskjold-til-born" id="navigation-menu-1018">Rygskjold til børn</a></li><li id="navigation-menu-item-390"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skibriller-og-solbriller-til-born" id="navigation-menu-390">Skibriller og solbriller til børn</a></li><li id="navigation-menu-item-402"><a href="https://www.billig-sport.dk/skiudstyr/skitoj-til-born/skitoj-til-born-skihjelm-og-rygskjold-til-born" id="navigation-menu-402">Skihjelme til børn</a></li></ul></li><li id="navigation-menu-item-7" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skijakke" id="navigation-menu-7">Skijakke</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-90"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/skijakke-skijakke-dame" id="navigation-menu-90">Skijakke dame </a></li><li id="navigation-menu-item-91"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/skijakke-skijakke-herre" id="navigation-menu-91">Skijakke herre</a></li><li id="navigation-menu-item-975"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/cmp-skijakke" id="navigation-menu-975">CMP skijakke</a></li><li id="navigation-menu-item-927"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/helly-hansen-skijakke" id="navigation-menu-927">Helly Hansen skijakke</a></li><li id="navigation-menu-item-1121"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/peak-performance-skijakke" id="navigation-menu-1121">Peak Performance skijakke</a></li><li id="navigation-menu-item-1159"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/slope-skijakke" id="navigation-menu-1159">Slope skijakke</a></li><li id="navigation-menu-item-762"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/skidjackor-salomon" id="navigation-menu-762">Salomon</a></li><li id="navigation-menu-item-924"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/whistler-jakker" id="navigation-menu-924">Whistler jakker</a></li><li id="navigation-menu-item-1042"><a href="https://www.billig-sport.dk/skiudstyr/skijakke/rest-skijakker" id="navigation-menu-1042">REST skijakker</a></li></ul></li><li id="navigation-menu-item-6" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skibukser" id="navigation-menu-6">Skibukser</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-121"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/skibukser-dame-skibukser" id="navigation-menu-121">Dame skibukser</a></li><li id="navigation-menu-item-122"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/skibukser-herre-skibukser" id="navigation-menu-122">Herre skibukser </a></li><li id="navigation-menu-item-1015"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/cold-overtraeksbukser" id="navigation-menu-1015">Overtræksbukser</a></li><li id="navigation-menu-item-1116"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/cold-skibukser" id="navigation-menu-1116">Cold skibukser </a></li><li id="navigation-menu-item-931"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/cmp-skibukser" id="navigation-menu-931">CMP skibukser</a></li><li id="navigation-menu-item-683"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/skidbyxor-didriksons" id="navigation-menu-683">Didriksons</a></li><li id="navigation-menu-item-926"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/helly-hansen" id="navigation-menu-926">Helly Hansen</a></li><li id="navigation-menu-item-1140"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/peak-performance-skibukser" id="navigation-menu-1140">Peak Performance skibukser</a></li><li id="navigation-menu-item-308"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/skibukser-protest-skibukser" id="navigation-menu-308">Protest skibukser</a></li><li id="navigation-menu-item-1158"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/slope-skibukser" id="navigation-menu-1158">Slope skibukser</a></li><li id="navigation-menu-item-799"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/skidbyxor-salomon" id="navigation-menu-799">Salomon</a></li><li id="navigation-menu-item-923"><a href="https://www.billig-sport.dk/skiudstyr/skibukser/whistler-skibukser" id="navigation-menu-923">Whistler skibukser</a></li></ul></li><li id="navigation-menu-item-980" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker" id="navigation-menu-980">Vinterjakker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-981"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/vinterjakker-damer" id="navigation-menu-981">Vinterjakker damer</a></li><li id="navigation-menu-item-982"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/vinterjakker-herre" id="navigation-menu-982">Vinterjakker herre</a></li><li id="navigation-menu-item-1009"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/didriksons-vinterjakker" id="navigation-menu-1009">Didriksons vinterjakker</a></li><li id="navigation-menu-item-1153"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/helly-hansen" id="navigation-menu-1153">Helly Hansen</a></li><li id="navigation-menu-item-1008"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/kari-traa-vinterjakker" id="navigation-menu-1008">Kari Traa vinterjakker</a></li><li id="navigation-menu-item-1065"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/salomon-vinterjakker" id="navigation-menu-1065">Salomon vinterjakker</a></li><li id="navigation-menu-item-1010"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/whistler-vinterjakker" id="navigation-menu-1010">Whistler vinterjakker</a></li><li id="navigation-menu-item-1043"><a href="https://www.billig-sport.dk/skiudstyr/vinterjakker/rest-vinterjakker" id="navigation-menu-1043">REST vinterjakker</a></li></ul></li><li id="navigation-menu-item-967"><a href="https://www.billig-sport.dk/skiudstyr/ski-heldragt-jumpsuit" id="navigation-menu-967">Ski heldragt jumpsuit</a></li><li id="navigation-menu-item-11" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj" id="navigation-menu-11">Skiundertøj</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-143"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/dame-skiundertoej" id="navigation-menu-143">Dame skiundertøj</a></li><li id="navigation-menu-item-144"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/skiundertoj-herre-skiundertoj" id="navigation-menu-144">Herre skiundertøj</a></li><li id="navigation-menu-item-317"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/skiundertoj-typhoon-skiundertoj" id="navigation-menu-317">Typhoon skiundertøj </a></li><li id="navigation-menu-item-318"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/skiundertoj-helly-hansen-skiundertoj" id="navigation-menu-318">Helly Hansen skiundertøj</a></li><li id="navigation-menu-item-939"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/kari-traa-skiundertoj" id="navigation-menu-939">Kari Traa skiundertøj</a></li><li id="navigation-menu-item-438"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/skiundertoj-kask-skiundertoj" id="navigation-menu-438">Kask skiundertøj</a></li><li id="navigation-menu-item-930"><a href="https://www.billig-sport.dk/skiudstyr/skiundertoj/whistler-skiundertoj" id="navigation-menu-930">Whistler skiundertøj</a></li></ul></li><li id="navigation-menu-item-684"><a href="https://www.billig-sport.dk/skiudstyr/strik-trojer" id="navigation-menu-684">Strik trøjer</a></li><li id="navigation-menu-item-310" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skipulli" id="navigation-menu-310">Skipulli</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-312"><a href="https://www.billig-sport.dk/skiudstyr/skipulli/skipulli-skipulli-dame" id="navigation-menu-312">Skipulli dame</a></li><li id="navigation-menu-item-313"><a href="https://www.billig-sport.dk/skiudstyr/skipulli/skipulli-skipulli-herre" id="navigation-menu-313">Skipulli herre</a></li><li id="navigation-menu-item-993"><a href="https://www.billig-sport.dk/skiudstyr/skipulli/cold-skipuli" id="navigation-menu-993">Cold skipuli</a></li><li id="navigation-menu-item-1135"><a href="https://www.billig-sport.dk/skiudstyr/skipulli/cmp-skipulli" id="navigation-menu-1135">CMP skipulli</a></li><li id="navigation-menu-item-811"><a href="https://www.billig-sport.dk/skiudstyr/skipulli/skipulli-salomon" id="navigation-menu-811">Salomon </a></li></ul></li><li id="navigation-menu-item-10" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer" id="navigation-menu-10">Midlayer / secondlayer</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-141"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer/skitrojer-skitrojer-dame" id="navigation-menu-141">Skitrøjer Dame</a></li><li id="navigation-menu-item-142"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer/skitroejer-herre" id="navigation-menu-142">Skitrøjer Herre</a></li><li id="navigation-menu-item-1185"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer/helly-hansen-midlayer-secondlayer" id="navigation-menu-1185">Helly Hansen midlayer / secondlayer</a></li><li id="navigation-menu-item-311"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer/skitrojer-typhoon-skitrojer" id="navigation-menu-311">Typhoon skitrøjer</a></li><li id="navigation-menu-item-1072"><a href="https://www.billig-sport.dk/skiudstyr/skitrojer/whistler-midlayer-seconlayer" id="navigation-menu-1072">Whistler midlayer / seconlayer</a></li></ul></li><li id="navigation-menu-item-963" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/fleece-jakker" id="navigation-menu-963">Fleece jakker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-965"><a href="https://www.billig-sport.dk/skiudstyr/fleece-jakker/dame-fleece-jakke" id="navigation-menu-965">Dame fleece jakke </a></li><li id="navigation-menu-item-966"><a href="https://www.billig-sport.dk/skiudstyr/fleece-jakker/sdgsdf" id="navigation-menu-966">Herre fleece jakker</a></li></ul></li><li id="navigation-menu-item-1073" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/overgangsjakke-regnjakker" id="navigation-menu-1073">Overgangsjakke/ regnjakker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-1074"><a href="https://www.billig-sport.dk/skiudstyr/overgangsjakke-regnjakker/overgangsjakke-kvinder" id="navigation-menu-1074">Overgangsjakke kvinder</a></li><li id="navigation-menu-item-1075"><a href="https://www.billig-sport.dk/skiudstyr/overgangsjakke-regnjakker/overgangsjakke-maend" id="navigation-menu-1075">Overgangsjakke mænd</a></li></ul></li><li id="navigation-menu-item-12" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skisokker" id="navigation-menu-12">Skisokker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-885"><a href="https://www.billig-sport.dk/skiudstyr/skisokker/skisokker-lenz" id="navigation-menu-885">Lenz</a></li><li id="navigation-menu-item-842"><a href="https://www.billig-sport.dk/skiudstyr/skisokker/skisokker-salomon-skisokker" id="navigation-menu-842">Salomon skisokker</a></li><li id="navigation-menu-item-332"><a href="https://www.billig-sport.dk/skiudstyr/skisokker/skisokker-seger-skisokker" id="navigation-menu-332">Seger skisokker</a></li></ul></li><li id="navigation-menu-item-1120"><a href="https://www.billig-sport.dk/skiudstyr/vandre-sokker" id="navigation-menu-1120">Vandre sokker</a></li><li id="navigation-menu-item-14" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker" id="navigation-menu-14">Skihandsker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-146"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/skihandsker-skihandsker-herre" id="navigation-menu-146">Skihandsker herre</a></li><li id="navigation-menu-item-145"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/skihandsker-skihandsker-dame" id="navigation-menu-145">Skihandsker dame</a></li><li id="navigation-menu-item-1017"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/snowboard-handsker" id="navigation-menu-1017">Snowboard handsker</a></li><li id="navigation-menu-item-1013"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/3-finger-skihandsker" id="navigation-menu-1013">3-finger skihandsker</a></li><li id="navigation-menu-item-326"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/skihandsker-cold-skihandsker" id="navigation-menu-326">Cold skihandsker</a></li><li id="navigation-menu-item-836"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/handskar-vantar-didriksons-skihandsker" id="navigation-menu-836">Didriksons skihandsker</a></li><li id="navigation-menu-item-985"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/hestra-handsker" id="navigation-menu-985">Hestra handsker</a></li><li id="navigation-menu-item-325"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/skihandsker-level-skihandsker" id="navigation-menu-325">Level skihandsker</a></li><li id="navigation-menu-item-1004"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/reusch-skihanske" id="navigation-menu-1004">Reusch skihandske</a></li><li id="navigation-menu-item-441"><a href="https://www.billig-sport.dk/skiudstyr/skihandsker/skihandsker-salomon-skihandsker" id="navigation-menu-441">Salomon skihandsker</a></li></ul></li><li id="navigation-menu-item-323" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer" id="navigation-menu-323">Skiluffer</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-327"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer/skiluffer-skiluffer-dame" id="navigation-menu-327">Skiluffer dame</a></li><li id="navigation-menu-item-328"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer/skiluffer-skiluffer-herre" id="navigation-menu-328">Skiluffer herre</a></li><li id="navigation-menu-item-1005"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer/didriksons-skiluffer" id="navigation-menu-1005">Didriksons skiluffer</a></li><li id="navigation-menu-item-986"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer/hestra-skiluffer" id="navigation-menu-986">Hestra skiluffer</a></li><li id="navigation-menu-item-442"><a href="https://www.billig-sport.dk/skiudstyr/skiluffer/skiluffer-salomon" id="navigation-menu-442">Salomon skiluffer </a></li></ul></li><li id="navigation-menu-item-1139"><a href="https://www.billig-sport.dk/skiudstyr/strik-handsker-luffer" id="navigation-menu-1139">Strik handsker / luffer </a></li><li id="navigation-menu-item-1082"><a href="https://www.billig-sport.dk/skiudstyr/skindhandsker" id="navigation-menu-1082">Skindhandsker</a></li><li id="navigation-menu-item-1112"><a href="https://www.billig-sport.dk/skiudstyr/skindluffer" id="navigation-menu-1112">Skindluffer</a></li><li id="navigation-menu-item-2" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband" id="navigation-menu-2">Skihuer &amp; Pandebånd</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-188"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/skihuer-pandeband-cold-skihue" id="navigation-menu-188">Cold skihue</a></li><li id="navigation-menu-item-1069"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/kari-traa" id="navigation-menu-1069">Kari Traa</a></li><li id="navigation-menu-item-732"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/mossor-pannband-salomon" id="navigation-menu-732">Salomon</a></li><li id="navigation-menu-item-187"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/skihuer-pandeband-seger-skihue" id="navigation-menu-187">Seger skihue</a></li><li id="navigation-menu-item-322"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/skihuer-pandeband-cold-pandeband" id="navigation-menu-322">Cold pandebånd</a></li><li id="navigation-menu-item-730"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/mossor-pannband-face-gaitor" id="navigation-menu-730">Face gaitor</a></li><li id="navigation-menu-item-731"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/mossor-pannband-halsror" id="navigation-menu-731">Halsrør</a></li><li id="navigation-menu-item-838"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/skihuer-pandeband-buff" id="navigation-menu-838">Buff</a></li><li id="navigation-menu-item-1117"><a href="https://www.billig-sport.dk/skiudstyr/skihuer-pandeband/orevarmer" id="navigation-menu-1117">Ørevarmer</a></li></ul></li><li id="navigation-menu-item-1030" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/ski-tasker" id="navigation-menu-1030">Ski tasker</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-1031"><a href="https://www.billig-sport.dk/skiudstyr/ski-tasker/ski-taske" id="navigation-menu-1031">Ski taske diverse</a></li><li id="navigation-menu-item-1032"><a href="https://www.billig-sport.dk/skiudstyr/ski-tasker/skistovle-taske" id="navigation-menu-1032">Skistøvle taske</a></li><li id="navigation-menu-item-1036"><a href="https://www.billig-sport.dk/skiudstyr/ski-tasker/hjelm-taske" id="navigation-menu-1036">Hjelm taske</a></li><li id="navigation-menu-item-1033"><a href="https://www.billig-sport.dk/skiudstyr/ski-tasker/hjelm-og-stovle-taske" id="navigation-menu-1033">Hjelm og støvle taske</a></li></ul></li><li id="navigation-menu-item-13" class="parent"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr" id="navigation-menu-13">Skiudstyr</a><span class="parent__icon icon"></span><ul class="sub-menu level-3"><li id="navigation-menu-item-803"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/skidvaskor-diverse-skivoks" id="navigation-menu-803">Skivoks</a></li><li id="navigation-menu-item-804"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/skidvaskor-diverse-varmepuder" id="navigation-menu-804">Varmepuder</a></li><li id="navigation-menu-item-339"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/skiudstyr-ski-tilbehor" id="navigation-menu-339">Ski tilbehør</a></li><li id="navigation-menu-item-389"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/skiudstyr-ski-taske" id="navigation-menu-389">Ski taske</a></li><li id="navigation-menu-item-337"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/skiudstyr-skistovle-taske" id="navigation-menu-337">Skistøvle taske</a></li><li id="navigation-menu-item-1016"><a href="https://www.billig-sport.dk/skiudstyr/skiudstyr/hjelm-og-stovle-taske" id="navigation-menu-1016">Hjelm og støvle taske</a></li></ul></li><li id="navigation-menu-item-15"><a href="https://www.billig-sport.dk/skiudstyr/diversex" id="navigation-menu-15">Diverse til skituren</a></li><li id="navigation-menu-item-844"><a href="https://www.billig-sport.dk/skiudstyr/ski-pleje" id="navigation-menu-844">Ski pleje</a></li><li id="navigation-menu-item-689"><a href="https://www.billig-sport.dk/skiudstyr/vask-og-impraenering" id="navigation-menu-689">Vask og imprægnering</a></li><li id="navigation-menu-item-839"><a href="https://www.billig-sport.dk/skiudstyr/heat-produkter" id="navigation-menu-839">HEAT produkter</a></li><li id="navigation-menu-item-1181"><a href="https://www.billig-sport.dk/skiudstyr/vinter-2025-2026" id="navigation-menu-1181">VINTER 2025 2026</a></li></ul></li></ul>		</nav>
+	</div>
+</div>
+
+		</div>
+		<div class="col-xs-12 col-md-9">
+
+			<div class="row"><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-21" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/fodbold/select-super-brilliant-5-fodbold-blaa" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/select-super-brilliant-1-8229ec98f45a1dec2ca0f164767c6d8f.jpg" alt="" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title"> Select Brillant Super 5 fodbold </p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									395,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="1225">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/fodbold/select-super-brilliant-5-fodbold-blaa" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-24" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/fodbold/boldnet-6-8-bolde-4115" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/boldnet-lille-a6e877e05bcf57285ef855a5ef4e99a0.jpg" alt="Net til 6-8 bolde" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Select boldnet 6-8 bolde</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									56,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="1175">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/fodbold/boldnet-6-8-bolde-4115" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-25" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/haandbold/select-stopur" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/billig-sport/select-stopur-4a6922869cb9da567a0c2f38fa17d9e1.jpeg" alt="Stopur Select" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Select stopur</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									150,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="231">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/haandbold/select-stopur" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-23" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/badminton/mavis-350-badmintonbolde/blaa" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/billig-sport/badminton/bla-mavis-350-badminton-bfa9172674a9196306df367e7ea282fb.jpg" alt="" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Mavis 350 Badmintonbolde / Blå</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									125,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="231">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/badminton/mavis-350-badmintonbolde/blaa" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-41" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/t-shirts/unisex-t-time-t-shirt" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/billig-sport/id-identity/2022/0510-tshirt-mange-farver-c029b1c20925bf9e5c45460c72b0c34c.jpg" alt="0510 ID T-time t-shirt" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Unisex T-TIME® T-shirt </p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									75,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="1119"><input class="form-control" type="hidden" name="item[shop_variant_value_id][1]" id="item-shop-variant-value-id-1" value="124">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/t-shirts/unisex-t-time-t-shirt" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-42" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/haandbold/select-boldpumpe-med-indbygget-slange" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/select-boldpumpe-med-slange-f43c2755d1f75dce6e292e239c7486d3.jpg" alt="" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Select boldpumpe med indbygget slange</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									80,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="231">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/haandbold/select-boldpumpe-med-indbygget-slange" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-43" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/svoemning/cruz-greensburg-jr-badesko-sort" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/billig-sport/id-identity/2022/badesko-jr--str--b31030b8afc9732eb1106591690d8c7b.png" alt="" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">CRUZ Greensburg JR. badesko - sort</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									99,95 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="900">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/svoemning/cruz-greensburg-jr-badesko-sort" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-22" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/tasker/trolley-med-hjul" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/produkt/18103-7e9fa9955aada273e80a1bf11269b5bb.jpg" alt="Trolley med hjul . 70 l. ID1802" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Trolley med hjul</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									389,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="93">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/tasker/trolley-med-hjul" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div><div class="col-xs-12 col-sm-6 col-md-4">	<div id="section-20" class="product-list">
+		<div class="product-list__image-wrapper">
+            <img src="/app/webroot/_resized/BilligskitojTheme/webroot/img/badges/SkarpPris-c471ed85f3a9cf21806cecf298163cc9.png" class="product-list__image-wrapper__badge" width="60" height="60" alt="">    
+    <a class="product-list__link" href="https://www.billig-sport.dk/diverse/endurance-boxershorts-3-pak-sorte" target="_self">
+    </a>
+
+    <img src="/app/webroot/_resized/uploads/billig-sport/sort-endurance-boxershorts-9f204897bc252becef4590f4c3cb3b0f.jpg" alt="" class="img-responsive product-list__image-wrapper__image" width="500" height="500">
+</div>
+<div class="product-list__content">
+        <div class="product-list__content__top">
+        <p class="product-list__content__top__title">Endurance boxershorts - 3 pak sorte</p>
+        <span class="product-list__content__top__price-discounts">
+				                            <p class="category__entries__product__price">
+						
+                            <span class="product-list__content__top__price-discount--sharp_price">
+									150,00 kr.								</span>
+                        					</p>
+            
+			</span>
+    </div>
+    <div class="product-list__content__bottom">
+                            <input class="form-control" type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="138">                
+        <a class="product-list__content__bottom__btn" href="https://www.billig-sport.dk/diverse/endurance-boxershorts-3-pak-sorte" target="_self"><span class="icon product-list__content__bottom__btn__icon"></span>Vis
+            produkt</a>
+    </div>
+</div>
+	</div>
+	</div></div>		</div>
+	</div>
+</section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-15" style="position: relative; background-color: rgb(245, 247, 249); padding-top: 60px; padding-bottom: 60px;"><div class="container">
+
+<div class="row"><div class="col-xs-12">
+
+
+<div class="heading" style="padding-top: 0px;  padding-bottom: 15px;  text-align: center">
+	<h2 style="color:#191919 !important;">Om Billig Sport</h2>
+	<p style="color:#191919 !important;"></p>
+</div></div><div class="col-xs-12 col-lg-8 col-lg-offset-2"><div style="padding: 0% 0% 0% 0%">
+<p>Billig Sport er en af Danmarks billigste butikker med sportstøj og sportsudstyr. Spar 20% - 70% på kendte mærkevarer.</p>
+<p>Med vores Sportsbutik ønsker vi, at du skal kunne købe skitøj til hele familien og spare penge. Så kan I forkæle jer selv lidt ekstra.</p>
+<p>Mangler hele familien nyt sportstøj og sportsudstyr? Tag et kig rundt i butikken – du vil opdage, at det kan gøres billigere og nemmere end du tror. 5 minutter, og 20% - 70% billigere end i butikkerne. Sådan er det at handle i Billig Sport.</p>
+<p>Med venlig hilsen <br>Billig Sport- Spar op til 70% på sportstøj og sportsudstyr</p></div>
+
+</div></div>
+</div></section>
+    <footer class="footer">
+        	<footer id="widget-10" class="footer--style-1">
+		<div class="footer--style-1__top">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12">
+
+						<div class="footer-content-wrapper height-eqalizer" style="height: auto;">
+							<h5>Billig-Sport.dk</h5>
+<p>Billig-Sport.dk er en af Danmarks billigste butikker med sportstøj og med et stort udvalg af specialvarer indenfor mange forskellige sportsgrene. Derudover sælger vi også profiltøj til både private og virksomheder.</p>						</div>
+
+						<div class="footer-content-wrapper  height-eqalizer" style="height: auto;">
+							<h5>Kontakt</h5>
+<p>c/o Sportigan, Torvegade 1, <br>6950 Ringkøbing <br><strong>Telefon:</strong> 20 49 66 77<br><strong>E-mail:</strong> <a href="mailto:ringkobing@sportigan.dk">ringkobing@sportigan.dk</a></p>						</div>
+
+						<div class="footer-content-wrapper height-eqalizer" style="height: auto;">
+														<ul class="socialmedia">
+															</ul>
+
+
+							
+							<div class="paymentcards">
+								<ul class="paymentcards__ul">
+																				<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/dankort.png?timestamp=1499331689" class="img-responsive paymentcards__card" alt="">											</li>
+																						<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/visa.png?timestamp=1499331689" class="img-responsive paymentcards__card" alt="">											</li>
+																						<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/visa-electron.png?timestamp=1499331689" class="img-responsive paymentcards__card" alt="">											</li>
+																						<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/mastercard.png?timestamp=1499331689" class="img-responsive paymentcards__card" alt="">											</li>
+																						<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/american-express.png?timestamp=1499332370" class="img-responsive paymentcards__card" alt="">											</li>
+																						<li class="paymentcards__ul__li">
+												<img src="/app/plugins/BilligskitojTheme/webroot/img/payment-icon/maestro.png?timestamp=1499332370" class="img-responsive paymentcards__card" alt="">											</li>
+																			</ul>
+
+							</div>
+
+
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="footer--style-1__bottom">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-md-8">
+						<nav role="navigation">
+
+							<ul class="simple-nav level-1"><li id="navigation-menu-item-10" class="current-page"><a href="https://www.billig-sport.dk" id="navigation-menu-10" class="active" target="_self">Forside</a></li><li id="navigation-menu-item-11"><a href="https://www.billig-sport.dk/butikken" id="navigation-menu-11" target="_self">Butikken</a></li><li id="navigation-menu-item-12"><a href="https://www.billig-sport.dk/betingelser" id="navigation-menu-12" target="_self">Betingelser</a></li><li id="navigation-menu-item-15"><a href="https://www.billig-sport.dk/kontakt" id="navigation-menu-15" target="_self">Kontakt</a></li><li id="navigation-menu-item-20"><a href="https://www.billig-sport.dk/gdpr" id="navigation-menu-20" target="_self">GDPR</a></li><li id="navigation-menu-item-21"><a href="https://www.billig-sport.dk/baeredygtighed" id="navigation-menu-21" target="_self">BÆREDYGTIGHED</a></li></ul>						</nav>
+					</div>
+					<div class="col-xs-12 col-md-4">
+						<a href="http://www.vestjyskmarketing.dk" class="footer--style-1__bottom__vestjyskmarketing-logo" title="Vestjyskmarketing">
+							<img src="/app/plugins/BilligskitojTheme/webroot/img/vestjyskmarketing-logo.svg?timestamp=1489662171" alt="">						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+    </footer>
+
+    <div class="popupwidget">
+            </div>
+</div>
+
+	<script src="/billigskitoj_theme/js/scripts.min.js"></script>
+<script>
+	$('.sidebar-shop__submenu').on('click', function () {
+		$('.sidebar-shop__submenu__toggle').toggleClass('hidden');
+		$('.sidebar-shop__nav').slideToggle();
+	});
+
+	// Custom skiing equipment
+	$('#navigation-menu-item-skiing_equipment a').on('click', function(){
+
+		var $parent = $(this).parent();
+
+		// If <a> is closed then open it and do the opposite when it is closed
+		if ($parent.hasClass('parent')) {
+			$parent.removeClass('parent');
+			$parent.addClass('current-page-ancestor');
+		} else {
+			$parent.addClass('parent');
+			$parent.removeClass('current-page-ancestor');
+		}
+
+	})
+</script><script>
+
+	var container = 'vmcms-navigation-container-product-14';
+
+	
+</script><script>
+	var containerclass = 'vmcms-navigation-container-default-15';
+	var container = $('.' + containerclass);
+	var moveBgImage = $('.jsMove-' + containerclass);
+	container.addClass('');
+	container.css({
+		position: 'relative',
+		backgroundColor: '#f5f7f9',
+		paddingTop: '60px',
+		paddingBottom: '60px'
+	});
+
+	container.find('.container-fluid').first().css({
+		paddingLeft:'0px',
+		paddingRight: '0px',
+	});
+
+	if (moveBgImage) {
+		moveBgImage.prependTo(container);
+	}
+</script>
+<style type="text/css" media="all">.header .logo{padding:0;}</style>
+<div class="js-gdpr-content">
+
+<div class="vm-gdpr vm-gdpr-design-1" style="">
+    <div class="container-fluid vm-gdpr__wrapper">
+        <div class="row">
+            <div class="col-12 col-xs-12 vm-gdpr__logo">
+                <img src="/app/webroot/_resized/uploads/billig-sport-logo-6982aa9e2571afcbf81fd5f14776f77f.png" class="vm-gdpr__logo__image" width="300" alt="">            </div>
+            <div class="col-12 col-xs-12 vm-gdpr__text">
+                <span>Dette websted benytter egne og tredjeparters cookies for at fungere, analysere din brug af vores produkter og tjenester, hjælpe med vores salgsfremmende og marketingsmæssige indsats og levere indhold fra tredjeparter. &nbsp;
+                    <a rel="nofollow" href="/gdpr" class="vm-gdpr__text-link">
+                    <u>Læs mere</u>
+                </a></span>
+
+            </div>
+
+            <div class="vm-gdpr__options">
+                <div class="vm-gdpr__options__link">
+                    <a href="javascript:void(0)" class="vm-gdpr__options__link-link">
+                        Cookie indstillinger                    </a>
+                </div>
+                <div class="btn btn-wide vm-gdpr__options__btn vm-gdpr__options__btn--outline js-decline-cookies">
+                    Kun nødvendige cookies                </div>
+                <div class="btn vm-gdpr__options__btn js-accept-cookies">
+                    Accepter alle cookies                </div>
+            </div>
+        </div>
+    </div>
+    <div class="vm-gdpr__overlay">
+    </div>
+</div>
+
+
+<div class="vm-gdpr__settings__wrapper" style="display:none;">
+    <div class="vm-gdpr__settings__bg"></div>
+    <div class="vm-gdpr__settings">
+        <div class="col-12 col-xs-12 vm-gdpr__logo">
+            <img src="/app/webroot/_resized/uploads/billig-sport-logo-a446f5e88589e53d58620f365a40f238.png" class="vm-gdpr__logo__image" height="50" alt="">        </div>
+
+        <div class="vm-gdpr__line"></div>
+
+        <div class="vm-gdpr__settings__tabs">
+            <div data-tab="info" class="vm-gdpr__settings__tabs__tab vm-gdpr__settings__tabs__tab--info active">
+                <span class="vm-gdpr__settings__tabs__tab__text">Om cookies</span>
+            </div>
+            <div class="vm-gdpr__line vm-gdpr__line--top"></div>
+
+                                            <div data-tab="0" class="vm-gdpr__settings__tabs__tab">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Tekniske cookies</span>
+                </div>
+                <div class="vm-gdpr__line"></div>
+                                            <div data-tab="1" class="vm-gdpr__settings__tabs__tab">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Statistikcookies</span>
+                </div>
+                <div class="vm-gdpr__line"></div>
+                                            <div data-tab="2" class="vm-gdpr__settings__tabs__tab">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Markedsføringscookies</span>
+                </div>
+                <div class="vm-gdpr__line"></div>
+                                            <div data-tab="3" class="vm-gdpr__settings__tabs__tab">
+                    <span class="vm-gdpr__settings__tabs__tab__text">Personaliserede cookies</span>
+                </div>
+                <div class="vm-gdpr__line"></div>
+                    </div>
+
+        <form method="post" accept-charset="utf-8" action="/gdpr/widgets/save">        <div class="vm-gdpr__settings__tabs__content">
+            <div id="tab-info" class="vm-gdpr__settings__tabs__content__tab active">
+                <p style="font-size: 24px; font-weight: bold;">Hvad er cookies?</p>
+                <p>En cookie er en fil, som browseren lægger på din computer. Den gør det muligt at genkende din computer, og huske valg du tidligere har truffet på hjemmesiden. En cookie kan ikke sprede computervirus eller andre skadelige programmer. Cookies sletter sig selv efter et vist antal måneder (kan variere), men de fornyes efter hvert besøg. Cookien kan ikke se, hvem du er, hvad du hedder, hvor du bor eller om computeren bruges af en eller flere personer. Hvis du giver personlige oplysninger til en hjemmeside, så kan en cookie dog anvendes til at huske dig til næste gang du besøger hjemmesiden.</p>
+                <br>
+                <p>Klik på menupunkterne til venstre for at læse om de forskellige cookies og slå kategorier af cookies til eller fra.</p>
+
+                                    <a rel="nofollow" href="/gdpr" class="vm-gdpr__text-link">
+                        <u>Læs mere</u>
+                    </a>
+                            </div>
+                            <div id="tab-0" class="vm-gdpr__settings__tabs__content__tab">
+                    <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox disabled">
+                                                <label for="vm-gdpr-checkbox-0" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                            <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                                <input type="hidden" name="vm-gdpr[function]" value="1">
+                                <input type="checkbox" checked="checked" name="vm-gdpr[function]" id="vm-gdpr-checkbox-0" value="1">
+                                <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <p style="font-size: 24px; font-weight: bold;">Tekniske cookies</p>
+                    <p>Tekniske Cookies er nødvendige for, at langt de fleste hjemmesider fungerer, som de skal. De sørger eks. for, at du ikke hele tiden ryger af den hjemmeside du besøger.&nbsp;</p><p>Tekniske cookies er nødvendige, og er altid slået til.</p>                    <br>
+
+                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cookie-indstillinger</h4>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        vm-gdpr - 1 måned                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Bruges til at huske de valg der tages under Cookie-Indstillinger.                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        vm-gdpr-accept - 1 måned                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Angiver om cookie-indstillinger er blevet gennemgået / accepteret.                                    </p>
+                                </div>
+                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hjemmeside</h4>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        vmcms - 7 dage                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Hjemmesiden bruger denne cookie til at identificere den besøgende, på tværs af sider, under besøget.                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        appCurrentDomainId - 1 år                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Gemmer id'en på nuværende domæne, som bliver brugt til at styre sproget                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        logged-in - 1 uge                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Checker om en bruger er logget ind eller ikke                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        ASPSESSIONID* - Session                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Denne cookie er afgørende for at opretholde din session på hjemmesiden. Den sikrer, at dine interaktioner forbliver konsistente på tværs af sider under dit besøg.                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        PHPSESSID - Slettes når browseren lukkes                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Hjemmesiden bruger denne cookie til at huske brugerens session.                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        XSRF-TOKEN - Session                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Anvendes til at forhindre CSRF-angreb ved at sikre, at anmodninger kommer fra en betroet kilde.                                    </p>
+                                </div>
+                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Webshop</h4>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        Shop_UserUUID - 1 md                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Beskriver den unikke kurv                                    </p>
+                                </div>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                            <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                            Ønskeliste                                        </h4>
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        ShopWishlist_UserUUID - 1 måned                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Denne cookie bruges af systemet for at huske din ønskeliste                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                            <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                            lastHash                                        </h4>
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        lastHash - 1 dag                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Gemmer den sidste hash værdi i urlen
+                                    </p>
+                                </div>
+                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">TikTok</h4>
+                                                                    <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/da" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        __RequestVerificationToken - Session                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Forhindrer 'cross-site request forgery' via token-validering.                                    </p>
+                                </div>
+                                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Microsoft</h4>
+                                                                    <a href="https://privacy.microsoft.com/da-dk/privacystatement" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        ASP_NET_SessionId - Session                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Denne cookie opretholder brugerens sessionsstatus under deres besøg, hvilket gør det muligt for serveren at gemme bruger-specifik information på tværs af flere anmodninger.                                    </p>
+                                </div>
+                                                                                        </div>
+                            <div id="tab-1" class="vm-gdpr__settings__tabs__content__tab">
+                    <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                <label for="vm-gdpr-checkbox-1" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                            <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                                <input type="hidden" name="vm-gdpr[statistic]" value="0">
+                                <input type="checkbox" name="vm-gdpr[statistic]" id="vm-gdpr-checkbox-1" value="1">
+                                <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <p style="font-size: 24px; font-weight: bold;">Statistikcookies</p>
+                    <p>Statistikcookies hjælper udviklere til at optimere hjemmesiden, ved at indsamle oplysninger om hvilke sider der er mest populære, og hvilke sider der tilsyneladende ikke falder i brugernes smag. Dermed kan hjemmesiden og brugervenligheden forbedres.</p><p>Statistikcookies bruges også til at indsamle generel besøgsstatistik gennem simpel optælling.</p><p>De har oftest ingen eller meget lille betydning for din privatsfære, da de ikke registrerer, hvad der søges efter på andre hjemmesider.</p>                    <br>
+
+                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Google Analytics</h4>
+                                                                    <a href="https://business.safety.google/privacy/" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _ga - 2 år                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Denne cookie fra Google bruges til overvågning af trafik på vores hjemmeside og sporing af hver besøgendes antal besøg, tidspunktet for det første besøg, tidligere besøg og det aktuelle besøg.                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _gid - Slettes når browseren lukkes                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Denne cookie bruges til at spore, hvor lang tid den besøgende bruger på hjemmesiden.                                     </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _gat_* - Slettes når browseren lukkes                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Bruges til at reducere mængden af forespørgsler til Google                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _ga_* - 1 år                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Bliver brugt til at optælle og gemme antallet af sidevisninger                                    </p>
+                                </div>
+                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        ssm_au - 1 uge                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        En cookie der sættes af Google Analytics efter du har godkendt statistik-cookies                                    </p>
+                                </div>
+                                                                                        </div>
+                            <div id="tab-2" class="vm-gdpr__settings__tabs__content__tab">
+                    <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                <label for="vm-gdpr-checkbox-2" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                            <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                                <input type="hidden" name="vm-gdpr[marketing]" value="0">
+                                <input type="checkbox" name="vm-gdpr[marketing]" id="vm-gdpr-checkbox-2" value="1">
+                                <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <p style="font-size: 24px; font-weight: bold;">Markedsføringscookies</p>
+                    <p>Markedsføringscookies anvendes i kommercielt henseende til at målrette annoncer til dig.</p><p>De indsamler oplysninger om din færden på de enkelte hjemmesider, og danner dermed et overblik over interesser, vaner og aktiviteter, der kan anvendes til at vise relevante annoncer.</p>                    <br>
+
+                                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Facebook</h4>
+                                                                    <a href="https://www.facebook.com/privacy/policy" target="_blank" class="vm-gdpr__settings__tabs__content__tab__section__link" rel="noopener">Læs mere om deres privatlivspolitik</a>
+                                                                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _fbp - 90 dage                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Bruges til at adskille og spore unikke brugere.
+                                    </p>
+                                </div>
+                                                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                            <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                            _gcl_au                                        </h4>
+                                    
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                        _gcl_au - 3 måneder                                    </p>
+                                    <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                        Formålet med denne cookie er at optimere funktionaliteten på hjemmesiden                                    </p>
+                                </div>
+                                                                                        </div>
+                            <div id="tab-3" class="vm-gdpr__settings__tabs__content__tab">
+                    <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                                <label for="vm-gdpr-checkbox-3" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                            <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                                <input type="hidden" name="vm-gdpr[personal]" value="0">
+                                <input type="checkbox" name="vm-gdpr[personal]" id="vm-gdpr-checkbox-3" value="1">
+                                <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <p style="font-size: 24px; font-weight: bold;">Personaliserede cookies</p>
+                    <p>Personaliserede cookies indsamler oplysninger om din færden på hjemmesiden, og kan hjælpe med at foreslå andre sider, nyheder eller produkter for dig, baseret på de ting du har vist interesse.&nbsp;</p>
+<p>Personaliserede cookies anvendes ikke til markedsføring andre steder på nettet.</p>                    <br>
+
+                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                            <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                        </div>
+                                    </div>
+                    </div>
+        <input class="form-control" type="hidden" name="vm-gdpr-accept" id="vm-gdpr-accept" value="true">        <div class="vm-gdpr__settings__bottom">
+            <div class="vm-gdpr__settings__bottom__btns">
+                <div class="vm-gdpr__btn vm-gdpr__btn--outline vm-gdpr__settings__close">
+                    Luk indstillinger                </div>
+                <button type="submit" class="vm-gdpr__btn vm-gdpr__settings__save ">Gem cookie-indstillinger</button>
+            </div>
+            <p class="vm-gdpr__settings__bottom__copyright"></p>
+        </div>
+        </form>    </div>
+</div>
+
+
+
+<script>
+    var GdprWidget = {
+        $settingsWrapper        : document.querySelector('.vm-gdpr__settings__wrapper'),
+        $hideSettings           : document.querySelectorAll('.vm-gdpr__settings__close,.vm-gdpr__settings__bg'),
+        $acceptAndDeclineButtons: document.querySelectorAll('.js-accept-cookies,.js-decline-cookies,.vm-gdpr__settings__save'),
+        $tabs                   : document.querySelectorAll('.vm-gdpr__settings__tabs__tab'),
+        $tabsCheckboxes         : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox input'),
+        $settingsLinks          : document.querySelectorAll('.vm-gdpr__settings__link,.vm-gdpr__options__link-link'),
+        utilities               : {
+            removeClass: function (elements, classToRemove) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].classList.remove(classToRemove);
+                }
+            },
+            addEvent   : function (elements, eventType, callback) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].addEventListener(eventType, callback)
+                }
+            }
+        },
+        hideGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = 'none';
+        },
+        showGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = '';
+        },
+        init                    : function () {
+            this.showGdprBar();
+
+            this.utilities.addEvent(this.$settingsLinks, 'click', this.showSettings);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'click', this.saveChoice);
+            this.utilities.addEvent(this.$tabs, 'click', this.activeSettingsTab);
+            this.utilities.addEvent(this.$tabsCheckboxes, 'change', this.toggleButtonText);
+            this.utilities.addEvent(this.$hideSettings, 'click', this.hideSettings);
+        },
+        activeSettingsTab       : function () {
+            GdprWidget.utilities.removeClass('.vm-gdpr__settings__tabs__tab,.vm-gdpr__settings__tabs__content__tab', 'active');
+            this.classList.add('active');
+            document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        },
+        toggleButtonText        : function () {
+            GdprWidget.setConsentCheckboxText(this);
+        },
+        saveChoice              : function (e) {
+            e.preventDefault();
+            GdprWidget.hideGdprBar()
+            GdprWidget.hideSettings()
+
+            var acceptCookies = this.classList.contains('js-accept-cookies');
+            if (acceptCookies) {
+                                GdprWidget.setConsentCheckbox('statistic', true);
+                                GdprWidget.setConsentCheckbox('marketing', true);
+                                GdprWidget.setConsentCheckbox('personal', true);
+                            }
+
+            let options = {
+                                'statistic': document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked ? 1 : 0,
+                                'marketing': document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked ? 1 : 0,
+                                'personal': document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked ? 1 : 0,
+                            };
+
+            Gdpr.saveConsent(options);
+        },
+        hideSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display = 'none';
+        },
+        showSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display = '';
+                        GdprWidget.setConsentCheckbox('statistic', Gdpr.hasConsent('statistic'));
+                        GdprWidget.setConsentCheckbox('marketing', Gdpr.hasConsent('marketing'));
+                        GdprWidget.setConsentCheckbox('personal', Gdpr.hasConsent('personal'));
+                    },
+        setConsentCheckbox      : function (type, value) {
+            var checkbox = document.querySelector("[type='checkbox'][name='vm-gdpr[" + type + "]']");
+            checkbox.checked = value;
+            GdprWidget.setConsentCheckboxText(checkbox);
+        },
+        setConsentCheckboxText  : function (checkbox) {
+            let checked              = checkbox.checked;
+            let checkboxText         = checkbox.parentElement.parentElement.querySelector('.js-gdpr-option-toggle-text');
+            checkboxText.textContent = checked ? checkboxText.dataset.onText : checkboxText.dataset.offText;
+        }
+    };
+
+    GdprWidget.init();
+</script>
+
+
+<style type="text/css" media="all">.vm-gdpr__wrapper{background-color:#ffffff;color:#292929;}.vm-gdpr__line{background-color:#292929 !important;}.vm-gdpr__text{color:#292929;}.vm-gdpr__text-link, .vm-gdpr__text > a, .vm-gdpr__text > div > a{color:#393939;}.vm-gdpr__text > a:hover, vm-gdpr__text > div > a:hover{color:#292929;}.vm-gdpr__options{background-color:transparent;color:#292929;}.vm-gdpr__options__btn{color:#ffffff;background-color:#a2b85f;border:1px solid#a2b85f;}.vm-gdpr__options__btn:hover{border:1px solid#5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__options__btn--outline{border:1px solid#5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__options__btn--outline:hover{color:#ffffff;border:1px solid transparent;background-color:#a2b85f;}.vm-gdpr__btn{background:#a2b85f;color:#ffffff;border:1px solid#a2b85f;}.vm-gdpr__btn:hover{background:#ffffff;color:#a2b85f;}.vm-gdpr__btn--outline{border:1px solid#5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__btn--outline:hover{color:#ffffff !important;background-color:#a2b85f !important;}.vm-gdpr a:hover{color:#5f89b8;}.vm-gdpr__options__link a{color:#5f89b8;}.vm-gdpr__options__link a:hover{color:#393939 !important;}.vm-gdpr__settings{color:#292929;background-color:#ffffff;}.vm-gdpr__settings__link{color:#5f89b8;}.vm-gdpr__settings__link:hover{color:#393939 !important;}.vm-gdpr__settings__save{background:#a2b85f;color:#ffffff;}.vm-gdpr__settings__tabs__tab.active{color:#393939;}.vm-gdpr__settings__tabs__content__tab h4{color:#292929;}.vm-gdpr__settings__tabs__content__tab__section__link{color:#393939;}.vm-gdpr__settings__tabs__content__tab__section__link:hover{color:#5f89b8;}.vm-gdpr__settings__tabs__content::-webkit-scrollbar-thumb{background-color:#a2b85f;}.vm-gdpr__settings__tabs__content__tab__section__checkbox .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text.on{color:#a2b85f;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{background-color:#a2b85f;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:focus + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{box-shadow:0 0 1px#a2b85f;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider:before{background-color:#ffffff;}.vm-gdpr a:hover .fa svg{fill:#5f89b8;}</style>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/widget.min.css?timestamp=1721891053"></div>
+
+<script>
+    function gdprLoadScripts(scripts) {
+        for (const script of scripts) {
+            if (script.tagName.toLowerCase() === 'script' && script.getAttribute('type') === 'text/text') {
+                const newScriptEl     = document.createElement('script')
+                newScriptEl.innerHTML = script.innerHTML
+
+                script.parentNode.appendChild(newScriptEl)
+                script.parentNode.removeChild(script)
+            } else if (script.tagName.toLowerCase() == 'source') {
+                var video    = script.parentNode;
+                var newVideo = video.cloneNode(true);
+
+                newVideo.querySelectorAll('source').forEach(source => {
+                    if (source.hasAttribute('data-gdpr-src')) {
+                        source.src = source.getAttribute('data-gdpr-src');
+                        source.removeAttribute('data-gdpr-src');
+                    }
+                });
+
+                video.parentNode.insertBefore(newVideo, video);
+                video.remove()
+            } else {
+                script.setAttribute('src', script.dataset.gdprSrc)
+            }
+        }
+    }
+
+    // Load marketing scripts after consent is given
+    Gdpr.consentGiven(function () {
+        gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="functional"]'));
+
+                if (this.hasConsent('statistic')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="statistic"]'));
+        }
+                if (this.hasConsent('marketing')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="marketing"]'));
+        }
+                if (this.hasConsent('personal')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="personal"]'));
+        }
+            });
+
+    var gdprLoaded    = false;
+    var gdprWidgetUrl = '/gdpr/widgets/view';
+
+    //If user has considered consent, trigger consent given callbacks
+    if (Gdpr.consentConsidered) {
+        Gdpr.triggerConsentGiven();
+    } else {
+        //Load gdpr if user has not considered consent
+                loadGdpr();
+            }
+
+    function loadGdpr(callback) {
+        if (!gdprLoaded) {
+            // Set up our HTTP request
+            var xhr    = new XMLHttpRequest();
+            xhr.onload = function () {
+                if (xhr.status == 200) {
+                    gdprLoaded = true;
+
+                    // Using createContextualFragment because scripts will not be executed otherwise
+                    var gdprContent = document.createRange().createContextualFragment(xhr.response)
+                    document.querySelector('.js-gdpr-content').appendChild(gdprContent);
+
+                    if (typeof callback !== 'undefined') {
+                                                callback();
+                                            }
+                }
+            }
+
+            xhr.open('GET', gdprWidgetUrl);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7');
+            xhr.send();
+        } else {
+            if (typeof callback !== 'undefined') {
+                callback();
+            }
+        }
+    }
+</script>
+
+
+<button onclick="Gdpr.reconsider()" title="Åben cookie indstillinger" class="vm-gdpr-reconsider vm-gdpr-reconsider--bottom_left">
+    <svg id="vm-gdpr-cookies-reconsider-icon" width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 135">
+
+    <defs>
+        <style>/* SVG animation af Anders Dissing */
+
+            #vm-gdpr-cookies-reconsider-icon .cookieDough {
+            fill: #A25932;
+            stroke: #541B1A;
+            stroke-width: 4.0528;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-miterlimit: 10;
+            animation-timing-function: ease-out;
+            opacity: 1;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .chocolateChip {
+            fill: #541B1A;
+            opacity: 1;
+            animation-timing-function: ease-out;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .vm0 {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-miterlimit: 5;
+            transition: stroke 0.5s ease;
+            }
+
+            #vm-gdpr-cookies-reconsider-icon .circle, #vm-gdpr-cookies-reconsider-icon .check {
+            stroke-dasharray: 343.6174011230469;
+            stroke-dashoffset: 343.6174011230469;
+            animation-fill-mode: forwards;
+            animation-timing-function: ease-out;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .vm0 {
+            stroke: #541B1A;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .circle {
+            animation: circle 0.7s forwards;
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .check {
+            animation: check 0.8s 0.3s forwards;
+            }
+
+            @keyframes circle {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes check {
+            to {
+            stroke-dashoffset: 0;
+            }
+            }
+
+            @keyframes cookieDough {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .cookieDough {
+            animation: cookieDough 1.2s 0.2s forwards; /* Varighed */
+            }
+
+            @keyframes chocolateChip {
+            to {
+            fill: none;
+            stroke: none;
+            opacity: 0;
+            }
+            }
+
+
+            svg#vm-gdpr-cookies-reconsider-icon:hover .chocolateChip {
+            animation:
+            chocolateChip 1.0s 0.4s forwards; /* Tilføjet delay så den starter efter cookieDough */
+            }
+
+        </style>
+    </defs>
+
+    <g>
+        <path class="cookieDough" d="M118.6,99.2c-17.9,28.2-55.3,36.6-83.5,18.7C6.9,100-1.5,62.6,16.4,34.4C29.2,14.2,52,4.2,74.3,6.7
+		c0.4,3.1,1.9,6,4.2,8.3c-3.6,6.6-1.5,15,5,19.1c0.4,0.2,0.8,0.4,1.2,0.7c0.3,7.2,4,14.2,10.6,18.4c6,3.8,13,4.5,19.2,2.5
+		c0.4,4.3,2.7,8.3,6.7,10.8c2.1,1.4,4.5,2.1,6.8,2.2C127.6,79.2,124.6,89.7,118.6,99.2z"></path>
+    </g>
+
+    <ellipse transform="matrix(9.520802e-03 -1 1 9.520802e-03 -17.2291 184.9279)" class="chocolateChip" cx="84.7" cy="101.2" rx="7.2" ry="7.2"></ellipse>
+    <ellipse transform="matrix(0.3548 -0.9349 0.9349 0.3548 10.7634 65.407)" class="chocolateChip" cx="52.8" cy="24.9" rx="8.3" ry="8.3"></ellipse>
+
+    <path class="chocolateChip" d="M23.5,41.3c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C21.2,45.2,21.6,42.7,23.5,41.3 z"></path>
+    <path class="chocolateChip" d="M56.9,73.8c1.8-1.4,4.4-1.1,5.7,0.6c1.3,1.7,0.9,4.2-1,5.6c-1.8,1.4-4.4,1.1-5.7-0.6 C54.6,77.7,55.1,75.2,56.9,73.8z"></path>
+    <path class="chocolateChip" d="M27.6,73.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C24.8,78.7,25.2,75.3,27.6,73.5z"></path>
+    <path class="chocolateChip" d="M60.1,43.9c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1C57.2,49.1,57.7,45.7,60.1,43.9 z"></path>
+    <path class="chocolateChip" d="M39.4,100.5c2.4-1.8,5.7-1.3,7.5,1c1.8,2.4,1.3,5.7-1,7.5c-2.4,1.8-5.7,1.3-7.5-1	C36.6,105.7,37.1,102.3,39.4,100.5z"></path>
+    <path class="chocolateChip" d="M94.3,68.2c3.4-2.5,8.2-1.9,10.7,1.5c2.5,3.4,1.9,8.2-1.5,10.7c-3.4,2.5-8.2,1.9-10.7-1.5S90.9,70.7,94.3,68.2z"></path>
+
+
+    <path class="vm0 circle" d="M86 10C75 5 49 1.6 26.8 23.9s-25.1 59.6-2.9 83.4 59.6 25.1 83.4 2.9c8.4-7.8 14-17.6 16.8-27.9 2-7.6 2.5-15.5 1.5-23.2-.4-3-1.1-6.1-1.-9"></path>
+
+    <path class="vm0 check" d="M42 59l26 28 54-80"></path>
+
+</svg>
+</button>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/reconsider.min.css?timestamp=1721891053">
+<style>
+        .vm-gdpr-reconsider {
+        bottom: 0px;
+        left: 0px;
+    }
+                </style>
+
+
+
+</body></html>

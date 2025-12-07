@@ -1,0 +1,560 @@
+<html lang="en"><head><script>
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+        /**
+         * init
+         */
+        init                       : function () {
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+                this.consents.push('functional');
+            }
+
+            var consentOptions = this.getConsentOptionsFromCookie();
+            if (consentOptions) {
+                                if (parseInt(consentOptions.statistic)) {
+                    this.consents.push('statistic');
+                }
+                                if (parseInt(consentOptions.marketing)) {
+                    this.consents.push('marketing');
+                }
+                                if (parseInt(consentOptions.personal)) {
+                    this.consents.push('personal');
+                }
+                            }
+
+            this.setDefaultConsentMode();
+        },
+        consentGivenCallbacks      : [],
+        consentGiven               : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent                 : function (type) {
+            if (!this.hasConsent(type)) {
+                this.consents.push(type);
+            }
+        },
+        removeConsent              : function (type) {
+            if (this.hasConsent(type)) {
+                this.consents.splice(this.consents.indexOf(type), 1);
+            }
+        },
+        triggerConsentGiven        : function () {
+            this.updateConsentMode();
+
+            for (const callback of this.consentGivenCallbacks) {
+                callback.apply(this);
+            }
+        },
+        hasConsent                 : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider                 : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        getConsentOptionsFromCookie: function () {
+            var cookies    = document.cookie;
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                return JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+            }
+            return false;
+        },
+        changeConsent              : function (types) { //Object with type and value = 1 or 0
+            let consentOptions = this.getConsentOptionsFromCookie();
+            //Loop types object
+            for (var type in types) {
+                consentOptions[type] = types[type];
+            }
+
+            this.saveConsent(consentOptions);
+        },
+        saveConsent(options) { //SHOULD ONLY BE USED BY changeConsent or GdprWidget.saveChoice unless you know what you are doing.
+            var data = {
+                'vm-gdpr-accept': true,
+                'vm-gdpr'       : options,
+            };
+
+            this.consents = []; //Reset consent in case a consent is removed.
+                        if (parseInt(data['vm-gdpr']['statistic'])) {
+                Gdpr.addConsent('statistic');
+            }
+                        if (parseInt(data['vm-gdpr']['marketing'])) {
+                Gdpr.addConsent('marketing');
+            }
+                        if (parseInt(data['vm-gdpr']['personal'])) {
+                Gdpr.addConsent('personal');
+            }
+            
+            Gdpr.triggerConsentGiven();
+            Gdpr.saveCookieSettings(data);
+        },
+        saveCookieSettings: function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert(' Sorry, an error occurred. Try again...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        setConsentMode() {
+            window.dataLayer = window.dataLayer || [];
+            dataLayer.push(arguments);
+        },
+        setDefaultConsentMode() {
+            this.setConsentMode('consent', 'default', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted', // functional
+                wait_for_update        : 2000            })
+        },
+        updateConsentMode() {
+            this.setConsentMode('consent', 'update', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted' // functional
+            })
+        }
+    };
+
+    Gdpr.init();
+</script>
+
+        <meta charset="utf-8">        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kibæk Presenning A/S | Partytelte, lagertelte og presenninger</title>
+        <meta property="og:title" content="Kibæk Presenning A/S | Partytelte, lagertelte og presenninger"><meta name="description" content="Kibæk Presenning er Danmarks største producent af presenninger. Vi har konstant fokus på at bevare kvaliteten i vores arbejde og kvaliteten af vores produkter. "><meta property="og:description" content="Kibæk Presenning er Danmarks største producent af presenninger. Vi har konstant fokus på at bevare kvaliteten i vores arbejde og kvaliteten af vores produkter. "><link rel="canonical" href="https://www.kibaek-presenning.com/">        <link rel="stylesheet" href="/app/plugins/KibaekPresenningTheme/webroot/css/styles.min.css?timestamp=1750656949">        
+<style type="text/css" media="all">.section-1030.slider--style-1__item .slider--style-1__item__content{background:rgba(51, 51, 51, 0.8);color:#ffffff;padding:45px;float:left;text-align:center;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-slider-283 .container-fluid{padding:0;}#container-283.slider--style-1{margin-top:0px;margin-bottom:0px;}</style>
+<style type="text/css" media="all">#section-1042{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1042:hover img{opacity:0.1;}#section-1042 img{opacity:0.7;}#section-1042 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1042:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1043{background-color:#333333;margin-top:15px;margin-bottom:15px;}#section-1043:hover{background-color:#333333;}#section-1043:hover img{opacity:0.1;}#section-1043 img{opacity:0.7;}#section-1043 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1043:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1044{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1044:hover img{opacity:0.1;}#section-1044 img{opacity:0.7;}#section-1044 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1044:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1045{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1045:hover img{opacity:0.1;}#section-1045 img{opacity:0.7;}#section-1045 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1045:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1046{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1046:hover img{opacity:0.1;}#section-1046 img{opacity:0.7;}#section-1046 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1046:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1047{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1047:hover img{opacity:0.1;}#section-1047 img{opacity:0.7;}#section-1047 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1047:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1048{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1048:hover img{opacity:0.1;}#section-1048 img{opacity:0.7;}#section-1048 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1048:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-1049{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-1049:hover img{opacity:0.1;}#section-1049 img{opacity:0.7;}#section-1049 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-1049:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#form-section-id-1053 .form-control{color:#333333;}</style>
+<style type="text/css" media="all">#widget-15 .footer--style-1__top{background-color:#333333;color:#ffffff;}#widget-15 .footer--style-1__top h1, #widget-15 .footer--style-1__top h2, #widget-15 .footer--style-1__top h3, #widget-15 .footer--style-1__top h4, #widget-15 .footer--style-1__top h5, #widget-15 .footer--style-1__top h6{color:#ffffff;}#widget-15 .footer--style-1__top .socialmedia__item__link{background-color:#ffffff;color:#333333;}#widget-15 .footer--style-1__top .socialmedia__item__link:hover{background-color:#cc071e;color:#ffffff;}#widget-15 .footer--style-1__bottom{background-color:#333333;color:#999999;}</style>
+<style type="text/css" media="all">#widget-group-16{background-color:#cc071e;color:#ffffff;font-weight:1;}</style>                <script type="text/javascript">var applicationWebroot = '/';</script>
+        <link rel="stylesheet" href="/app/plugins/KibaekPresenningTheme/webroot/vendor/fontawesome-pro-5.7.2/css/all.min.css?timestamp=1575291934">    <meta name="google-site-verification" content="56lmhB2AuwxUEPmBc0MCg76xwNFF4Q27qRXdOE6ba08">
+                        <!-- Google Tag Manager -->
+                        <script type="text/text" data-gdpr-category="functional">
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-W6XFL9Q");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        <meta name="robots" content="noindex"></head>
+    <body class="site page-id-86" style="background-color: #ffffff;">
+                        <script type="text/text" data-gdpr-category="functional">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprFunctionalEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="personal">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprPersonalEnabled'});
+                        </script>
+                        
+        
+        <div class="site__wrapper--full-width">
+            <header class="header-wrapper">
+                <div id="widget-group-16" class="header-widget    ">
+	<div class="container">
+		<div class="row">
+			<div class="col-xs-12">
+                			</div>
+		</div>
+	</div>
+</div>
+
+
+<header class="header-shop--style-1">
+    <div class="header__top">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    
+                    
+                    
+                    
+                        <ul class="header__top__payment-cards">
+                                                                                                                            <li>
+                                        <img src="/app/webroot/_resized/KibaekPresenningTheme/webroot/img/payment-icon/dk-kort-080dca8092183cb7523334ae43339d25.png" width="29" height="20" alt="">                                    </li>
+                                                                                                                                <li>
+                                        <img src="/app/webroot/_resized/KibaekPresenningTheme/webroot/img/payment-icon/visa-kort-eeb84fbf21b7d6b1d8f5da9ca8a1953a.png" width="29" height="20" alt="">                                    </li>
+                                                                                                                                <li>
+                                        <img src="/app/webroot/_resized/KibaekPresenningTheme/webroot/img/payment-icon/visa-electron-kort-c2b02d283b3b6600b9b88b186c34e9ac.png" width="29" height="20" alt="">                                    </li>
+                                                                                                                                <li>
+                                        <img src="/app/webroot/_resized/KibaekPresenningTheme/webroot/img/payment-icon/master-card-kort-f0f971e180e5f6f4576e324679c7bb17.png" width="29" height="20" alt="">                                    </li>
+                                                                                                                                                </ul>
+
+                    
+
+
+                                            <ul class="header__top__contact hidden-xs hidden-sm">
+                            <li><span class="icon"><i class="fa fa-phone"></i></span>Call us at: +45 97 19 13 11</li>
+                            <li><span class="icon"><i class="fa fa-envelope"></i></span><a href="mailto:kp@kibaek-presenning.dk">kp@kibaek-presenning.dk</a></li>
+                        </ul>
+                    
+                                            <ul class="header__top__flags"><li class="header__top__flags__item"><a href="https://kibaek-presenning.dk/" hreflang="da_DK"><img src="/app/plugins/KibaekPresenningTheme/webroot/img/flags/dk.svg?timestamp=1575291934" width="26" height="20" alt=""></a></li><li class="header__top__flags__item active"><a href="https://kibaek-presenning.com" class="active" hreflang="en"><img src="/app/plugins/KibaekPresenningTheme/webroot/img/flags/en.svg?timestamp=1575291934" width="26" height="20" alt=""></a></li></ul>                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header__middel">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    <a href="https://kibaek-presenning.com/"><img src="/app/webroot/uploads/logo/kp-logo.svg?timestamp=1560338149" class="logo" alt=""></a>
+                    <div class="selling-points hidden-xs hidden-sm">
+                        <div class="vertical-align">
+                                                                                                            </div>
+                    </div>
+
+                    <a href="/shop/checkout/checkout/1">
+	<div class="basket">
+		<span class="icon"></span>
+		<div class="basket__amount">0</div>
+	</div>
+</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header__bottom">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="clearfix">
+                        <a class="dropdown-shop hidden-md hidden-lg " href="javascript:void(0);" style="text-decoration: none;">
+                            <span class="icon"></span>
+                        </a>
+                    </div>
+
+                    <nav class="header__nav-shop">
+                        <ul class="primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-86" class="current-page-ancestor"><a href="https://kibaek-presenning.com" id="navigation-menu-86" target="_self">Home</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-87"><a href="https://kibaek-presenning.com/contact" id="navigation-menu-87" target="_self">Contact</a></li><li id="navigation-menu-item-88"><a href="https://kibaek-presenning.com/about-us" id="navigation-menu-88" target="_self">About us</a></li><li id="navigation-menu-item-98" class="parent"><a href="https://kibaek-presenning.com/terms-and-conditions" id="navigation-menu-98" target="_self">Terms and conditions</a><span class="parent__icon icon"></span><ul class="sub-menu level-3" style=""><li id="navigation-menu-item-100"><a href="https://kibaek-presenning.com/terms-and-conditions/returnering" id="navigation-menu-100" target="_self">Returns</a></li></ul></li><li id="navigation-menu-item-89"><a href="https://kibaek-presenning.com/privacy-cookie-policy" id="navigation-menu-89" target="_self">Privacy &amp; cookie policy</a></li><li id="navigation-menu-item-94"><a href="https://kibaek-presenning.com/our-departments" id="navigation-menu-94" target="_self">Our departments</a></li><li id="navigation-menu-item-95"><a href="https://kibaek-presenning.com/diverse-vejledninger" id="navigation-menu-95" target="_self">Diverse vejledninger</a></li><li id="navigation-menu-item-96"><a href="https://kibaek-presenning.com/farveproever-paa-presenning-og-net" id="navigation-menu-96" target="_self">Tarpaulin and mesh swatches</a></li></ul></li><li id="navigation-menu-item-101" class="parent"><a href="https://kibaek-presenning.com/presenninger" id="navigation-menu-101" target="_self">Tarpaulins</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-102"><a href="/shop/presenning/trailerpresenning" id="navigation-menu-102" target="_self">Trailer tarpaulins</a></li><li id="navigation-menu-item-103"><a href="/shop/presenning/afdaeknings-presenning" id="navigation-menu-103" target="_self">Tarpaulins for cover</a></li><li id="navigation-menu-item-104"><a href="/specialopgaver-33" id="navigation-menu-104" target="_self">Custom solutions</a></li><li id="navigation-menu-item-105"><a href="/shop/presenning/ekstra-tilbehoer" id="navigation-menu-105" target="_self">Extra accessories</a></li></ul></li><li id="navigation-menu-item-107"><a href="/terrasseafdaekning-28" id="navigation-menu-107" target="_self">Terrace covers</a></li><li id="navigation-menu-item-109"><a href="/partytelte-37" id="navigation-menu-109" target="_self">Marquees</a></li><li id="navigation-menu-item-110"><a href="/lagertelte-34" id="navigation-menu-110" target="_self">Warehouse tent</a></li><li id="navigation-menu-item-111"><a href="/skilte-og-print" id="navigation-menu-111" target="_self">Signs and print</a></li><li id="navigation-menu-item-112" class="parent"><a href="/transport-32" id="navigation-menu-112" target="_self">Transport</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-113"><a href="/landbrug-31" id="navigation-menu-113" target="_self">Agriculture</a></li><li id="navigation-menu-item-114"><a href="/transport-32" id="navigation-menu-114" target="_self"> Transport</a></li></ul></li><li id="navigation-menu-item-115"><a href="/shop/presenning" id="navigation-menu-115" target="_self">Webshop</a></li></ul>                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+
+<style type="text/css" media="all">.header-shop--style-1 .header__top{background-color:#dee2e7;color:#333333;height:50px;border:solid5 transparent;}</style>
+            </header>
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-xs-12 text-center">
+                                            </div>
+                </div>
+            </div>
+
+            
+<header class="header-wrapper">
+
+    
+</header>
+
+<section class="vmcms-navigation-container-slider vmcms-navigation-container-slider-283"><div class="container-fluid">
+	<section id="container-283" class="slider slider--style-1 " style="height:500px;" data-disable-pause-on-hover="false" data-time-per-slide="" data-loop="true">
+        
+<div class="section-1030 slider__item   slider--style-1__item color-tone--dark " style="height: 500px; background: url('/app/webroot/_resized/uploads/billeder-kp/190620_spp_7164-3b54f855f40913dcfd6b95297abb4793.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+	<div class="slider--style-1__shadow opacity--10" style="background-color: #787878;"></div>
+	<div class="slider--style-1__item__content__wrapper">
+		<div class="slider--style-1__item__content width--normal heading--normal">
+            <h2>find a cover for your terrace</h2>
+<p>Finding it hard to find a cover that covers your entire terrace? We offer customised solutions to suit your specific needs and dimensions.</p>            				<a class="btn btn--normal btn--square--primary btn--square--primary-hover" href="/terrasseafdaekning-28">Read more here</a>
+                        		</div>
+	</div>
+</div>
+
+	</section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-285" style="position: relative; padding-top: 60px; padding-bottom: 30px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div style="padding: 0% 0% 0% 0%">
+    <h1 style="text-align: center;">Solutions for companies and individuals</h1>
+<p style="text-align: center;">We are often contacted with enquiries about products that are not available on the market.<br>We are happy to accept the challenge and produce custom solutions.</p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-286" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 15px; padding-bottom: 90px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1042" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/transport-32" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_transport-1-5e3ee2572e85add007ab9f27e361d45d.png" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2>Transport</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1043" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/presenninger" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_presenning-7ffc0af4aa29c12c59324ab8daef77c8.png" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Tarpaulins</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1044" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/landbrug-31" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/vogn-91ae6523196fd51a4eb82c97399c75f2.jpg" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Agriculture</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1045" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/partytelte-37" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_telt-1-b57926b5028ab97a97d0e0fb0c76e816.png" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Marquees</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1046" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/skilte-og-print" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_skilt_2-82a7076ef81fe7802783017769d70650.jpg" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Signs and print</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1047" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/lagertelte-34" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside-lager-1-8d210c95f055886c353f04fc22b4eae2.png" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Warehouse tents</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1048" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/specialopgaver-33" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_specialopgaver-1-40eedfb8fe4a95b00bd1e70528a997df.jpg" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Custom solutions</h2>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-sm-4 col-lg-3">
+<div id="section-1049" class="entry-text-on-image__item  animation">
+    <a class="entry-text-on-image__item__page-link" href="/partytelte-37/partytelt-losdele" target="_self"></a>
+    <img src="/app/webroot/_resized/uploads/billeder-kp/produktbillede/forside_vulk-7adb1433fcb53f5a5006ad99ddfddc99.jpg" class="img-responsive image-animation-one" width="100%" height="100%" alt="">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h2 style="text-align: center;">Extra accessories</h2>            		</div>
+	</div>
+</div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-288" style="position: relative; background-color: rgb(222, 226, 231); padding-top: 60px; padding-bottom: 60px;"><div class="jsMove-vmcms-navigation-container-default-288" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; bottom: 0; right: 0; background: url('/app/webroot/uploads/img_0798.jpg?timestamp=1575901107') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover; opacity: 0.1;"></div><div class="container"><div id="">
+    		
+            <div class="row"><div class="col-xs-12"><div style="padding: 0% 0% 2% 0%">
+    <h2 style="text-align: center;">What can we help you with?</h2>
+<p style="text-align: center;">Any questions? Send us a message here and we will reply as soon as possible.</p></div>
+
+</div><div class="col-xs-12">
+
+<div class="form--standard" id="form-section-id-1053">
+    <form enctype="multipart/form-data" method="post" accept-charset="utf-8" id="section-1053-form-8" action="/"><div style="display:none;"><input type="hidden" name="_method" value="POST"></div><input type="hidden" name="form_template_option_id" value="21"><div class="hidden d-none">Efterlad følgende felt tom<div class="form-group">Tjekker<input type="text" name="tjekker" id="tjekker"></div></div>    <div class="row"><div class="col-xs-12 col-lg-5 col-lg-offset-1"><div class="form-group"><input type="text" name="navn" placeholder="Type your name here" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="Your name is required" oninput="this.setCustomValidity('')" id="navn" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-5"><div class="form-group number required"><input type="number" name="telefon" placeholder="Type your phone number here" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="Your phone number is required" oninput="this.setCustomValidity('')" id="telefon" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div class="form-group"><input type="text" name="mail" placeholder="Type your email here" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="E-mail is required" oninput="this.setCustomValidity('')" id="mail" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-5 col-lg-offset-1"><div class="form-group"><input type="text" name="adresse" placeholder="Type your address here" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="Address is required" oninput="this.setCustomValidity('')" id="adresse" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-5"><div class="form-group"><input type="text" name="postnummerOgBy" placeholder="Type yor ZIP-code and town here" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="ZIP-code and town are required" oninput="this.setCustomValidity('')" id="postnummerogby" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div class="form-group"><textarea name="besked" placeholder="Type your message here" id="besked" rows="5" class="form-control form--standard__textarea"></textarea></div></div><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div class="form-group file">Attach document (.gif, .png, .jpg, .jpeg, .pdf)<input type="file" name="dokument" placeholder="Attach document (.gif, .png, .jpg, .jpeg, .pdf)" accept=".gif,.png,.jpg,.jpeg,.pdf" id="dokument"></div></div><div class="col-xs-12 col-lg-10 col-lg-offset-1"><div class="form-group security-question required"><input type="security-question" name="securityQuestion" placeholder="What is 7 + 4 ? (Use letters)" required="required" oninvalid="this.setCustomValidity(''); if (!this.value) this.setCustomValidity(this.dataset.validityMessage)" data-validity-message="You need to answer the security question" oninput="this.setCustomValidity('')" id="securityquestion" value="" class="form-control form--standard__textbox "></div></div><div class="col-xs-12 col-lg-4 col-lg-offset-4"><div class="submit"><input type="submit" name="" empty="Send message" id="send-message" value="Send message" class="btn btn--large btn--square btn--square--primary"></div></div></div>    </form></div>
+</div><div class="col-xs-12"><div style="padding: 2% 0% 0% 0%">
+    <p>When you complete the form, you accept that we will use your details to address your enquiry in the best way possible. <a href="/privacy-cookie-policy">Read more in our terms and conditions</a>.</p></div>
+
+</div></div>        </div>
+
+</div></section>
+<footer class="footer-wrapper">
+
+    
+</footer>
+
+            <footer class="footer-wrapper">
+                <footer id="widget-15" class="footer--style-1">
+	<div class="footer--style-1__top">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+
+                    						<div class="footer-content-wrapper height-eqalizer">
+                            <h3>Kibæk Presenning A/S</h3>
+<p><span style="font-size: 16px;">Lyager 11</span><br><span style="font-size: 16px;">DK – 6933 Kibæk</span><br>Denmark</p>
+<p>E-mail:&nbsp;kp@kibaek-presenning.dk<br>Phone number +45 97 19 13 11</p>
+<p>VAT. no. 21377791</p>						</div>
+
+                        						<div class="footer-content-wrapper  height-eqalizer">
+                            <p><img class="img-responsive" src="/app/webroot/uploads/logo/kibaekpresenning-logo-stor-hvid-1024x253.png" alt=""></p>
+<p><a style="color: #fff;" href="https://kibaek-presenning.com/privacy-cookie-policy" target="_blank" rel="noopener noopener">Read about our cookie policy</a>&nbsp; &nbsp;&nbsp;</p>						</div>
+
+                        						<div class="footer-content-wrapper height-eqalizer">
+                            <h3>Follow us on Facebook</h3>							<ul class="socialmedia">
+                                										<li class="socialmedia__item">
+											<a class="socialmedia__item__link" href="https://www.facebook.com/kibaekpresenning.dk/" target="_blank" rel="noopener">
+												<span class="fab fa-facebook-f"></span>
+											</a>
+										</li>
+                                        							</ul>
+						</div>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="footer--style-1__bottom">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-md-10">
+					<nav role="navigation">
+                        <ul class="simple-nav level-1"><li id="navigation-menu-item-86" class="current-page"><a href="https://kibaek-presenning.com" id="navigation-menu-86" class="active" target="_self">Home</a></li><li id="navigation-menu-item-101"><a href="https://kibaek-presenning.com/presenninger" id="navigation-menu-101" target="_self">Tarpaulins</a></li><li id="navigation-menu-item-107"><a href="/terrasseafdaekning-28" id="navigation-menu-107" target="_self">Terrace covers</a></li><li id="navigation-menu-item-109"><a href="/partytelte-37" id="navigation-menu-109" target="_self">Marquees</a></li><li id="navigation-menu-item-110"><a href="/lagertelte-34" id="navigation-menu-110" target="_self">Warehouse tent</a></li><li id="navigation-menu-item-111"><a href="/skilte-og-print" id="navigation-menu-111" target="_self">Signs and print</a></li><li id="navigation-menu-item-112"><a href="/transport-32" id="navigation-menu-112" target="_self">Transport</a></li><li id="navigation-menu-item-115"><a href="/shop/presenning" id="navigation-menu-115" target="_self">Webshop</a></li></ul>					</nav>
+				</div>
+                					<div class="col-xs-12 col-md-2">
+                        
+                            <a href="http://www.vestjyskmarketing.dk" target="_blank" class="footer--style-1__bottom__vestjyskmarketing-logo" title="Vestjyskmarketing" rel="noopener">
+                                <img src="/app/plugins/KibaekPresenningTheme/webroot/img/logo-vm-sort.svg?timestamp=1575291934" style="filter: invert(1); opacity:1;" alt="">                            </a>
+
+                        
+					</div>
+                			</div>
+		</div>
+	</div>
+</footer>
+
+            </footer>
+        </div>
+
+        <script src="//ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script><script src="/app/plugins/KibaekPresenningTheme/webroot/js/scripts.min.js?timestamp=1721288910"></script><div id="js-modal-link" class="modal fade" tabindex="-1" role="dialog"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button><h4 class="modal-title"></h4></div><div class="modal-body clearfix"></div></div></div></div>        <script>
+		var containerclass = 'vmcms-navigation-container-default-285';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '',
+			paddingTop     : '60px',
+			paddingBottom  : '30px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-286';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '15px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-288';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#dee2e7',
+			paddingTop     : '60px',
+			paddingBottom  : '60px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script>    
+
+</body></html>

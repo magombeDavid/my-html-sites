@@ -1,0 +1,611 @@
+<html id="ctl00_htmlTagId" xmlns="http://www.w3.org/1999/xhtml"><head>
+    <script type="text/javascript" src="/js/jquery-1.9.1.min.js"></script>
+    <script type="text/javascript" src="/js/jquery.cookie.js"></script>
+    <script type="text/javascript" src="/js/jquery-ui-1.10.3/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery-ui-1.10.3/jquery.ui.slider.min.js"></script>
+    <script type="text/javascript" src="/js/touchPunch-0.2.2/jquery.ui.touch-punch.min.js"></script>
+    <link href="/js/jquery-ui-1.10.3/jquery-ui.css" type="text/css" rel="stylesheet"><link href="/js/jquery-ui-1.10.3/jquery.ui.slider.css" type="text/css" rel="stylesheet">
+    <script type="text/javascript">
+        var $j = jQuery.noConflict(true);
+        $j(function () {
+        });
+
+        $j.fn.enterKey = function (fnc) {
+            return this.each(function () {
+                $(this).keypress(function(ev) {
+                    var keycode = (ev.keyCode ? ev.keyCode : ev.which);
+                    if (keycode == '13') {
+                        fnc.call(this, ev);
+                    }
+                });
+            });
+        };
+    </script>
+<!-- http://www.scancommerce.dk --><link href="https://www.goodgames.dk" rel="canonical"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css?family=Teko" rel="stylesheet">
+
+<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+
+<!-- Web Components -->
+<!-- <![CDATA[ -->
+<script src="/media/202/wc/components.1.0.3.js" type="module"></script>
+<!-- ]]> -->
+
+
+<!-- TrustBox script -->
+<script type="text/javascript" src="//widget.trustpilot.com/bootstrap/v5/tp.widget.sync.bootstrap.min.js" async=""></script>
+<!-- End Trustbox script -->
+
+<meta name="google-site-verification" content="EXwpqUokMTxOI-K0LLFNCANKFN6FTXeVv2S6gmeixRg"><meta http-equiv="content-language" content="da">
+<link href="/SL/L/858/skeleton.css?d=636040159492630000" rel="stylesheet" type="text/css"><link href="/SL/L/858/eSellerDefaults.css?d=636033907101970000" rel="stylesheet" type="text/css"><link href="/SL/L/858/browserreset.css?d=636033907101970000" rel="stylesheet" type="text/css"><link href="/SL/L/858/custom_nfc.css?d=636033907101970000" rel="stylesheet" type="text/css"><link href="/SL/L/858/normalize.css?d=636040159428770000" rel="stylesheet" type="text/css"><link href="/SL/L/858/custom.css?d=638150017196370000" rel="stylesheet" type="text/css"><link href="/SL/L/858/custom - off-canvas.css?d=636057387437430000" rel="stylesheet" type="text/css"><link href="/SL/L/858/trustpilot.css?d=637351736594100000" rel="stylesheet" type="text/css"><link href="/SL/PLT/51117/plt.css?d=636099612523170000" rel="stylesheet" type="text/css"><link href="/SL/PL/2203/containers.css?d=636099612522770000" rel="stylesheet" type="text/css"><link href="/SL/PL/2203/shopelements.css?d=636099560039730000" rel="stylesheet" type="text/css"><link href="/SL/PL/2203/content.css?d=636033907322900000" rel="stylesheet" type="text/css"><link href="/SL/PL/2203/pMenuNiveau5-8.css?d=636033907322900000" rel="stylesheet" type="text/css"><link href="/SL/C/15289/c.css?d=636033908145200000" rel="stylesheet" type="text/css"><link href="/SL/C/15278/c.css?d=636093547302100000" rel="stylesheet" type="text/css"><link href="/SL/C/15344/c.css?d=636057315511700000" rel="stylesheet" type="text/css"><link href="/SL/C/15291/c.css?d=636040863169970000" rel="stylesheet" type="text/css"><link href="/SL/C/15333/c.css?d=636051190367000000" rel="stylesheet" type="text/css"><link href="/SL/C/15291/searchBoxSuggestions.css?d=636033908156430000" rel="stylesheet" type="text/css"><link href="/SL/C/15278/slider.css?d=636033962500270000" rel="stylesheet" type="text/css"><script src="/js/v-35/functions.js?d=620148960000000000" type="text/javascript"></script><script src="/SL/L/858/what-input.js?d=636035006462930000" type="text/javascript"></script><script src="/SL/L/858/GGscript.js?d=636062404778700000" type="text/javascript"></script><script src="/SL/L/858/postnord.js?d=638157695619130000" type="text/javascript"></script><script src="/SL/C/15278/jquery-1.10.1.min.js?d=636033908089500000" type="text/javascript"></script><script src="/SL/C/15278/jquery.easing.min.js?d=636033908089500000" type="text/javascript"></script><script src="/SL/C/15278/jquery.cycle2.min.js?d=636033908089500000" type="text/javascript"></script><script src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js" async=""></script></head>
+<body style="">
+    
+    
+    <form method="post" action="/default.aspx" id="aspnetForm">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="">
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="">
+<input type="hidden" name="__PIT" id="__PIT" value="H4sIAAAAAAAEAKVV3U4bRxSWB4+NaZGpIllVL8woRbGRwiZgCBIIIWwook0pwoSUVpE13jnrnXg9s52dxbiv0JfoY/S+D9ae2bUJpBEKqi/Ge9bffOec7/z4n0K1ShfWWuuvtre3Wttb1RqpP7nkkRTcwjn8lkJif9QCSKFGgqqYHoQ6XIn7VmpFF18ICHgaWY8n8U2tSAoz4DyZq1ZrxXrxAm4spZ1IJ1Bf/El1IgnK4ukP6c7K+2bjW99GL1/23LnZa/NkCLadWqvVmdGj2DZWvVAKaK7uGrCpUSzgUQK7QmAgoraADjGcilQKTGhHEd081GyiUzbmyjKrWT+dsNhokfpohtwymTCl8UuxxGp/yCZg9wUGWyPLRfpH4S0woTNEyK8hvzK7P7vjsRPLxjKKGDdGOpRmacIQ+evRz2eHR69PLo/Orw4PLo7eeewT8Sg9vk/MlUCAtCzQhgmIkNNM9kWmNUZ1fIUECkA4Aj4wAEwGOavit6w6tUwH06z6aMBNDL7FW1M3niDl6pKjJJR8zwV+SGX2Yu4U3qOSZa38/18b50jUvsyKg/F/83YqvA3hNj3m6+RWeUJ/ucDfAgNyEE61veYIEhCDElINmFZsHEo/ZNLCKEteGwEm1y4EA9k7x+3q5Dz5OlXWTLypjoT+WbjQzOeRn0bY4hkGbrCTWRLKOEYnzzMOnyuGPYrcaBn2u4yRSkDmKTaQJOxp55akO7361EmOynjsakqBWqC3UGPjuxLFqCpL48xrloLrplDHbA3NRuJyh6xCWagLZ6hO5nZHkC9QzGIuJqGVTp7WDnPaLYlqrRyQAiFkjhSxrqVaeYkudSEC11czDShZWx8s0fIhqBE3Q0rWnVk6SSJMipKNlrNOtRlzhLY2ndUdgwBFyaZDLn7HjQaW4xNKtjbwZeUYQ1Y5w1ZrgFVfnHXTs4+63tdRFtBAa5ENCnapgf1pC7qdUZ/jkaVz7XTi0poukVK+T+6ewe1jKahmzgA5Co6jVC9p1Y9SQzdk0LShTLxrHqWwt9dorN4xGydKWI7yJn//NQDsIs/zGq7zA+2nCT2WSRe48cODKNIowp41Kex+zPgpjntOGvWKVkOYCD1W9PWF4XHnvCnQwwh7yxuAPYrAPbYnJ6LZ+DBor7JzPTtbvb5VeTCN1ecMrhG/uisIyVbrV28S6Kb9kbRtwGUltQlR+mIXIxJ3RPwM4ZbL9NnDkjlSl+LyPN39LH1mF+5rslx5jBTbvQ/PD0qxvHA38/k8XffHUL6UiexHEArxdYHWe72OxnHQUeL+36QBN2Vt7g9/gEmvV6O0mTlcyRbeSr7q8rWXL7wrSHr5mD8C2XgYeaofDXxxD/iftdwJbzr5vB3YrpuzfwFjbEJJ6gcAAA==">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="">
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['aspnetForm'];
+if (!theForm) {
+    theForm = document.aspnetForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+
+<script type="text/javascript">
+//<![CDATA[
+window.locationExtId='WEBLOCATION';eSellerShopElements='9*52956*pMenubdy*ctl00$ctl08$ctl00;56*52940*ucInfoMessagebdy*ctl00$ctl10$ctl00;57*52941*ucMenuNamebdy*ctl00$ctl10$ctl01;52*52939*layoutCmsbdy*ctl00$ctl10$ctl03;48*52943*relProdbdy*ctl00$ctl14$ctl00';eSellerIsAjaxA2BEnabled=true;//]]>
+</script>
+
+    
+<script type="text/javascript">
+    
+    function InvokeActionByRequestType(requestType, productId, productVariantId, quantity, args, postCodeControlClientId, countryControlClientId, collectAtStoreControlClientId, returnUrl) {
+        switch (requestType) {
+            case "Ajax":
+                atbAjaxNoQty(productId, productVariantId, quantity, args, postCodeControlClientId, countryControlClientId, collectAtStoreControlClientId);
+                break;
+            case "GET":
+                atbNoQty(productId, productVariantId, quantity, args, postCodeControlClientId, countryControlClientId, collectAtStoreControlClientId, returnUrl);
+                break;
+            case "POST":
+                atbP("/basket/atb.aspx?rurl=" + returnUrl + args);
+                break;
+            case "PostBack":
+                eval(returnUrl);
+                break;
+        }
+    }
+
+    function ActivateBasketButtonPrompt(productId, productVariantId, args, quantity, requestType, returnUrl, renderNoInStockPromptContent, renderAddressPrompt, deliveryDate) {
+        $j('#ctl00_ctl04_BasketButtonPrompt').hide();
+        $j('#ctl00_ctl04_buyNotInStockError').hide();
+        var postCodeControlClientId = "ctl00_ctl04_BasketButtonPromptTxtPostCode";
+        var countryControlClientId = "ctl00_ctl04_BasketButtonPromptDdlCountry";
+        var collectAtStoreControlClientId = "ctl00_ctl04_BasketButtonPromptChxCollectAtStore";
+        
+        $j('#ctl00_ctl04_buyNotInStockDesc').text( "We do not have that product in stock. It will arrive to us at [EXPDELIVERYDATE]. Do you want to buy now that product and wait for delivery?".replace('[EXPDELIVERYDATE]', deliveryDate));
+        $j('#ctl00_ctl04_BasketButtonPromptTxtPostCode').keydown(function(event) { atbcr(event, 'ctl00_ctl04_AddToBasketButton'); });
+        $j('#ctl00_ctl04_BasketButtonPrompt').show();
+        
+        $j('#ctl00_ctl04_AddToBasketButton').click(function () {
+            if (renderNoInStockPromptContent) {
+                var yesRadioButton = $j('#ctl00_ctl04_ButtonBasketPromptYes_button');
+                if (yesRadioButton == null) {
+                    throw new Error('Could not find yes radio button. Need agreement of buying not in stock but soon delivered product.');
+                }
+                if (yesRadioButton.is(":checked")) {
+                    InvokeActionByRequestType(requestType, productId, productVariantId, quantity, args, postCodeControlClientId, countryControlClientId, collectAtStoreControlClientId, returnUrl);
+
+                    $j('#ctl00_ctl04_BasketButtonPrompt').hide();
+                } else {
+                    $j('#ctl00_ctl04_buyNotInStockError').show();
+                }
+            } else {
+                InvokeActionByRequestType(requestType, productId, productVariantId, quantity, args, postCodeControlClientId, countryControlClientId, collectAtStoreControlClientId, returnUrl);
+                $j('#ctl00_ctl04_BasketButtonPrompt').hide();
+            }
+            
+            return false;
+        });
+        
+        if (renderNoInStockPromptContent) {
+            $j('#ctl00_ctl04_buyNotInStockContent').show();
+                
+        } else {
+            $j('#ctl00_ctl04_buyNotInStockContent').hide();
+        }
+
+        if (renderAddressPrompt) {
+            $j('#ctl00_ctl04_addressPrompt').show();
+            $j('#ctl00_ctl04_IsPromptVisible').val("1");
+        } else {
+            $j('#ctl00_ctl04_addressPrompt').hide();
+        }
+    }
+</script>
+<div id="ctl00_ctl04_BasketButtonPrompt" class="BasketButtonFreightCalculationPrompt" style="display: none">
+    <input type="hidden" name="ctl00$ctl04$IsPromptVisible" id="ctl00_ctl04_IsPromptVisible" value="0">
+    <div class="PromptHead">
+        <a onclick="$j('#ctl00_ctl04_BasketButtonPrompt').hide();return false;" id="ctl00_ctl04_BasketButtonPromptCloseButton" href="javascript:__doPostBack('ctl00$ctl04$BasketButtonPromptCloseButton','')">Close</a>
+    </div>
+    <div id="ctl00_ctl04_buyNotInStockContent" class="PromptContent">
+        <div id="ctl00_ctl04_buyNotInStockHeader" class="PromptContentheader">Do you want to buy product that is not in stock yet?</div>
+        <div id="ctl00_ctl04_buyNotInStockDesc" class="PromptContentDescription">We do not have that product in stock. It will arrive to us at [EXPDELIVERYDATE]. Do you want to buy now that product and wait for delivery?</div>
+        <div>
+            <div id="ctl00_ctl04_buyNotInStockError" class="ui-state-error" style="display: none">You need to agree if you wnat to buy out of stock but expected product.</div>
+            <input id="ctl00_ctl04_ButtonBasketPromptYes_button" type="radio" name="ctl00$ctl04$addNotInStockGroup" value="ButtonBasketPromptYes_button"><label for="ctl00_ctl04_ButtonBasketPromptYes_button">Ja</label>
+            <input id="ctl00_ctl04_ButtonBasketPromptNo_button" type="radio" name="ctl00$ctl04$addNotInStockGroup" value="ButtonBasketPromptNo_button" onclick="$j('#ctl00_ctl04_BasketButtonPrompt').hide();return false;"><label for="ctl00_ctl04_ButtonBasketPromptNo_button">Nej</label>
+        </div>
+    </div>
+    <div id="ctl00_ctl04_addressPrompt" class="PromptContent">
+        <div id="ctl00_ctl04_DestinationPromptHeader" class="PromptContentheader">What is the delivery cost?</div>
+        <div class="PromptContentDescription">
+            The freight will vary depending on which item you order and where you live in the country.
+            To calculate the exact shipping, you can enter your zip code and press "Calculate Shipping" button. You can also choose to pick up the item in shop - it's free.
+        </div>
+        <div class="PromptContentInput">
+            <div>
+                Post code:
+                <input name="ctl00$ctl04$BasketButtonPromptTxtPostCode" type="text" id="ctl00_ctl04_BasketButtonPromptTxtPostCode">
+            </div>
+            <div id="ctl00_ctl04_PromptContentInputCountry" class="PromptContentInputCountry">
+                Country: 
+                <select name="ctl00$ctl04$BasketButtonPromptDdlCountry" id="ctl00_ctl04_BasketButtonPromptDdlCountry">
+	<option value="-1">Select a country</option>
+	<option value="11">Denmark</option>
+	<option value="23">Island</option>
+	<option value="34">Norway</option>
+	<option value="41">Sweden</option>
+	<option value="52">Faroe Islands</option>
+	<option value="53">Greenland</option>
+
+</select>
+            </div>
+            <div class="PromptContentInputCollectAtStore">
+                <input id="ctl00_ctl04_BasketButtonPromptChxCollectAtStore" type="checkbox" name="ctl00$ctl04$BasketButtonPromptChxCollectAtStore"><label for="ctl00_ctl04_BasketButtonPromptChxCollectAtStore">Do you want to collect goods at store?</label>
+            </div>
+        </div>
+    </div>
+    <div class="PromptContentButtons">
+         <img src="/SL/SI/858/66/3300b1e2-4b8d-4208-ba46-f63f93604313.gif?RevisionNo=0_1" id="ctl00_ctl04_AddToBasketButton" alt="Buy" style="display:inline-block;height:20px;width:30px;">
+    </div>
+</div>
+
+    <div id="site-wrapper"> <!-- Start site-wrapper (off-canvas div)-->
+	<div id="site-canvas"> <!-- Start site-canvas (off-canvas div)-->
+		<div id="header">
+			<header class="container">
+				<div class="row">
+
+					<div id="rightTop" class="twelve columns">
+						<a href="/" id="logo">
+							<img src="/media/202/img/topbanner.png" alt="Good Games Logo" id="logoWithText">
+							<img src="/media/202/img/topbannerNoText.png" alt="Good Games Logo" id="logoNoText">
+						</a>
+						<a href="/" id="logoText">
+							<h1>GOOD GAMES </h1>
+						</a>
+						<div class="ese71bdy esebdy" style="float: right;"><!-- Content template Element - Mini basket -->
+<div id="basket" class="element-mini-basket"><a href="/basket/shoppingcart.aspx" class="button"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="element-mini-basket__item-count">
+      (0)
+
+    </span><span class="element-mini-basket__total-amount"> 0,00DKK</span></a><p><span class="fa fa-check"></span>Gratis fragt ved køb over 500 DKK</p></div></div><div class="ese71bdy esebdy" style="float: right;"><!-- Content template Smart Search -->
+<div id="search">
+
+<script type="text/javascript">
+    var isSearchAllowed = false;
+
+    function GetFullMenuName(name) {
+        if (name == "Article") {
+            return "Artikel";
+        } else if (name == "Product Menu") {
+            return "Menu";
+        } else if (name == "Product") {
+            return "Produkt";
+        } else {
+            return "";
+        }
+    }
+
+    $j(document).ready(function () {
+        if (true) {
+
+            var numberOfRecords = 0;
+            var widgetInst = $j("#ctl00_ctl06_ctl01_ctl03_txtSearch").autocomplete({
+                appendTo:"#AdvancedSearchResultsContainer",
+                source:
+                    function(request, response) {
+                        if (isSearchAllowed) {
+                            var text = $j("#ctl00_ctl06_ctl01_ctl03_txtSearch").val();
+                            var imageSize = -1;
+                            var count = 3;
+                            var enabledEntities = "Product";
+                            var priority = "Product-Menu-Article";
+                            var scoring = parseFloat("0,2".replace(",", "."));
+                            var noImageIconType = 1;
+                            var serialNumber = 'EAD9004FA70BE996632BFC17DA72E7E4';
+                            var langId = '1';
+                            var auth = 'lsfs%2fQk1o7N%2bmbtpduHayrM%2bR%2fRAUigpay0oKx%2bdRZE%3d';
+
+                            $j.ajax({
+                                type: "GET",
+                                url: "/Services/SearchService.aspx",
+                                data: $j.param({ "searchText": text, "resultCount": count, "imageSize": imageSize, "enabledEntities": enabledEntities, "priorities": priority, "score": scoring, "noImageIconType": noImageIconType, "locId": window.locationExtId, "langId": langId, "auth": auth, "uniqueKey": serialNumber }),
+                                contentType: "application/json; charset=utf-8",
+                                dataType: "json",
+                                success: function(data) {
+                                    if (data != null && data.SearchResults != undefined && data.NumberOfResults != undefined) {
+                                        numberOfRecords = data.NumberOfResults;
+                                        response($j.map(data.SearchResults, function(item) {
+                                            if (item.EntityName == 1) {
+                                                var truncatedProductName = item.Name.length > 30 ? item.Name.substring(0, 30) + "..." : item.Name;
+                                                return {
+                                                    label: truncatedProductName,
+                                                    image: item.Image,
+                                                    value: item.Name,
+                                                    menu: item.MenuName,
+                                                    description: item.ProductVariant,
+                                                    url: item.CanonicalUrl,
+                                                    price: item.Price,
+                                                    isExact: item.IsExact
+                                                };
+                                            } else {
+                                                return {
+                                                    label: item.Name,
+                                                    value: item.Name,
+                                                    menu: item.MenuName,
+                                                    image: item.Image,
+                                                    price: null,
+                                                    description: null,
+                                                    url: item.CanonicalUrl,
+                                                    isExact: item.IsExact
+                                                };
+                                            }
+                                        }));
+                                    } else {
+                                        response();
+                                    }
+                                }
+                            });
+                        }
+                    },
+                minLength: 2
+            }).data("ui-autocomplete");
+                
+            widgetInst._renderItem = function(ul, item) {
+                var isProduct = item.price != null;
+                var hasImage = item.image != null;
+                var isProductVariant = item.ProductVariant != null;
+                var name = item.label.replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var menuName = item.menu && GetFullMenuName(item.menu).replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var productMenuName = item.menu && item.menu.replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var innerHtml =
+                    '<a href="' + item.url + '">' +
+                        '<div class="list_item_container">' +
+                    (hasImage ?
+                        '<div class="list_item_image">' +
+                            '<img src="' + item.image + '">' +
+                            '</div>' : "") +
+                        '<div>' +
+                        '<div class="item_content">' +
+                        '<div class="label">' + name + '</div>' +
+                        (isProduct && isProductVariant ? '<div class="description">' + item.description.replace(new RegExp(this.term, "gi"), "<span class='highlight'>$&</span>") + '</div>' : "") +
+                        (isProduct ? '<div class="price">' + item.price + '</div>' : "") +
+                        '</div>' +
+                        '<div class="menu">' + 
+                        '<span>' +
+                        (isProduct && menuName && productMenuName ? 'Produkt i <span class="menuText">' +  productMenuName + '</span>' : '<span class="menuText">' + menuName  + '</span>') +
+                        '</span>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div style="clear:both"/>' +
+                        '</div></a>';
+                var liItem = $j("<li></li>").data("item.ui-autocomplete", item).append(innerHtml).appendTo(ul);
+
+                if (item.isExact) {
+                    liItem.addClass("exact-match");
+                }  
+
+                return liItem;
+            };
+
+            widgetInst._renderMenu = function(ul, items) {
+                var self = this;
+                $j.each(items, function(index, item) {
+                    self._renderItem(ul, item);
+                });
+                ul.append('<li class="autocomplete-footer"><span>' + "Se alle ([NUMBER_OF_HITS]) resultater".replace("[NUMBER_OF_HITS]", numberOfRecords) + '</span></li>');
+                $j("li.autocomplete-footer span").click(function() {
+                    $j("#ctl00_ctl06_ctl01_ctl03_btnSearch").click();
+                });
+            };
+        };
+    });
+</script>
+<h2>
+    <span id="ctl00_ctl06_ctl01_ctl03_controlHeading"></span></h2>
+<span role="status" aria-live="polite" class="ui-helper-hidden-accessible"></span><input name="ctl00$ctl06$ctl01$ctl03$txtSearch" type="text" value="Indtast søgeord..." id="ctl00_ctl06_ctl01_ctl03_txtSearch" class="textbox ui-autocomplete-input" onblur="if(this.value=='')this.value='Indtast søgeord...'" onfocus="isSearchAllowed=true;if(this.value=='Indtast søgeord...')this.value=''" onkeydown="TrapCR(document.getElementById('ctl00_ctl06_ctl01_ctl03_btnSearch'), event);" autocomplete="off">
+<input type="button" name="ctl00$ctl06$ctl01$ctl03$btnSearch" value="Søg" onclick="javascript:__doPostBack('ctl00$ctl06$ctl01$ctl03$btnSearch','')" id="ctl00_ctl06_ctl01_ctl03_btnSearch" class="submit">
+<div id="AdvancedSearchResultsContainer"><ul class="ui-autocomplete ui-front ui-menu ui-widget ui-widget-content ui-corner-all" id="ui-id-1" tabindex="0" style="display: none;"></ul><ul class="ui-autocomplete ui-front ui-menu ui-widget ui-widget-content ui-corner-all" id="ui-id-2" tabindex="0" style="display: none;"></ul></div>
+</div></div>
+					</div>
+				</div> <!-- End row-->
+				<div id="top" class="twelve columns">
+					<a href="/" id="logoMobile">
+						<img src="/media/202/img/topbanner.png" alt="Good Games Logo">
+					</a>
+					<div class="ese71bdy esebdy"><!-- Content template Element - Mobile Menu -->
+<ul id="mobile-menu"><li id="mobile-menu-toggle"><a href="#" class="toggle-nav"><i class="fa fa-bars fa-3x" aria-hidden="true"></i></a></li><li id="mobile-search">
+
+<script type="text/javascript">
+    var isSearchAllowed = false;
+
+    function GetFullMenuName(name) {
+        if (name == "Article") {
+            return "Artikel";
+        } else if (name == "Product Menu") {
+            return "Menu";
+        } else if (name == "Product") {
+            return "Produkt";
+        } else {
+            return "";
+        }
+    }
+
+    $j(document).ready(function () {
+        if (true) {
+
+            var numberOfRecords = 0;
+            var widgetInst = $j("#ctl00_ctl07_ctl00_ctl03_txtSearch").autocomplete({
+                appendTo:"#AdvancedSearchResultsContainer",
+                source:
+                    function(request, response) {
+                        if (isSearchAllowed) {
+                            var text = $j("#ctl00_ctl07_ctl00_ctl03_txtSearch").val();
+                            var imageSize = -1;
+                            var count = 3;
+                            var enabledEntities = "Product";
+                            var priority = "Product-Menu-Article";
+                            var scoring = parseFloat("0,2".replace(",", "."));
+                            var noImageIconType = 1;
+                            var serialNumber = 'EAD9004FA70BE996632BFC17DA72E7E4';
+                            var langId = '1';
+                            var auth = 'lsfs%2fQk1o7N%2bmbtpduHayrM%2bR%2fRAUigpay0oKx%2bdRZE%3d';
+
+                            $j.ajax({
+                                type: "GET",
+                                url: "/Services/SearchService.aspx",
+                                data: $j.param({ "searchText": text, "resultCount": count, "imageSize": imageSize, "enabledEntities": enabledEntities, "priorities": priority, "score": scoring, "noImageIconType": noImageIconType, "locId": window.locationExtId, "langId": langId, "auth": auth, "uniqueKey": serialNumber }),
+                                contentType: "application/json; charset=utf-8",
+                                dataType: "json",
+                                success: function(data) {
+                                    if (data != null && data.SearchResults != undefined && data.NumberOfResults != undefined) {
+                                        numberOfRecords = data.NumberOfResults;
+                                        response($j.map(data.SearchResults, function(item) {
+                                            if (item.EntityName == 1) {
+                                                var truncatedProductName = item.Name.length > 30 ? item.Name.substring(0, 30) + "..." : item.Name;
+                                                return {
+                                                    label: truncatedProductName,
+                                                    image: item.Image,
+                                                    value: item.Name,
+                                                    menu: item.MenuName,
+                                                    description: item.ProductVariant,
+                                                    url: item.CanonicalUrl,
+                                                    price: item.Price,
+                                                    isExact: item.IsExact
+                                                };
+                                            } else {
+                                                return {
+                                                    label: item.Name,
+                                                    value: item.Name,
+                                                    menu: item.MenuName,
+                                                    image: item.Image,
+                                                    price: null,
+                                                    description: null,
+                                                    url: item.CanonicalUrl,
+                                                    isExact: item.IsExact
+                                                };
+                                            }
+                                        }));
+                                    } else {
+                                        response();
+                                    }
+                                }
+                            });
+                        }
+                    },
+                minLength: 2
+            }).data("ui-autocomplete");
+                
+            widgetInst._renderItem = function(ul, item) {
+                var isProduct = item.price != null;
+                var hasImage = item.image != null;
+                var isProductVariant = item.ProductVariant != null;
+                var name = item.label.replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var menuName = item.menu && GetFullMenuName(item.menu).replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var productMenuName = item.menu && item.menu.replace(new RegExp(this.term.trim(), "gi"), "<span class='highlight'>$&</span>");
+                var innerHtml =
+                    '<a href="' + item.url + '">' +
+                        '<div class="list_item_container">' +
+                    (hasImage ?
+                        '<div class="list_item_image">' +
+                            '<img src="' + item.image + '">' +
+                            '</div>' : "") +
+                        '<div>' +
+                        '<div class="item_content">' +
+                        '<div class="label">' + name + '</div>' +
+                        (isProduct && isProductVariant ? '<div class="description">' + item.description.replace(new RegExp(this.term, "gi"), "<span class='highlight'>$&</span>") + '</div>' : "") +
+                        (isProduct ? '<div class="price">' + item.price + '</div>' : "") +
+                        '</div>' +
+                        '<div class="menu">' + 
+                        '<span>' +
+                        (isProduct && menuName && productMenuName ? 'Produkt i <span class="menuText">' +  productMenuName + '</span>' : '<span class="menuText">' + menuName  + '</span>') +
+                        '</span>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div style="clear:both"/>' +
+                        '</div></a>';
+                var liItem = $j("<li></li>").data("item.ui-autocomplete", item).append(innerHtml).appendTo(ul);
+
+                if (item.isExact) {
+                    liItem.addClass("exact-match");
+                }  
+
+                return liItem;
+            };
+
+            widgetInst._renderMenu = function(ul, items) {
+                var self = this;
+                $j.each(items, function(index, item) {
+                    self._renderItem(ul, item);
+                });
+                ul.append('<li class="autocomplete-footer"><span>' + "Se alle ([NUMBER_OF_HITS]) resultater".replace("[NUMBER_OF_HITS]", numberOfRecords) + '</span></li>');
+                $j("li.autocomplete-footer span").click(function() {
+                    $j("#ctl00_ctl07_ctl00_ctl03_btnSearch").click();
+                });
+            };
+        };
+    });
+</script>
+<h2>
+    <span id="ctl00_ctl07_ctl00_ctl03_controlHeading"></span></h2>
+<span role="status" aria-live="polite" class="ui-helper-hidden-accessible"></span><input name="ctl00$ctl07$ctl00$ctl03$txtSearch" type="text" value="Søg..." id="ctl00_ctl07_ctl00_ctl03_txtSearch" class="textbox ui-autocomplete-input" onblur="if(this.value=='')this.value='Søg...'" onfocus="isSearchAllowed=true;if(this.value=='Søg...')this.value=''" onkeydown="TrapCR(document.getElementById('ctl00_ctl07_ctl00_ctl03_btnSearch'), event);" autocomplete="off">
+<input type="button" name="ctl00$ctl07$ctl00$ctl03$btnSearch" value="Søg" onclick="javascript:__doPostBack('ctl00$ctl07$ctl00$ctl03$btnSearch','')" id="ctl00_ctl07_ctl00_ctl03_btnSearch" class="submit">
+<div id="AdvancedSearchResultsContainer"></div>
+</li><li id="mobile-basket" class="element-mini-basket"><a href="/basket/shoppingcart.aspx"><i class="fa fa-shopping-cart fa-3x" aria-hidden="true"></i></a></li></ul></div>
+				</div>
+
+			</header><!-- End container-->
+		</div> <!-- End header -->
+
+		<div id="main" class="container">
+			<div id="menu" class="three columns">
+				<div id="site-menu"> <!--Start Site-menu (off-canvas div) -->
+<a href="#" class="toggle-nav" id="close-nav"><i class="fa fa-times fa-3x" aria-hidden="true"></i></a>
+					<div id="pMenubdy" class="esebdy"><ul id="pMenul0"><li><a href="/pl/Figurspil_147902.aspx" title="Figurspil">Figurspil</a></li><li><a href="/pl/Kortspil_147993.aspx" title="Kortspil">Kortspil</a></li><li><a href="/pl/Br%C3%A6tspil_147924.aspx" title="Brætspil">Brætspil</a></li><li><a href="/pl/Rollespil_147954.aspx" title="Rollespil">Rollespil</a></li><li><a href="/pl/B%C3%B8ger-Blade_147731.aspx" title="Bøger/Blade">Bøger/Blade</a></li><li><a href="/pl/TILBUD_147943.aspx" title="TILBUD">TILBUD</a></li></ul></div><div class="ese71bdy esebdy"><!-- Content template tilbud -->
+<div id="tilbud"><a href="/pl/TILBUD_147943.aspx" id="tilbudtekst" class="button">Tilbud</a></div></div>
+				</div> <!--End Site-menu (off-canvas div) -->
+			</div>
+			<div id="content" class="contentPane nine columns">
+				<div id="precontentContainer"><div class="ese71bdy esebdy"><!-- Content template customProductCategory -->
+<div class="customProductCategory">
+
+</div></div></div>
+    <div id="ShopContent">
+        
+    <!-- Content template Frontpage Slider -->
+<div style="text-align: center;"><div style="font-weight: bold;"><div style=""></div></div><div style=""><br></div><div style=""><a href="/pl/Figurspil_147902.aspx"><img src="/media/202/22112025.png" title="" alt=""></a></div><div style=""><br></div><div style=""><span style="font-size: 14pt; font-weight: bold;">Space Marine Preorders!!</span></div><div style=""><span style="font-size: 14pt; font-weight: bold;"><br></span></div><div style=""><span style="font-size: 14pt; font-weight: bold;">Udkommer lørdag d. 6. december!</span></div><div style=""><br></div><div style=""><hr></div><div style=""><a href="/pl/Figurspil-Kill-Team_195996.aspx"><img src="/media/202/08112025.png" title="" alt=""></a></div><div style=""><span style="font-family: &quot;Arial Black&quot;;"><span style="font-size: 18pt; font-weight: bold;">Kill Team nyheder!</span></span></div><div style=""><span style="font-weight: bold;"><span style="font-size: 14pt; font-family: &quot;Arial Black&quot;;"><br></span></span></div><div style=""><hr></div><div style=""><br></div><div style=""></div><div style=""><a href="/pl/Figurspil-Blood-Bowl_150037.aspx"><img src="/media/202/01112025.png" title="" alt=""></a></div><div style=""><span style="font-size: 14pt; font-weight: bold;">Blood Bowl Third Season!</span></div><div style=""><br></div><div style=""><hr></div><div style=""><br></div></div><div style="text-align: center;"></div><div style="text-align: center;"></div><br><div class="headerBar"><div class="headerText">Nyheder</div></div><br><div id="SliderBand"><div class="plist1009 plist"><div class="plistAreaHeader"><div class="plistRowOdd plistE6" style="display:inline-block;"><div class="prelement elementKindProduct" style="float:left"><div class="prmain"><div class="primg" onclick="javascript:document.location.href='/pi/Pokemon-Mega-Lucario-EX-Figure-Collection_21259431_147993.aspx';" style="cursor:pointer;"><a href="/pi/Pokemon-Mega-Lucario-EX-Figure-Collection_21259431_147993.aspx"><img src="/SL/PI/858/48/e0696b66-19d9-470a-b500-c7259249985d.png?RevisionNo=0_1" alt="Pokemon: Mega Lucario EX Figure Collection" style="display:inline-block;height:109px;width:159px;"></a></div></div></div><div class="prspacer" style="float:left"></div><div class="prelement elementKindProduct" style="float:left"><div class="prmain"><div class="primg" onclick="javascript:document.location.href='/pi/Pokemon-Phantasmal-Flames-Elite-Trainer-Box_21381777_147943.aspx';" style="cursor:pointer;"><a href="/pi/Pokemon-Phantasmal-Flames-Elite-Trainer-Box_21381777_147943.aspx"><img src="/SL/PI/858/48/ffdf42da-dc8d-498d-89d3-c989458c5dd6.png?RevisionNo=0_1" alt="Pokemon: Phantasmal Flames Elite Trainer Box " style="display:inline-block;height:140px;width:159px;"></a></div></div></div><div class="prspacer" style="float:left"></div><div class="prelement elementKindProduct" style="float:left"><div class="prmain"><div class="primg" onclick="javascript:document.location.href='/pi/Da-Red-Gobbo-s-Tinboy_21212356_147796.aspx';" style="cursor:pointer;"><a href="/pi/Da-Red-Gobbo-s-Tinboy_21212356_147796.aspx"><img src="/SL/PI/858/48/3efbc7bd-f320-40ae-bdc4-96f895fdbee1.png?RevisionNo=0_1" alt="Da Red Gobbo's Tinboy " style="display:inline-block;height:159px;width:120px;"></a></div></div></div><div class="prspacer" style="float:left"></div><div class="prelement elementKindProduct" style="float:left"><div class="prmain"><div class="primg" onclick="javascript:document.location.href='/pi/Star-Wars-Legion-Clone-Trooper-Infantry_21325323_147902.aspx';" style="cursor:pointer;"><a href="/pi/Star-Wars-Legion-Clone-Trooper-Infantry_21325323_147902.aspx"><img src="/SL/PI/858/48/1ef930c5-35df-4469-82e5-36c10321a7a9.png?RevisionNo=0_1" alt="Star Wars Legion: Clone Trooper Infantry" style="display:inline-block;height:144px;width:159px;"></a></div></div></div><div style="clear:both;"></div></div></div></div></div><script language="javascript">
+    $(document).ready(function () {
+      //$("#SliderBand").hide();
+        var sliderHTML = '';
+        $(".primg").each(function (index) {
+            var hPrefix = '';
+            var hPostfix = '';
+            if (index % 3 == 0) { var hPrefix = '<div style="width:570px;" class="slides">'; }
+            if (index % 3 == 2) { var hPostfix = '</div>'; }
+            sliderHTML = sliderHTML + hPrefix + '<div class="slSlideMain">';
+            //images
+            sliderHTML = sliderHTML + '<div class="slImage">' + $(this).html() + '</div>';
+
+            sliderHTML = sliderHTML + '<div class="slMain">';  //div main
+            //product text
+            sliderHTML = sliderHTML + '<div class="slPtext">';  //div
+            sliderHTML = sliderHTML + '<A href="' + $(this).next(".hlink").attr("href") + '">'; //A href
+            sliderHTML = sliderHTML + $(this).next(".hlink").html();  //text
+            sliderHTML = sliderHTML + '</A>';
+            sliderHTML = sliderHTML + '</div>';
+
+            //icons
+            sliderHTML = sliderHTML + '<div class="slIcons">';  //div
+            sliderHTML = sliderHTML + $(this).parent().next(".prsi").html();
+            sliderHTML = sliderHTML + '</div>';
+
+            sliderHTML = sliderHTML + '</div>'; //div main
+
+            sliderHTML = sliderHTML + '</div>' + hPostfix;
+
+        });
+        if (sliderHTML.substr(-6, 6) != '</div>') { sliderHTML = sliderHTML + '</div>'; }
+        $("#phSliderBand").append(sliderHTML);
+
+        //Sæt title på alle billeder uden title
+        $(".slImage").children("a").attr('title', $(".slImage").children("a").children("img").attr('alt'));
+        $("#phSliderBand").show();
+
+        /*$('#phSliderBand').cycle({
+            fx: "scrollHorz",
+            timeout: 6000,
+            speed: 1500,
+            delay: -500,
+            sync: true,
+            pause: 1,
+            slides: ".slides",
+            easing: "easeInOutCirc",
+            prev: '#sliderPrev',
+            next: '#sliderNext',
+            pauseOnHover: true
+        });*/
+
+    });
+</script>
+
+    </div>
+    <div id="postcontentContainer"></div>
+			</div>
+		</div> <!-- End main-->
+
+		<div id="footer">
+				<footer class="container">
+					<div class="ese71bdy esebdy"><!-- Content template Responsive BottomPane -->
+<div class="row"><div class="three columns"><div id="bottomInfoMenu1" class="content"><h1>Information</h1>
+
+<!-- bottomInfoMenu1Ul generated at 2025-11-25T17:07:57.9839216Z --><ul class="shopMenu" mode="Text">
+	<li><a href="/info/Aktivitetskalender_7484l1.aspx">Aktivitetskalender</a></li><li><a href="/info/Forsendelse_7514l1.aspx">Forsendelse</a></li><li><a href="/customers/Terms.aspx">Handelsbetingelser</a></li><li><a href="/info/Lagerstatus-Leveringstid_7516l1.aspx">Lagerstatus/Leveringstid</a></li>
+</ul></div></div><div class="three columns"><div id="bottomInfoMenu2" class="content"><h1>Kontakt</h1><div id="bottomInfoMenu2" class="content"><p>Adresse: Tøndervej 54B, 6000 Kolding</p><p>Tlf.: +45 27 11 59 04</p><p>E-mail: goodgames@goodgames.dk</p></div><a id="bottompane-facebook" href="https://www.facebook.com/Good-Games-1467582133519341/" target="_blank"><span class="fa fa-facebook-square fa-4x" aria-hidden="true"></span></a></div></div><div class="three columns"><div id="bottomInfoMenu3" class="content"><h1>Åbningstider</h1><div id="bottomInfoMenu3" class="content"><p>Mandag - Fredag: 10.00 - 16.00</p><p>Lørdag: Lukket</p><p>Søndag: Lukket</p></div></div></div><div class="three columns"><div id="bottomInfoMenu4" class="content"><div class="trustpilot-element"><br><a href="https://dk.trustpilot.com/review/www.goodgames.dk" target="_blank"><img src="/media/202/Logo/trustpilotLogo.svg"></a></div></div></div></div></div>
+				</footer>
+		</div> <!-- End footer -->
+	</div> <!-- End site-canvas (off-canvas div)-->
+</div> <!-- end site-wrapper (off-canvas div)-->
+    
+<script language="javascript" type="text/javascript">
+function TrapCR(btn, e){
+ if (e.keyCode == 13)
+ { 
+if (e.preventDefault)
+e.preventDefault();
+if (e.stopPropagation) 
+e.stopPropagation();
+if (e.returnValue)
+ e.returnValue = false;
+if (e.cancel);
+ e.cancel = true;
+if (e.cancelBubble);
+ e.cancelBubble = true;
+ btn.click();
+ } 
+}
+</script>
+</form>
+    
+    
+    
+
+
+</body></html>

@@ -1,0 +1,1603 @@
+<html lang="da" style="--scrollBarWidth: 15;"><head><script>
+    function gtag() {
+        window.dataLayer = window.dataLayer || [];
+        dataLayer.push(arguments);
+    }
+
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+        /**
+         * init
+         */
+        init                       : function () {
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+                this.consents.push('functional');
+            }
+
+            var consentOptions = this.getConsentOptionsFromCookie();
+            if (consentOptions) {
+                                if (parseInt(consentOptions.statistic)) {
+                    this.consents.push('statistic');
+                }
+                                if (parseInt(consentOptions.marketing)) {
+                    this.consents.push('marketing');
+                }
+                                if (parseInt(consentOptions.personal)) {
+                    this.consents.push('personal');
+                }
+                            }
+
+            this.setDefaultConsentMode();
+        },
+        consentGivenCallbacks      : [],
+        consentGiven               : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent                 : function (type) {
+            if (!this.hasConsent(type)) {
+                this.consents.push(type);
+            }
+        },
+        removeConsent              : function (type) {
+            if (this.hasConsent(type)) {
+                this.consents.splice(this.consents.indexOf(type), 1);
+            }
+        },
+        triggerConsentGiven        : function () {
+            this.updateConsentMode();
+
+            for (const callback of this.consentGivenCallbacks) {
+                callback.apply(this);
+            }
+        },
+        hasConsent                 : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider                 : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        getConsentOptionsFromCookie: function () {
+            var cookies    = document.cookie;
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                return JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+            }
+            return false;
+        },
+        changeConsent              : function (types) { //Object with type and value = 1 or 0
+            let consentOptions = this.getConsentOptionsFromCookie();
+            //Loop types object
+            for (var type in types) {
+                consentOptions[type] = types[type];
+            }
+
+            this.saveConsent(consentOptions);
+        },
+        saveConsent(options) { //SHOULD ONLY BE USED BY changeConsent or GdprWidget.saveChoice unless you know what you are doing.
+            var data = {
+                'vm-gdpr-accept': true,
+                'vm-gdpr'       : options,
+            };
+
+            this.consents = []; //Reset consent in case a consent is removed.
+                        if (parseInt(data['vm-gdpr']['statistic'])) {
+                Gdpr.addConsent('statistic');
+            }
+                        if (parseInt(data['vm-gdpr']['marketing'])) {
+                Gdpr.addConsent('marketing');
+            }
+                        if (parseInt(data['vm-gdpr']['personal'])) {
+                Gdpr.addConsent('personal');
+            }
+            
+            Gdpr.triggerConsentGiven();
+            Gdpr.saveCookieSettings(data);
+        },
+        saveCookieSettings: function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert('Beklager, der skete en fejl. Prøv igen...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        setDefaultConsentMode() {
+            gtag('consent', 'default', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted', // functional
+                wait_for_update        : 2000
+            })
+        },
+        updateConsentMode() {
+            gtag('consent', 'update', {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: 'granted', // functional
+                security_storage       : 'granted' // functional
+            })
+        }
+    };
+
+    Gdpr.init();
+</script>
+
+        <meta charset="utf-8">        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Lej et opbevaringsrum i Varde - Book online i dag </title>
+        <meta property="og:title" content="Lej et opbevaringsrum i Varde - Book online i dag "><meta name="description" content="Hos Elefantkassen har du mulighed for at opbevare dine ting i Tistrup nær Varde. Opbevaring hos os er både nemt, billigt og sikkert. Se vores rum online."><meta property="og:description" content="Hos Elefantkassen har du mulighed for at opbevare dine ting i Tistrup nær Varde. Opbevaring hos os er både nemt, billigt og sikkert. Se vores rum online."><meta property="og:image" content="https://www.elefant-kassen.dk/app/webroot/_resized/uploads/elefantkassen-opbevaring-logo-81d543f490227e59c18dd0f3896717e3.png">        <link rel="stylesheet" href="/app/plugins/EsensTheme/webroot/css/styles.min.css?timestamp=1712651261">        
+<style type="text/css" media="all">.section-606.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:none;}</style>
+<style type="text/css" media="all">.section-530.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:none;}</style>
+<style type="text/css" media="all">.section-553.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:none;}</style>
+<style type="text/css" media="all">.section-554.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:none;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-slider-173 .container-fluid{padding:0;}#container-173.slider--style-1{margin-top:0px;margin-bottom:0px;}</style>
+<style type="text/css" media="all">.section-611{background-color:#8cc152;color:#ffffff !important;margin-top:0px;margin-bottom:0px;}.section-611 h1, .section-611 h2, .section-611 h3, .section-611 h4, .section-611 h5, .section-611 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-612{background-color:#8cc152;color:#ffffff !important;margin-top:0px;margin-bottom:0px;}.section-612 h1, .section-612 h2, .section-612 h3, .section-612 h4, .section-612 h5, .section-612 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-613{background-color:#8cc152;color:#ffffff !important;margin-top:0px;margin-bottom:0px;}.section-613 h1, .section-613 h2, .section-613 h3, .section-613 h4, .section-613 h5, .section-613 h6{color:inherit;}</style>
+<style type="text/css" media="all">.section-614{background-color:#8cc152;color:#ffffff !important;margin-top:0px;margin-bottom:0px;}.section-614 h1, .section-614 h2, .section-614 h3, .section-614 h4, .section-614 h5, .section-614 h6{color:inherit;}</style>
+<style type="text/css" media="all">#section-607{background-color:#ffce54;margin-top:15px;margin-bottom:15px;}#section-607:hover img{opacity:0.1;}#section-607 img{opacity:0.5;}#section-607 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-607:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-533{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-533:hover img{opacity:0.1;}#section-533 img{opacity:0.5;}#section-533 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-533:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-534{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-534:hover img{opacity:0.1;}#section-534 img{opacity:0.5;}#section-534 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-534:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-532{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-532:hover img{opacity:0.1;}#section-532 img{opacity:0.5;}#section-532 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-532:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-597{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-597:hover img{opacity:0.1;}#section-597 img{opacity:0.5;}#section-597 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-597:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">.section-562.entry-pictogram__item{padding:0px 0px 0px 0px;margin-top:0px;margin-bottom:0px;}.section-562.entry-pictogram__item .entry-pictogram__item__icon{border:solid0px;}.section-562.entry-pictogram__item .entry-pictogram__item__content{text-align:left;}</style>
+<style type="text/css" media="all">.section-563.entry-pictogram__item{padding:0px 0px 0px 0px;margin-top:0px;margin-bottom:0px;}.section-563.entry-pictogram__item .entry-pictogram__item__icon{border:solid0px;}.section-563.entry-pictogram__item .entry-pictogram__item__content{text-align:left;}</style>
+<style type="text/css" media="all">.section-564.entry-pictogram__item{padding:0px 0px 0px 0px;margin-top:0px;margin-bottom:0px;}.section-564.entry-pictogram__item .entry-pictogram__item__icon{border:solid0px;}.section-564.entry-pictogram__item .entry-pictogram__item__content{text-align:left;}</style>
+<style type="text/css" media="all">.infoBox{background:#80d2f2;padding:5px;}</style>
+<style type="text/css" media="all">#widget-9 .footer--style-1__top{background-color:#323a4c;color:#ffffff;}#widget-9 .footer--style-1__top h1, #widget-9 .footer--style-1__top h2, #widget-9 .footer--style-1__top h3, #widget-9 .footer--style-1__top h4, #widget-9 .footer--style-1__top h5, #widget-9 .footer--style-1__top h6{color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link{background-color:#3bb9eb;color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link:hover{background-color:#80d2f2;color:#ffffff;}#widget-9 .footer--style-1__bottom{background-color:#272e3d;color:#999999;}</style>                <script type="text/javascript">var applicationWebroot = '/';</script>
+        <link rel="stylesheet" href="/app/plugins/EsensTheme/webroot/vendor/fontawesome-pro-5.7.2/css/all.min.css?timestamp=1555052372">    
+                        <!-- Google Tag Manager -->
+                        <script type="text/text" data-gdpr-category="functional">
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-5TXVK7SC");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        </head>
+    <body class="site page-id-49" style="background-color: #ffffff;">
+                        <script type="text/text" data-gdpr-category="functional">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprFunctionalEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="personal">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprPersonalEnabled'});
+                        </script>
+                        
+        
+        <div class="site__wrapper--full-width">
+            <header class="header-wrapper">
+                
+<header class="header-shop--style-1">
+	<div class="header__top">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+                    
+                    
+                    
+                    
+						<ul class="header__top__payment-cards">
+                                                                                        									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/dk-kort-bd07d0ae3e7fc667ab959bcfc1e02269.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/dk-kort-bd07d0ae3e7fc667ab959bcfc1e02269.png">									</li>
+                                                                                            									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-kort-70e86d1004b3bb8e9c2e95d6460880e3.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-kort-70e86d1004b3bb8e9c2e95d6460880e3.png">									</li>
+                                                                                                                                                                                                                                                						</ul>
+
+                    
+
+
+                    						<ul class="header__top__contact hidden-xs hidden-sm">
+							<li><span class="icon"><i class="fa fa-phone"></i></span>Ring til os på : 21 25 63 24</li>
+							<li><span class="icon"><i class="fa fa-envelope"></i></span><a href="mailto:info@elefant-kassen.dk">info@elefant-kassen.dk</a></li>
+						</ul>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="header__middel">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+                    <a href="https://www.elefant-kassen.dk/"><img src="/app/webroot/uploads/logo-elefant-kassen.png?timestamp=1541680257" class="logo lazyloaded" alt="" data-src="/app/webroot/uploads/logo-elefant-kassen.png?timestamp=1541680257"></a>
+					<div class="selling-points hidden-xs hidden-sm">
+						<div class="vertical-align">
+                                                        								<div class="selling-points__item">
+									<h6>ADGANG TIL DIT RUM 24/7</h6>
+									<p>- du har adgang til dit depotrum hele døgnet</p>
+								</div>
+                                                        								<div class="selling-points__item hidden-md">
+									<h6>SIKKER ADGANG TIL DIT RUM</h6>
+									<p>- alle rum er overvåget og har adgang med nøglebrik</p>
+								</div>
+                            						</div>
+					</div>
+
+                    <a href="/shop/checkout/checkout/1">
+	<div class="basket">
+		<span class="icon"></span>
+		<div class="basket__amount">0</div>
+	</div>
+</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="header__bottom">
+		<div class="container js-header-container">
+			<div class="row">
+				<div class="col-xs-12">
+					<div class="clearfix">
+						<a class="dropdown-shop hidden-md hidden-lg " href="javascript:void(0);" style="text-decoration: none;">
+							<span class="icon"></span>
+						</a>
+					</div>
+                    						<nav class="header__nav-shop">
+                            <ul class="primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-58" class="parent"><a href="/lej-et-rum" id="navigation-menu-58" target="_self">Lej rum</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-59"><a href="/lej-et-rum/store-rum" id="navigation-menu-59" target="_self">Store rum</a></li><li id="navigation-menu-item-60"><a href="/lej-et-rum/mellem-rum" id="navigation-menu-60" target="_self">Mellem rum</a></li><li id="navigation-menu-item-61"><a href="/lej-et-rum/smaa-rum" id="navigation-menu-61" target="_self">Små rum</a></li></ul></li><li id="navigation-menu-item-68"><a href="/pulterkammeret" id="navigation-menu-68" target="_self">Elefantens-pulter-kammer</a></li><li id="navigation-menu-item-52" class="parent"><a href="https://www.elefant-kassen.dk/om-os" id="navigation-menu-52" target="_self">Om os</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-62"><a href="https://www.elefant-kassen.dk/om-os/cookie-og-privatlivspolitik" id="navigation-menu-62" target="_self">Cookie- og privatlivspolitik</a></li></ul></li><li id="navigation-menu-item-51"><a href="https://www.elefant-kassen.dk/kontakt" id="navigation-menu-51" target="_self">Kontakt</a></li><li id="navigation-menu-item-67"><a href="https://www.elefant-kassen.dk/presse" id="navigation-menu-67" target="_self">Presse</a></li><li id="navigation-menu-item-50" class="parent"><a href="https://www.elefant-kassen.dk/handelsbetingelser" id="navigation-menu-50" target="_self">Handelsbetingelser</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-57"><a href="https://www.elefant-kassen.dk/handelsbetingelser/lejebetingelser" id="navigation-menu-57" target="_self">Lejebetingelser</a></li><li id="navigation-menu-item-53"><a href="https://www.elefant-kassen.dk/faq" id="navigation-menu-53" target="_self">FAQ</a></li><li id="navigation-menu-item-63"><a href="https://www.elefant-kassen.dk/handelsbetingelser/tilmelding-til-pbs" id="navigation-menu-63" target="_self">Tilmelding til PBS</a></li></ul></li><li id="navigation-menu-item-56"><a href="https://www.elefant-kassen.dk/aabningstider" id="navigation-menu-56" target="_self">Åbningstider</a></li></ul>						</nav>
+                    				</div>
+			</div>
+		</div>
+	</div>
+</header>
+
+
+
+<style type="text/css" media="all">.header-shop--style-1 .header__top{background-color:#697382;color:#ffffff;height:50px;border:solid5;}</style>
+            </header>
+
+            
+            
+<header class="header-wrapper">
+
+    
+</header>
+
+<section class="vmcms-navigation-container-slider vmcms-navigation-container-slider-173"><div class="container-fluid">
+	<section id="container-173" class="slider slider--style-1 owl-carousel owl-loaded owl-drag" style="height:500px;" data-disable-pause-on-hover="false" data-time-per-slide="" data-loop="false">
+        
+
+
+
+
+
+
+
+
+
+
+
+	<div class="owl-stage-outer owl-height" style="height: 500px;"><div class="owl-stage" style="transform: translate3d(0px, 0px, 0px); transition: all; width: 2972px;"><div class="owl-item active" style="width: 743px;"><div class="section-606 slider__item   slider--style-1__item color-tone--dark " style="height: 500px; background: url('/app/webroot/_resized/uploads/Top%20billeder/pulterkammer/20210415_150644-1aeff7010d4948860824608c6d1dc1b5.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #376a7a;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h1 style="text-align: center;">Elefantens-pulter-kammer til opbevaring af dine ting</h1>
+<p style="text-align: center;"><span style="font-size: 20px;">Lej et elefantens-pulter-kammer fra&nbsp;<span style="color: yellow; font-weight: bold; font-size: 28px;">KUN 100,-/md.</span></span></p>
+<p style="text-align: center;"><a class="btn btn--normal btn__cms__primary" href="/pulterkammeret">Lej et elefantens-pulter-kammer</a></p>                                </div>
+    </div>
+</div></div><div class="owl-item" style="width: 743px;"><div class="section-530 slider__item   slider--style-1__item color-tone--dark " style="height: 500px; background: url('/app/webroot/_resized/uploads/Top%20billeder/topslider-1-97007aab6c3db6c070024a39786b0b81.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #376a7a;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h1 style="text-align: center;">Vi tilbyder at opbevare stort som småt for dig</h1>
+<p style="text-align: center;"><span style="font-size: 20px;">Lej et depotrum der passer til dine behov</span></p>
+<p style="text-align: center;"><a class="btn btn--normal btn__cms__primary" href="/lej-et-rum">Se alle vores depotrum</a></p>                                </div>
+    </div>
+</div></div><div class="owl-item" style="width: 743px;"><div class="section-553 slider__item   slider--style-1__item color-tone--dark " style="height: 500px; background: url('/app/webroot/_resized/uploads/Top%20billeder/pic-top-2-794b6e02d9f2966e2b5ec524bb2e0cb0.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #376a7a;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h1 style="text-align: center;">Nem og hurtig oprettelse</h1>
+<p style="text-align: center;"><span style="font-size: 20px;">Det er nemt og hurtigt at få dit eget depotrum</span></p>
+<p style="text-align: center;"><a class="btn btn--normal btn__cms__primary" href="/faq">Få dit eget depotrum</a></p>                                </div>
+    </div>
+</div></div><div class="owl-item" style="width: 743px;"><div class="section-554 slider__item   slider--style-1__item color-tone--dark " style="height: 500px; background: url('/app/webroot/_resized/uploads/Billeder/photo-1528732533941-ffd7083d5dfe-5d1bfdfe9cfa3d6d7b380ea7aae5e9d8.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #376a7a;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h1 style="text-align: center;">Vi donerer penge til truede elefanter</h1>
+<p style="text-align: center;"><span style="font-size: 20px;">Elefant-kassen donerer penge til en god sag</span></p>
+<p style="text-align: center;"><a class="btn btn--normal btn__cms__primary" href="/om-os">Læs mere her</a></p>                                </div>
+    </div>
+</div></div></div></div><div class="owl-nav"><div class="owl-prev disabled"></div><div class="owl-next"></div></div><div class="owl-dots"><div class="owl-dot active"><span></span></div><div class="owl-dot"><span></span></div><div class="owl-dot"><span></span></div><div class="owl-dot"><span></span></div></div></section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-230" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 15px; padding-bottom: 0px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-lg-3">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-611  a{text-decoration:none;}</style>
+
+
+<div class="section-611 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <p><strong>Pulterrum loftet: Rum 19 ledig</strong></p>
+<p>&nbsp;</p>
+<p><strong>Pulterrum: Rum 29 ledig</strong></p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-lg-3">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-612  a{text-decoration:none;}</style>
+
+
+<div class="section-612 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-lg-3">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-613  a{text-decoration:none;}</style>
+
+
+<div class="section-613 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <p>&nbsp;mellemrum:rum 19 ledig</p>
+<p><strong>&nbsp;mellem rum: rum 16 ledig</strong></p>
+<p><strong>mellem rum: rum 30 ledig</strong></p>	</div>
+
+
+</div>
+
+
+</div><div class="col-xs-12 col-lg-3">
+
+
+<style type="text/css" media="all">.bg{position:absolute;content:"";width:100%;height:100%;top:0;left:0;bottom:0;right:0;z-index:0;}.section-614  a{text-decoration:none;}</style>
+
+
+<div class="section-614 " style="overflow: hidden; position: relative; padding:0px 0px 0px 0px;">
+
+    
+	<div style="position: relative; z-index: 10; text-align: left;">
+        <p>&nbsp;Små rum: rum 21 ledig</p>
+<p>Små rum: rum 6 ledig</p>	</div>
+
+
+</div>
+
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-174" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 30px; padding-bottom: 90px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-md-4 col-lg-3">
+<div id="section-607" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/pulterkammeret" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-eb9b25cacf151515fb71b534e8d4370f.png" class="img-responsive  lazyload" width="740" height="540" alt="" data-src="/app/webroot/_resized/uploads/Top%20billeder/pulterkammer/20210415_150644-a8181a665afe55cb622291c1a7778a84.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <h3 style="text-align: center;"><span style="font-size: 32px;"><strong><span style="font-size: 22px;">ELEFANTENS-PULTER-KAMMER</span><br></strong></span><span style="font-size: 14px;">SMÅ/STORE KASSER<br><br><span style="font-size: 24px;"><strong>3 m3</strong></span></span></h3>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4 col-lg-3">
+<div id="section-533" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/lej-et-rum/store-rum" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-eb9b25cacf151515fb71b534e8d4370f.png" class="img-responsive  lazyload" width="740" height="540" alt="" data-src="/app/webroot/_resized/uploads/indgange/indgang-stortrum-50692d56cdd6680220c35dbab177236d.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>STORE RUM<br></strong></span><span style="font-size: 14px;">HER ER DER PLADS TIL EN ELEFANT<br><br><span style="font-size: 24px;"><strong>20 - 30 m3</strong></span></span></p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4 col-lg-3">
+<div id="section-534" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/lej-et-rum/mellem-rum" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-eb9b25cacf151515fb71b534e8d4370f.png" class="img-responsive  lazyload" width="740" height="540" alt="" data-src="/app/webroot/_resized/uploads/indgange/indgang-mellemrum-d532954bf19401f5b219e72c01572c1a.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>MELLEM RUM<br></strong></span><span style="font-size: 14px;">TIL DIG DER HAR BRUG FOR PLADS<br><br><span style="font-size: 24px;"><strong>10 - 18 m3</strong></span></span></p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4 col-lg-3">
+<div id="section-532" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/lej-et-rum/sma-rum" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-eb9b25cacf151515fb71b534e8d4370f.png" class="img-responsive  lazyload" width="740" height="540" alt="" data-src="/app/webroot/_resized/uploads/indgange/indgang-lille-rum-1ee8db22d9b1e663de2299a944e54c1e.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>SMÅ RUM<br></strong></span><span style="font-size: 14px;">IDEEL TIL MINDRE TING<br><br><span style="font-size: 24px;"><strong>5 - 8 m3</strong></span></span></p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4 hidden-xs hidden-sm hidden-md hidden-lg">
+<div id="section-597" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/lej-et-rum/sma-rum" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-eb9b25cacf151515fb71b534e8d4370f.png" class="img-responsive  lazyload" width="740" height="540" alt="" data-src="/app/webroot/_resized/uploads/indgange/indgang-lille-rum-1ee8db22d9b1e663de2299a944e54c1e.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>ELEFANTENS-PULTER-KAMMER<br></strong></span><span style="font-size: 14px;">IDEEL TIL MINDRE TING<br><br><span style="font-size: 24px;"><strong>3 - 3 m3</strong></span></span></p>            		</div>
+	</div>
+</div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-193" style="position: relative; background-color: rgb(245, 247, 249); padding-top: 30px; padding-bottom: 45px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12">
+<div class="heading" style="padding-top: 15px; padding-bottom: 30px; text-align: center;">
+    <h2 style="color: inherit;">Derfor er vi det rigtige valg</h2>    </div></div><div class="col-xs-12 col-lg-4">
+<div class="section-562 entry-pictogram__item ">
+
+    
+	<div class="entry-pictogram__item__icon icon--large offset--none">
+		<span class="fas"></span>
+	</div>
+	<div class="entry-pictogram__item__content">
+		<h3 class="" style="margin-top: 0px; margin-bottom: 0px;"></h3>
+		<p></p><h3 style="text-align: center;"><span style="font-size: 28px;"><strong>Nem og sikker opbevaring</strong></span></h3>
+<p style="text-align: center;"><span style="font-size: 16px;"><strong>Dine ejendele er sikret hos os</strong></span></p><p></p>
+	</div>
+</div>
+
+
+
+</div><div class="col-xs-12 col-lg-4">
+<div class="section-563 entry-pictogram__item ">
+
+    
+	<div class="entry-pictogram__item__icon icon--large offset--none">
+		<span class="fas"></span>
+	</div>
+	<div class="entry-pictogram__item__content">
+		<h3 class="" style="margin-top: 0px; margin-bottom: 0px;"></h3>
+		<p></p><h3 style="text-align: center;"><span style="font-size: 28px;"><strong>Vi passer på dine ting</strong></span></h3>
+<p style="text-align: center;"><span style="font-size: 16px;"><strong>Ren, tør og sikker opbevaring</strong></span></p><p></p>
+	</div>
+</div>
+
+
+
+</div><div class="col-xs-12 col-lg-4">
+<div class="section-564 entry-pictogram__item ">
+
+    
+	<div class="entry-pictogram__item__icon icon--large offset--none">
+		<span class="far"></span>
+	</div>
+	<div class="entry-pictogram__item__content">
+		<h3 class="" style="margin-top: 0px; margin-bottom: 0px;"></h3>
+		<p></p><h3 style="text-align: center;"><span style="font-size: 28px;">Hurtig oprettelse</span></h3>
+<p style="text-align: center;"><span style="font-size: 16px;"><strong>Hurtigt og enkelt at komme i gang</strong></span></p><p></p>
+	</div>
+</div>
+
+
+
+</div><div class="col-xs-12"><div style="padding: 5% 0% 2% 0%">
+    <p style="text-align: center;"><a href="/lej-et-rum" class="btn btn--normal btn__cms__primary"><strong>Find et depotrum der passer dig</strong></a></p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-210 animation-one" style="position: relative; background-color: rgb(222, 226, 231); padding-top: 30px; padding-bottom: 30px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12">
+<div class="embed-responsive embed-responsive-16by9">
+	<div class="gdpr-blocked js-blocked-by-gdpr-element">
+    <h2 class="gdpr-blocked__title js-gdpr-blocked-title">Youtube videoen er blokeret</h2>
+    <p class="gdpr-blocked__text js-gdpr-blocked-text">Youtube videoen er blokeret for at overholde databeskyttelseslovgivning. Acceptere marketing cookies for at se Youtube videoen.</p>
+    <div class="gdpr-blocked__footer" style="margin-top: auto">
+        <div class="gdpr-blocked__footer__accept">
+            <button class="gdpr-blocked__footer__accept__button js-gdpr-blocked-accept btn btn-primary">
+                Tillad cookies            </button>
+        </div>
+        <div class="gdpr-blocked__footer__reconsider">
+            <button class="gdpr-blocked__footer__reconsider__button js-gdpr-blocked-reconsider btn btn-secondary">Læs mere om cookies</button>
+        </div>
+    </div>
+</div><iframe class="embed-responsive-item" data-gdpr-src="https://www.youtube.com/embed/LhheFEQaKBw" data-gdpr-category="marketing" data-gdpr-blocked-element-category="marketing" data-gdpr-blocked-element-title="Youtube videoen er blokeret" data-gdpr-blocked-element-text="Youtube videoen er blokeret for at overholde databeskyttelseslovgivning. Acceptere marketing cookies for at se Youtube videoen." style="display: none;"></iframe>
+</div>
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-192" style="position: relative; background-color: rgb(153, 178, 109); padding-top: 30px; padding-bottom: 45px;"><div class="jsMove-vmcms-navigation-container-default-192 lazyload" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; bottom: 0; right: 0; background-repeat: no-repeat; background-position: center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover; opacity: 0.2;" data-sizes="auto" data-bgset="/app/webroot/_resized/uploads/Billeder/photo-1527161153332-99adcc6f2966-c5affbf7261a1260087c00911f25cf06.jpg [--xs] | /app/webroot/_resized/uploads/Billeder/photo-1527161153332-99adcc6f2966-95b71e0c0d18732e32829b823aa3a920.jpg [--sm] | /app/webroot/_resized/uploads/Billeder/photo-1527161153332-99adcc6f2966-83ad94a0ebb445d1c964ec5d035bbf18.jpg [--md] | /app/webroot/_resized/uploads/Billeder/photo-1527161153332-99adcc6f2966-38353c95df1812a06ee635a4bcc03dac.jpg [--lg] | /app/webroot/_resized/uploads/Billeder/photo-1527161153332-99adcc6f2966-90ee3da95c7cd1a936a45fb727185849.jpg"></div><div class="container"><div id="">
+    		
+            <div class="row"><div class="col-xs-12"><div style="padding: 2% 0% 2% 0%">
+    <h2 style="text-align: center; color: #fff;">Vi støtter truede elefanter</h2>
+<p style="text-align: center; color: #fff;"><span style="font-size: 18px;">Når du lejer et depotrum hos Elefant-kassen støtter du samtidig de truede elefanter. <br></span><span style="font-size: 18px;">Elefant-kassen støtter nemlig indsatsen for at bevare elefanten i naturen.</span></p>
+<p style="text-align: center; color: #fff;"><span style="font-size: 18px;">Elefant-kassen er med til, at bekæmpe krybskytteriet på elefanterne, bevare deres levesteder <br>og uddanne park rangers, der kan beskytte de kæmpestore dyr.</span></p></div>
+
+</div><div class="col-xs-12"><div style="padding: 0% 0% 0% 0%">
+    <p style="text-align: center;"><strong><a href="/om-os" class="btn btn--normal btn__cms__primary btn__secondary">Læs mere om os</a></strong></p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-googlemap vmcms-navigation-container-googlemap-191"><div class="container-fluid"><div class="gdpr-blocked js-blocked-by-gdpr-element">
+    <h2 class="gdpr-blocked__title js-gdpr-blocked-title">Google maps er blokeret</h2>
+    <p class="gdpr-blocked__text js-gdpr-blocked-text">Acceptere marketing cookies før du kan få adgang til google maps.</p>
+    <div class="gdpr-blocked__footer" style="margin-top: auto">
+        <div class="gdpr-blocked__footer__accept">
+            <button class="gdpr-blocked__footer__accept__button js-gdpr-blocked-accept btn btn-primary">
+                Tillad cookies            </button>
+        </div>
+        <div class="gdpr-blocked__footer__reconsider">
+            <button class="gdpr-blocked__footer__reconsider__button js-gdpr-blocked-reconsider btn btn-secondary">Læs mere om cookies</button>
+        </div>
+    </div>
+</div><div class="row" data-gdpr-blocked-element-category="marketing" data-gdpr-blocked-element-title="Google maps er blokeret" data-gdpr-blocked-element-text="Acceptere marketing cookies før du kan få adgang til google maps." style="display: none;">
+	<div id="map" style="width: 100%;height: 550px"></div>
+</div>
+
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-205 animation-three" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 30px; padding-bottom: 30px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12"><div style="padding: 0% 0% 0% 15%">
+    <h1>Opbevaring i Tistrup nær Varde</h1>
+<p>Hvis du bor i Tistrup, Varde eller omegn, kan du nu udvide garagen med et ekstra opbevaringsrum <br>hos Elefant-kassen. Hos os kan du året rundt opbevare dine ting tørt og sikkert.&nbsp;</p>
+<p>Det er både nemt, sikkert og billigt at leje vores opbevaringsrum.</p>
+<p>Vi har videoovervågning 24/7. Du har adgang til dit opbevaringsrum døgnet rundt <br>og kommer ind med din personlige nøglebrik. <br>Vi har gode tilkørselsforhold og aflæsning under tag.&nbsp;</p>
+<h2><span style="font-size: 18px;">Lej en måned ad gangen</span></h2>
+<p style="text-align: left;">Opbevaringsrummene kan opsiges fra måned til måned og vi har ingen bindingsperiode.&nbsp;</p>
+<p style="text-align: left;">Vi udlejer opbevaringsrum i både kortere og længere perioder. <br>Så uanset om du har brug for opbevaring fordi du skal flytte, rejse, lave om, <br>opbevare vinterdæk til bilen, eller har behov for at opbevare ting i en længere periode, <br>så har Elefant-kassen masser af opbevaringsmuligheder til dig.</p>
+<h2><span style="font-size: 18px;">Der er mange muligheder med vores opbevaringsrum</span></h2>
+<p>Vores kunder bruger vores opbevaringsrum til mange forskellige former for opbevaring.</p>
+<p>Du kan bruge vores rum som ekstra opbevaring, istedet for et loftrum eller kælderrum, <br>eller som en ekstra garage til motorcyklen. Du kan også bruge vores rum som et ekstra lagerrum, <br>hvis du eksempelvis har din egen virksomhed eller bare har brug for ekstra plads. Du kan også bruge <br>vores opbevaringsrum mens du flytter eller mens du er ude at rejse i en kortere eller længere periode.</p>
+<h2><span style="font-size: 18px;">Opbevar alt lige fra vinterdæk til en elefant</span></h2>
+<p>Rummene varierer i størrelsen fra 5 m<sup>3</sup> - 125 m<sup>3</sup>, og er inddelt i kategorierne: små rum, mellem rum og store rum.&nbsp;</p></div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-229 animation-three" style="position: relative; background-color: rgb(245, 247, 249); padding-top: 30px; padding-bottom: 30px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-lg-6"><div style="padding: 0% 0% 0% 15%">
+    <p><img class="img-responsive img-fluid lazyload" src="/app/webroot/_resized/img/spacer-f82310f68f8f6bbbe77f0af38e1337d5.png" alt="" width="789" height="243" data-src="/app/webroot/_resized/uploads/lag_foelgelogoer_1_dk-ee3bab86d5352073ff07660e7d472409.png"></p>
+<p><strong><a href="https://ec.europa.eu/info/food-farming-fisheries/key-policies/common-agricultural-policy/rural-development#ruraldevelopmentfundsandprogrammes">Læs mere her&nbsp;om den Europæiske Landbrugsfond...</a></strong></p></div>
+
+</div></div>        </div>
+
+</div></section>
+<footer class="footer-wrapper">
+
+    
+</footer>
+
+            <footer class="footer-wrapper">
+                <footer id="widget-9" class="footer--style-1">
+	<div class="footer--style-1__top">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+
+                    						<div class="footer-content-wrapper height-eqalizer height-eqalizer-6576" style="height: 350.922px;">
+                            <h3>Kontakt Elefantkassen</h3>
+<p><span style="font-size: 16px;">Vardevej 47</span><br><span style="font-size: 16px;">6862 Tistrup</span><br><span style="font-size: 16px;">Danmark</span></p>
+<p><span style="font-size: 16px;">E-mail: info@elefant-kassen.dk</span><br><span style="font-size: 16px;">Tlf: 42 55 64 69</span></p>
+<p><span style="font-size: 16px;">CVR: 66668118</span></p>						</div>
+
+                        						<div class="footer-content-wrapper height-eqalizer height-eqalizer-6927" style="height: 324.734px;">
+                            <h3>Lej et depotrum</h3>
+<p><span style="font-size: 16px;"><a href="/lej-et-rum/store-rum">Store rum (20-30 m3)</a></span><br><span style="font-size: 16px;"> <a href="/lej-et-rum/mellem-rum">Mellem rum (10-18 m3)</a></span><br><span style="font-size: 16px;"> <a href="/lej-et-rum/sma-rum">Små rum (5-8 m3)</a></span></p>
+<p><span style="font-size: 16px;">&nbsp;</span></p>
+<p><span style="font-size: 16px;"><a href="/om-os/cookie-og-privatlivspolitik">Læs vores cookie- og privatlivspolitik</a></span></p>						</div>
+
+                        						<div class="footer-content-wrapper height-eqalizer height-eqalizer-7251" style="height: 338.297px;">
+                            <h3>Sociale medier</h3>
+<p><span style="font-size: 20px;"><em>Følg Elefantkassen på facebook og få spændende opdateringer, tilbud og nyheder</em></span></p>							<ul class="socialmedia">
+                                										<li class="socialmedia__item">
+											<a class="socialmedia__item__link" target=":_blank" href="https://www.facebook.com/Elefant-kassendk-1960847350884477/">
+												<span class="fab fa-facebook-f"></span>
+											</a>
+										</li>
+                                        										<li class="socialmedia__item">
+											<a class="socialmedia__item__link" target=":_blank" href="https://www.youtube.com/channel/UCjaxOjPgIdhZhLoJV-pqikg/videos?view_as=subscriber">
+												<span class="fab fa-youtube"></span>
+											</a>
+										</li>
+                                        							</ul>
+						</div>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="footer--style-1__bottom">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-md-10">
+					<nav role="navigation">
+                        <ul class="simple-nav level-1"><li id="navigation-menu-item-58"><a href="/lej-et-rum" id="navigation-menu-58" target="_self">Lej rum</a></li><li id="navigation-menu-item-68"><a href="/pulterkammeret" id="navigation-menu-68" target="_self">Elefantens-pulter-kammer</a></li><li id="navigation-menu-item-52"><a href="https://www.elefant-kassen.dk/om-os" id="navigation-menu-52" target="_self">Om os</a></li><li id="navigation-menu-item-51"><a href="https://www.elefant-kassen.dk/kontakt" id="navigation-menu-51" target="_self">Kontakt</a></li><li id="navigation-menu-item-67"><a href="https://www.elefant-kassen.dk/presse" id="navigation-menu-67" target="_self">Presse</a></li><li id="navigation-menu-item-50"><a href="https://www.elefant-kassen.dk/handelsbetingelser" id="navigation-menu-50" target="_self">Handelsbetingelser</a></li><li id="navigation-menu-item-56"><a href="https://www.elefant-kassen.dk/aabningstider" id="navigation-menu-56" target="_self">Åbningstider</a></li></ul>					</nav>
+				</div>
+                					<div class="col-xs-12 col-md-2">
+                        
+                            <a href="http://www.vestjyskmarketing.dk" target="_blank" class="footer--style-1__bottom__vestjyskmarketing-logo" title="Vestjyskmarketing" rel="noopener">
+                                <img src="" style="opacity:1;" alt="" class="lazyload" data-src="/app/plugins/EsensTheme/webroot/img/logo-vm-sort.svg?timestamp=1583838206">                            </a>
+
+                        
+					</div>
+                			</div>
+		</div>
+	</div>
+</footer>
+
+            </footer>
+        </div>
+
+        <script src="/app/plugins/EsensTheme/webroot/js/scripts.min.js?timestamp=1712651254"></script><div id="js-modal-link" class="modal fade" tabindex="-1" role="dialog"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button><h4 class="modal-title"></h4></div><div class="modal-body clearfix"></div></div></div></div>        <script>
+		var containerclass = 'vmcms-navigation-container-default-230';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '15px',
+			paddingBottom  : '0px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-174';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '30px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-193';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#f5f7f9',
+			paddingTop     : '30px',
+			paddingBottom  : '45px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-210';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('animation-one');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#dee2e7',
+			paddingTop     : '30px',
+			paddingBottom  : '30px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-192';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#99b26d',
+			paddingTop     : '30px',
+			paddingBottom  : '45px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+	var color       = ['#AEC263', '#ECBE13', '#D38A38', '#599BAD', '#C7615B'];
+	var boundaries  = {};
+	var categoryIds = {};
+    	var points           = [
+        ['Elefantkassen','<p>Vardevej 47,&nbsp;6862 Tistrup</p>',55.7175927,8.611528399999997,12,'https://goo.gl/maps/8Kniyh4Jt2Q2'],	];
+	var markerImage      = 'https://www.elefant-kassen.dk/app/plugins/EsensTheme/webroot/img/googlemapsmarker.png?timestamp=1541512738';
+	var markerImageHover = 'https://www.elefant-kassen.dk/app/plugins/EsensTheme/webroot/img/googlemapsmarker_hover.png?timestamp=1541512738';
+	var map;
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.body.appendChild(script);
+        });
+    }
+
+    async function initialize() {
+        // Load the infobox.js script and wait for it to be loaded
+        await loadScript('/esens_theme/js/vendor/Google-map/infobox.js');
+
+        
+		var myOptions = {
+			center           : new google.maps.LatLng(56.267761, 10.228272),
+			zoom             : 7,
+			mapTypeControl   : false,
+			scaleControl     : false,
+			streetViewControl: false,
+			rotateControl    : false,
+			mapTypeId        : google.maps.MapTypeId.ROADMAP,
+			styles           : [
+				{
+					featureType: "all",
+					elementType: "labels",
+					stylers    : [
+						{visibility: "off"}
+					]
+				},
+				{
+					"featureType": "landscape",
+					"elementType": "all",
+					"stylers"    : [
+						{
+							"color": "#f2e5d4"
+						}
+					]
+				},
+				{
+					"featureType": "poi.park",
+					"elementType": "geometry",
+					"stylers"    : [
+						{
+							"color": "#c5dac6"
+						}
+					]
+				},
+				{
+					"featureType": "road",
+					"elementType": "all",
+					"stylers"    : [
+						{
+							"lightness": 20
+						}
+					]
+				},
+				{
+					"featureType": "road.highway",
+					"elementType": "geometry",
+					"stylers"    : [
+						{
+							"color": "#c5c6c6"
+						}
+					]
+				},
+				{
+					"featureType": "road.arterial",
+					"elementType": "geometry",
+					"stylers"    : [
+						{
+							"color": "#e4d7c6"
+						}
+					]
+				},
+				{
+					"featureType": "road.local",
+					"elementType": "geometry",
+					"stylers"    : [
+						{
+							"color": "#fbfaf7"
+						}
+					]
+				},
+				{
+					"featureType": "water",
+					"elementType": "all",
+					"stylers"    : [
+						{
+							"visibility": "on"
+						},
+						{
+							"color": "#758c93"
+						}
+					]
+				},
+				{
+					"featureType": "water",
+					"elementType": "geometry.fill",
+					"stylers"    : [
+						{
+							"lightness": "0"
+						},
+						{
+							"hue": "#00c0ff"
+						}
+					]
+				}
+			]
+		};
+		map           = new google.maps.Map(document.getElementById("map"), myOptions);
+		setshape(map, boundaries);
+		setmarkers(map, points);
+	}
+
+	function setshape(map, path) {
+		var count = 0;
+		$.each(path, function (region, countryPart) {
+			$.each(countryPart, function (key, elements) {
+				var polyline = new google.maps.Polygon({
+					path         : elements,
+					fillColor    : color[count],
+					fillOpacity  : 0.8,
+					strokeColor  : "#363A4C",
+					strokeOpacity: 0.2,
+					strokeWeight : 2,
+					url          : 'fagfolk/region?regionId=' + categoryIds[region]
+				});
+				polyline.setMap(map);
+				google.maps.event.addListener(polyline, 'mouseover', function () {
+					this.setOptions({strokeOpacity: 1})
+				});
+				google.maps.event.addListener(polyline, 'mouseout', function () {
+					this.setOptions({strokeOpacity: 0.2})
+				});
+				google.maps.event.addListener(polyline, 'click', function () {
+					window.location.href = this.url;
+				});
+
+			});
+			count++;
+
+		})
+
+	}
+
+	function setmarkers(map, locations) {
+		var ib = new InfoBox();
+		for (var i = 0; i < locations.length; i++) {
+			var place    = locations[i];
+			var myLatLng = new google.maps.LatLng(place[2], place[3]);
+			var marker   = new google.maps.Marker({
+				position: myLatLng,
+				map     : map,
+				icon    : markerImage,
+				title   : place[0],
+				zIndex  : place[4],
+				url     : place[5]
+			});
+
+			if (marker['url'].length > 0) {
+				google.maps.event.addListener(marker, 'click', function () {
+					window.location.href = this.url;
+				});
+			}
+
+			google.maps.event.addListener(marker, 'mouseover', (function (marker, i) {
+				return function () {
+					ib.setContent('<div class="iw-container">' +
+						'<h4 class="iw-title">' + points[i][0] + '</h4>' +
+						'<p>' + points[i][1] + '</p>' +
+						'</div>'
+					);
+
+					ib.open(map, marker);
+				}
+
+			})(marker, i));
+			google.maps.event.addListener(marker, 'mouseout', (function (marker, i) {
+				return function () {
+					ib.close(map, marker);
+				}
+
+			})(marker, i));
+
+			google.maps.event.addListener(marker, 'mouseover', function () {
+				this.setIcon(markerImageHover);
+
+			});
+			google.maps.event.addListener(marker, 'mouseout', function () {
+				this.setIcon(markerImage);
+			});
+
+		}
+	}
+
+</script>
+<script data-gdpr-category="marketing" data-gdpr-src="https://maps.google.com/maps/api/js?key=AIzaSyA2C-QWackaovcXEmdbamSHox39I-Behfo&amp;callback=initialize"></script><script>
+		var containerclass = 'vmcms-navigation-container-default-205';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('animation-three');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '30px',
+			paddingBottom  : '30px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+		var containerclass = 'vmcms-navigation-container-default-229';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('animation-three');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#f5f7f9',
+			paddingTop     : '30px',
+			paddingBottom  : '30px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script>    
+<div class="js-gdpr-content">
+
+<div class="vm-gdpr vm-gdpr-design-1" style="">
+    <div class="container-fluid vm-gdpr__wrapper">
+        <div class="row">
+            <div class="col-12 col-xs-12 vm-gdpr__logo">
+                <img src="/app/webroot/_resized/uploads/logo-elefant-kassen-86962f44b2666e7dafb42afffd8d75a9.png" class="vm-gdpr__logo__image lazyloaded" width="300" alt="" data-src="/app/webroot/_resized/uploads/logo-elefant-kassen-86962f44b2666e7dafb42afffd8d75a9.png">            </div>
+            <div class="col-12 col-xs-12 vm-gdpr__text">
+                <span>Dette websted benytter egne og tredjeparters cookies for at fungere, analysere din brug af vores produkter og tjenester, hjælpe med vores salgsfremmende og marketingsmæssige indsats og levere indhold fra tredjeparter. &nbsp;
+                    <a rel="nofollow" href="/om-os/cookie-og-privatlivspolitik" class="vm-gdpr__text-link">
+                    <u>Læs mere</u>
+                </a></span>
+
+            </div>
+
+            <div class="vm-gdpr__options">
+                <div class="vm-gdpr__options__link">
+                    <a href="javascript:void(0)" class="vm-gdpr__options__link-link">
+                        Cookie indstillinger                    </a>
+                </div>
+                <div class="btn btn-wide vm-gdpr__options__btn vm-gdpr__options__btn--outline js-decline-cookies">
+                    Kun nødvendige cookies                </div>
+                <div class="btn vm-gdpr__options__btn js-accept-cookies">
+                    Accepter alle cookies                </div>
+            </div>
+        </div>
+    </div>
+    <div class="vm-gdpr__overlay">
+    </div>
+</div>
+
+<div class="vm-gdpr__settings__wrapper" style="display:none;">
+    <div class="vm-gdpr__settings__bg"></div>
+    <div class="vm-gdpr__settings">
+        <div class="col-12 col-xs-12 vm-gdpr__logo">
+            <img src="" class="vm-gdpr__logo__image lazyload" height="50" alt="" data-src="/app/webroot/_resized/uploads/logo-elefant-kassen-b341b506e32e1a4d9df149e01db164f8.png">        </div>
+        <div class="vm-gdpr__line"></div>
+        <div class="vm-gdpr__settings__tabs">
+            <div data-tab="info" class="vm-gdpr__settings__tabs__tab vm-gdpr__settings__tabs__tab--info active">
+                <span class="vm-gdpr__settings__tabs__tab__text">Om cookies</span>
+            </div>
+            <div class="vm-gdpr__line vm-gdpr__line--top"></div>
+
+                                    <div data-tab="0" class="vm-gdpr__settings__tabs__tab" <span="">Tekniske cookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="1" class="vm-gdpr__settings__tabs__tab" <span="">Statistikcookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="2" class="vm-gdpr__settings__tabs__tab" <span="">Markedsføringscookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="3" class="vm-gdpr__settings__tabs__tab" <span="">Personaliserede cookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+            </div>
+    <form method="post" accept-charset="utf-8" action="/gdpr/widgets/save">    <div class="vm-gdpr__settings__tabs__content">
+        <div id="tab-info" class="vm-gdpr__settings__tabs__content__tab active">
+            <p style="font-size: 24px; font-weight: bold;">Hvad er cookies?</p>
+            <p>En cookie er en fil, som browseren lægger på din computer. Den gør det muligt at genkende din computer, og huske valg du tidligere har truffet på hjemmesiden. En cookie kan ikke sprede computervirus eller andre skadelige programmer. Cookies sletter sig selv efter et vist antal måneder (kan variere), men de fornyes efter hvert besøg. Cookien kan ikke se, hvem du er, hvad du hedder, hvor du bor eller om computeren bruges af en eller flere personer. Hvis du giver personlige oplysninger til en hjemmeside, så kan en cookie dog anvendes til at huske dig til næste gang du besøger hjemmesiden.</p>
+            <br>
+            <p>Klik på menupunkterne til venstre for at læse om de forskellige cookies og slå kategorier af cookies til eller fra</p>
+        </div>
+                    <div id="tab-0" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox disabled">
+                                        <label for="vm-gdpr-checkbox-0" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[function]" value="1">
+                            <input type="checkbox" checked="checked" name="vm-gdpr[function]" id="vm-gdpr-checkbox-0" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Tekniske cookies</p>
+                <p>Tekniske Cookies er nødvendige for, at langt de fleste hjemmesider fungerer, som de skal. De sørger eks. for, at du ikke hele tiden ryger af den hjemmeside du besøger.&nbsp;</p><p>Tekniske cookies er nødvendige, og er altid slået til.</p>                <br>
+
+                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hjemmeside</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vmcms - 7 dage                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Hjemmesiden bruger denne cookie til at identificere den besøgende, på tværs af sider, under besøget.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    Shop_UserUUID - 1 md                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Beskriver den unikke kurv                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    appCurrentDomainId - 1 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Gemmer id'en på nuværende domæne, som bliver brugt til at styre sproget                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    logged-in - 1 uge                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Checker om en bruger er logget ind eller ikke                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    ASPSESSIONID* - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie er afgørende for at opretholde din session på hjemmesiden. Den sikrer, at dine interaktioner forbliver konsistente på tværs af sider under dit besøg.                                </p>
+                            </div>
+                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        lastHash                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    lastHash - 1 dag                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Gemmer den sidste hash værdi i urlen
+                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cookie-indstillinger</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vm-gdpr - 1 måned                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bruges til at huske de valg der tages under Cookie-Indstillinger.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vm-gdpr-accept - 1 måned                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Angiver om cookie-indstillinger er blevet gennemgået / accepteret.                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-1" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-1" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[statistic]" value="0">
+                            <input type="checkbox" name="vm-gdpr[statistic]" id="vm-gdpr-checkbox-1" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Statistikcookies</p>
+                <p>Statistikcookies hjælper udviklere til at optimere hjemmesiden, ved at indsamle oplysninger om hvilke sider der er mest populære, og hvilke sider der tilsyneladende ikke falder i brugernes smag. Dermed kan hjemmesiden og brugervenligheden forbedres.</p><p>Statistikcookies bruges også til at indsamle generel besøgsstatistik gennem simpel optælling.</p><p>De har oftest ingen eller meget lille betydning for din privatsfære, da de ikke registrerer, hvad der søges efter på andre hjemmesider.</p>                <br>
+
+                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Google Analytics</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _ga - 2 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie fra Google bruges til overvågning af trafik på vores hjemmeside og sporing af hver besøgendes antal besøg, tidspunktet for det første besøg, tidligere besøg og det aktuelle besøg.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _ga_* - 1 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bliver brugt til at optælle og gemme antallet af sidevisninger                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-2" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-2" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[marketing]" value="0">
+                            <input type="checkbox" name="vm-gdpr[marketing]" id="vm-gdpr-checkbox-2" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Markedsføringscookies</p>
+                <p>Markedsføringscookies anvendes i kommercielt henseende til at målrette annoncer til dig.</p><p>De indsamler oplysninger om din færden på de enkelte hjemmesider, og danner dermed et overblik over interesser, vaner og aktiviteter, der kan anvendes til at vise relevante annoncer.</p>                <br>
+
+                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Facebook</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _fbp - 90 dage                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bruges til at adskille og spore unikke brugere.
+                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _fbc - 90 dage                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Når en bruger ankommet til websitet fra annonce med fbclid i URL                                </p>
+                            </div>
+                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        _gcl_au                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _gcl_au - 3 måneder                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Formålet med denne cookie er at optimere funktionaliteten på hjemmesiden                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Bing Ads</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _uetsid - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie sættes af Bing. Formål er at spore konverteringer på tværs af hjemmesiden.                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">LinkedIn</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _uetvid - 13 måneder                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bruges til at tracke og gemme besøg på tværs af websider                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-3" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-3" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="js-gdpr-option-toggle-text vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-off-text="Fra" data-on-text="Til"></span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[personal]" value="0">
+                            <input type="checkbox" name="vm-gdpr[personal]" id="vm-gdpr-checkbox-3" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Personaliserede cookies</p>
+                <p>Personaliserede cookies indsamler oplysninger om din færden på hjemmesiden, og kan hjælpe med at foreslå andre sider, nyheder eller produkter for dig, baseret på de ting du har vist interesse.&nbsp;</p><p>Personaliserede cookies anvendes ikke til markedsføring andre steder på nettet.</p>                <br>
+
+                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                        <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                    </div>
+                            </div>
+            </div>
+    <input type="hidden" name="vm-gdpr-accept" id="vm-gdpr-accept" value="true">    <div class="vm-gdpr__settings__bottom">
+        <div class="vm-gdpr__settings__bottom__btns">
+            <div class="vm-gdpr__btn vm-gdpr__btn--outline vm-gdpr__settings__close">
+                Luk indstillinger            </div>
+            <button type="submit" class="vm-gdpr__btn vm-gdpr__settings__save ">Gem cookie-indstillinger</button>
+        </div>
+        <p class="vm-gdpr__settings__bottom__copyright"></p>
+    </div>
+    </form></div>
+</div>
+
+
+
+<script>
+    var GdprWidget = {
+        $settingsWrapper        : document.querySelector('.vm-gdpr__settings__wrapper'),
+        $hideSettings           : document.querySelectorAll('.vm-gdpr__settings__close,.vm-gdpr__settings__bg'),
+        $acceptAndDeclineButtons: document.querySelectorAll('.js-accept-cookies,.js-decline-cookies,.vm-gdpr__settings__save'),
+        $tabs                   : document.querySelectorAll('.vm-gdpr__settings__tabs__tab'),
+        $tabsCheckboxes         : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox input'),
+        $settingsLinks          : document.querySelectorAll('.vm-gdpr__settings__link,.vm-gdpr__options__link-link'),
+        utilities               : {
+            removeClass: function (elements, classToRemove) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].classList.remove(classToRemove);
+                }
+            },
+            addEvent   : function (elements, eventType, callback) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].addEventListener(eventType, callback)
+                }
+            }
+        },
+        hideGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = 'none';
+        },
+        showGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = '';
+        },
+        init                    : function () {
+            this.showGdprBar();
+
+            this.utilities.addEvent(this.$settingsLinks, 'click', this.showSettings);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'click', this.saveChoice);
+            this.utilities.addEvent(this.$tabs, 'click', this.activeSettingsTab);
+            this.utilities.addEvent(this.$tabsCheckboxes, 'change', this.toggleButtonText);
+            this.utilities.addEvent(this.$hideSettings, 'click', this.hideSettings);
+        },
+        activeSettingsTab       : function () {
+            GdprWidget.utilities.removeClass('.vm-gdpr__settings__tabs__tab,.vm-gdpr__settings__tabs__content__tab', 'active');
+            this.classList.add('active');
+            document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        },
+        toggleButtonText        : function () {
+            GdprWidget.setConsentCheckboxText(this);
+        },
+        saveChoice              : function (e) {
+            e.preventDefault();
+            GdprWidget.hideGdprBar()
+            GdprWidget.hideSettings()
+
+            var acceptCookies = this.classList.contains('js-accept-cookies');
+            if (acceptCookies) {
+                                GdprWidget.setConsentCheckbox('statistic', true);
+                                GdprWidget.setConsentCheckbox('marketing', true);
+                                GdprWidget.setConsentCheckbox('personal', true);
+                            }
+
+            let options = {
+                                'statistic': document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked ? 1 : 0,
+                                'marketing': document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked ? 1 : 0,
+                                'personal': document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked ? 1 : 0,
+                            };
+
+            Gdpr.saveConsent(options);
+        },
+        hideSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display = 'none';
+        },
+        showSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display = '';
+                        GdprWidget.setConsentCheckbox('statistic', Gdpr.hasConsent('statistic'));
+                        GdprWidget.setConsentCheckbox('marketing', Gdpr.hasConsent('marketing'));
+                        GdprWidget.setConsentCheckbox('personal', Gdpr.hasConsent('personal'));
+                    },
+        setConsentCheckbox      : function (type, value) {
+            var checkbox = document.querySelector("[type='checkbox'][name='vm-gdpr[" + type + "]']");
+            checkbox.checked = value;
+            GdprWidget.setConsentCheckboxText(checkbox);
+        },
+        setConsentCheckboxText  : function (checkbox) {
+            let checked              = checkbox.checked;
+            let checkboxText         = checkbox.parentElement.parentElement.querySelector('.js-gdpr-option-toggle-text');
+            checkboxText.textContent = checked ? checkboxText.dataset.onText : checkboxText.dataset.offText;
+        }
+    };
+
+    GdprWidget.init();
+</script>
+
+
+<style type="text/css" media="all">.vm-gdpr__wrapper{background-color:#ffffff;color:black;}.vm-gdpr__line{background-color:black !important;}.vm-gdpr__text{color:black;}.vm-gdpr__text-link, .vm-gdpr__text > a, .vm-gdpr__text > div > a{color:#000000;}.vm-gdpr__text > a:hover, vm-gdpr__text > div > a:hover{color:black;}.vm-gdpr__options{background-color:transparent;color:black;}.vm-gdpr__options__btn{color:#ffffff;background-color:#323a4c;border:1px solid#323a4c;}.vm-gdpr__options__btn:hover{border:1px solid#323a4c;color:#323a4c;background-color:transparent;}.vm-gdpr__options__btn--outline{border:1px solid#323a4c;color:#323a4c;background-color:transparent;}.vm-gdpr__options__btn--outline:hover{color:#ffffff;border:1px solid transparent;background-color:#323a4c;}.vm-gdpr__btn{background:#323a4c;color:#ffffff;border:1px solid#323a4c;}.vm-gdpr__btn:hover{background:#ffffff;color:#323a4c;}.vm-gdpr__btn--outline{border:1px solid#323a4c;color:#323a4c;background-color:transparent;}.vm-gdpr__btn--outline:hover{color:#ffffff !important;background-color:#323a4c !important;}.vm-gdpr a:hover{color:#323a4c;}.vm-gdpr__options__link a{color:#323a4c;}.vm-gdpr__options__link a:hover{color:#000000 !important;}.vm-gdpr__settings{color:black;background-color:#ffffff;}.vm-gdpr__settings__link{color:#323a4c;}.vm-gdpr__settings__link:hover{color:#000000 !important;}.vm-gdpr__settings__save{background:#323a4c;color:#ffffff;}.vm-gdpr__settings__tabs__tab.active{color:#000000;}.vm-gdpr__settings__tabs__content__tab h4{color:black;}.vm-gdpr__settings__tabs__content::-webkit-scrollbar-thumb{background-color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text.on{color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{background-color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:focus + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{box-shadow:0 0 1px#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider:before{background-color:#ffffff;}.vm-gdpr a:hover .fa svg{fill:#323a4c;}</style>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/widget.min.css?timestamp=1709193099"></div>
+
+<script>
+    function gdprLoadScripts(scripts) {
+        for (const script of scripts) {
+            if (script.tagName.toLowerCase() === 'script' && script.getAttribute('type') === 'text/text') {
+                const newScriptEl     = document.createElement('script')
+                newScriptEl.innerHTML = script.innerHTML
+
+                script.parentNode.appendChild(newScriptEl)
+                script.parentNode.removeChild(script)
+            } else if (script.tagName.toLowerCase() == 'source') {
+                var video    = script.parentNode;
+                var newVideo = video.cloneNode(true);
+
+                newVideo.querySelectorAll('source').forEach(source => {
+                    if (source.hasAttribute('data-gdpr-src')) {
+                        source.src = source.getAttribute('data-gdpr-src');
+                        source.removeAttribute('data-gdpr-src');
+                    }
+                });
+
+                video.parentNode.insertBefore(newVideo, video);
+                video.remove()
+            } else {
+                script.setAttribute('src', script.dataset.gdprSrc)
+            }
+        }
+    }
+
+    // Load marketing scripts after consent is given
+    Gdpr.consentGiven(function () {
+        gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="functional"]'));
+
+                if (this.hasConsent('statistic')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="statistic"]'));
+        }
+                if (this.hasConsent('marketing')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="marketing"]'));
+        }
+                if (this.hasConsent('personal')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="personal"]'));
+        }
+            });
+
+    var gdprLoaded    = false;
+    var gdprWidgetUrl = '/gdpr/widgets/view';
+
+    //If user has considered consent, trigger consent given callbacks
+    if (Gdpr.consentConsidered) {
+        Gdpr.triggerConsentGiven();
+    } else {
+        //Load gdpr if user has not considered consent
+                loadGdpr();
+            }
+
+    function loadGdpr(callback) {
+        if (!gdprLoaded) {
+            // Set up our HTTP request
+            var xhr    = new XMLHttpRequest();
+            xhr.onload = function () {
+                if (xhr.status == 200) {
+                    gdprLoaded = true;
+
+                    // Using createContextualFragment because scripts will not be executed otherwise
+                    var gdprContent = document.createRange().createContextualFragment(xhr.response)
+                    document.querySelector('.js-gdpr-content').appendChild(gdprContent);
+
+                    if (typeof callback !== 'undefined') {
+                                                    callback();
+                                            }
+                }
+            }
+
+            xhr.open('GET', gdprWidgetUrl);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7');
+            xhr.send();
+        } else {
+            if (typeof callback !== 'undefined') {
+                callback();
+            }
+        }
+    }
+</script>
+
+
+
+<script>
+    const gdprBlockedByElement = document.querySelector('.js-blocked-by-gdpr-element');
+
+    // Filter all blocked elements
+    let blockedElements = [];
+    for (const element of document.getElementsByTagName('*')) {
+        if (element.hasAttribute('data-gdpr-blocked-element-category')) {
+            blockedElements.push(element);
+        }
+    }
+
+    // Clone blocked by element, insert title and text and insert it before the blocked element
+    for (const blockedElement of blockedElements) {
+        const cookieTypes       = blockedElement.dataset.gdprBlockedElementCategory.split(',').map(x => x.trim());
+        const cookieTypesObject = cookieTypes.reduce((accumulator, currentValue) => (accumulator[currentValue] = 1, accumulator), {})
+        const newElement        = gdprBlockedByElement.cloneNode(true)
+        const title             = blockedElement.getAttribute('data-gdpr-blocked-element-title') ?? 'Elementet er blokeret'
+        const text              = blockedElement.getAttribute('data-gdpr-blocked-element-text') ?? 'Adgangen til elementet er blevet begrænset, da du ikke har accepteret de påkrævede cookies. Denne foranstaltning er truffet for at overholde gældende databeskyttelseslovgivning. Du kan få adgang til elementet ved at acceptere cookies for elementet.';
+
+        // Insert title and text into blocked by element
+        newElement.querySelector('.js-gdpr-blocked-title').innerHTML = title;
+        newElement.querySelector('.js-gdpr-blocked-text').innerHTML  = text;
+
+        // Add eventlistener to accept button to
+        newElement.querySelector('.js-gdpr-blocked-accept').addEventListener('click', () => Gdpr.changeConsent(cookieTypesObject));
+
+        // Add eventlistener to reconsider button
+        newElement.querySelector('.js-gdpr-blocked-reconsider').addEventListener('click', () => Gdpr.reconsider());
+
+        // Hide blocked element and insert new element before it
+        blockedElement.style.display = 'none';
+        blockedElement.parentElement.insertBefore(newElement, blockedElement);
+    }
+
+    function handleConsentGiven() {
+        const blockedByGdprElements = document.querySelectorAll('.js-blocked-by-gdpr-element');
+
+        for (const blockedByGdprEl of blockedByGdprElements) {
+            const blockedElement = blockedByGdprEl.nextElementSibling;
+
+            // If element is not blocked by gdpr then continue
+            if (blockedElement.dataset.gdprBlockedElementCategory === undefined) {
+                continue;
+            }
+
+            let hasConsent = true;
+            const requiredCookies = blockedElement.dataset.gdprBlockedElementCategory.split(',').map(x => x.trim());
+            for (const type of requiredCookies) {
+                if (!Gdpr.hasConsent(type)) {
+                    hasConsent = false;
+                    break;
+                }
+            }
+
+            if (!hasConsent) {
+                continue;
+            }
+
+            blockedByGdprEl.remove();
+            blockedElement.style.removeProperty('display');
+        }
+    }
+
+    if (Gdpr.consentConsidered) {
+        handleConsentGiven();
+    }
+
+    // Consent given callback to hide blocked by element and show blocked element
+    Gdpr.consentGiven(() => handleConsentGiven());
+
+    // Remove element since it was just a placeholder at the bottom
+    gdprBlockedByElement.remove()
+</script>
+
+<style>
+    .gdpr-blocked {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        background-color: #efefef;
+        left: 0;
+        right: 0;
+        min-width: 350px;
+        padding: 20px;
+        margin: 25px auto;
+    }
+
+    .gdpr-blocked__title {
+        padding-bottom: 15px;
+    }
+
+    .gdpr-blocked__text {
+        font-size: 16px;
+    }
+
+    .gdpr-blocked__footer {
+        margin-top: auto;
+    }
+
+    .gdpr-blocked__footer__accept {
+        padding: 10px;
+    }
+
+    .gdpr-blocked__footer__accept__button {
+        background: #327054;
+        color: white;
+        padding: 10px 20px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .gdpr-blocked__footer__reconsider {
+        padding: 10px;
+    }
+
+    .gdpr-blocked__footer__reconsider__button {
+        background: #3f3f3f;
+        color: white;
+        padding: 10px 20px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+</style>
+
+
+</body></html>

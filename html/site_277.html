@@ -1,0 +1,1135 @@
+<html lang="da" style="--scrollBarWidth: 15;"><head><script>
+    var Gdpr = {
+        /**
+         * which categories has the user consented to
+         */
+        consents: [],
+        /**
+         * Has the user considered consent? Aka declined/accepted it
+         */
+        consentConsidered: false,
+
+        /**
+         * init
+         */
+        init: function () {
+            var cookies = document.cookie;
+
+            if (cookies.indexOf('vm-gdpr-accept=') > -1) {
+                this.consentConsidered = true;
+            }
+
+            var vmGdpr_pos = cookies.indexOf('vm-gdpr=');
+            if (vmGdpr_pos > -1) {
+                var vmGdpr_pos2 = cookies.indexOf(';', vmGdpr_pos);
+                if (vmGdpr_pos2 == -1) {
+                    vmGdpr_pos2 = cookies.length;
+                }
+
+                var vmGdpr = JSON.parse(decodeURIComponent(cookies.substring(vmGdpr_pos + 8, vmGdpr_pos2)));
+
+                if (parseInt(vmGdpr.marketing)) {
+                    this.consents.push('marketing');
+                }
+                if (parseInt(vmGdpr.statistic)) {
+                    this.consents.push('statistic');
+                }
+                if (parseInt(vmGdpr.personal)) {
+                    this.consents.push('personal');
+                }
+            }
+
+            this.updateConsentMode('default');
+        },
+
+        consentGivenCallbacks: [],
+        consentGiven         : function (callback) {
+            this.consentGivenCallbacks.push(callback);
+        },
+        addConsent           : function (type) {
+            this.consents.push(type);
+        },
+        triggerConsentGiven  : function () {
+            this.updateConsentMode();
+
+            for (var i = 0; i < this.consentGivenCallbacks.length; ++i) {
+                //We add the callback function to a tmp attribute on our Gdpr object, so that 'this' in the callback function is the Gdpr object
+                this.tmpCallback = this.consentGivenCallbacks[i];
+                this.tmpCallback();
+                delete this.tmpCallback;
+            }
+        },
+        hasConsent           : function (type) {
+            return this.consents.includes(type)
+        },
+        reconsider           : function () {
+            loadGdpr(function () {
+                GdprWidget.hideGdprBar();
+                GdprWidget.showSettings();
+            });
+        },
+        updateConsentMode(mode = 'update') {
+            /**
+             * @see https://developers.google.com/tag-platform/security/concepts/consent-mode#consent-types
+             */
+            (function () {
+                window.dataLayer = window.dataLayer || [];
+                dataLayer.push(arguments);
+            })('consent', mode, {
+                ad_storage             : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_user_data           : this.hasConsent('marketing') ? 'granted' : 'denied',
+                ad_personalization     : this.hasConsent('marketing') && this.hasConsent('personal') ? 'granted' : 'denied',
+                analytics_storage      : this.hasConsent('statistic') ? 'granted' : 'denied',
+                functionality_storage  : 'granted', // functional
+                personalization_storage: this.hasConsent('personal') ? 'granted' : 'denied',
+                security_storage       : 'granted' // functional
+            })
+        }
+    };
+
+    Gdpr.init();
+</script>
+
+        <meta charset="utf-8">        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Langerhuse.dk</title>
+        <meta property="og:title" content="Langerhuse.dk">        <link rel="stylesheet" href="/app/plugins/EsensTheme/webroot/css/styles.min.css?timestamp=1705579945">        
+<style type="text/css" media="all">#widget-9 .footer--style-1__top{background-color:#323a4c;color:#ffffff;}#widget-9 .footer--style-1__top h1, #widget-9 .footer--style-1__top h2, #widget-9 .footer--style-1__top h3, #widget-9 .footer--style-1__top h4, #widget-9 .footer--style-1__top h5, #widget-9 .footer--style-1__top h6{color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link{background-color:#3bb9eb;color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link:hover{background-color:#80d2f2;color:#ffffff;}#widget-9 .footer--style-1__bottom{background-color:#272e3d;color:#999999;}</style>
+<style type="text/css" media="all">.section-530.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:none;}</style>
+<style type="text/css" media="all">.section-531.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:left;}</style>
+<style type="text/css" media="all">.section-542.slider--style-1__item .slider--style-1__item__content{color:#ffffff;padding:45px;float:left;}</style>
+<style type="text/css" media="all">.vmcms-navigation-container-slider-173 .container-fluid{padding:0;}#container-173.slider--style-1{margin-top:0px;margin-bottom:0px;}</style>
+<style type="text/css" media="all">#section-533{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-533:hover img{opacity:0.1;}#section-533 img{opacity:0.5;}#section-533 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-533:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-534{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-534:hover img{opacity:0.1;}#section-534 img{opacity:0.5;}#section-534 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-534:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-532{background-color:#222938;margin-top:15px;margin-bottom:15px;}#section-532:hover img{opacity:0.1;}#section-532 img{opacity:0.5;}#section-532 .entry-text-on-image__item__content{color:#ffffff;line-height:160%;text-align:center;}#section-532:hover .entry-text-on-image__item__content{color:#ffffff;}</style>
+<style type="text/css" media="all">#section-539{background-color:#dee2e7 !important;border:solid 1px #ffffff !important;color:!important;}#section-539 .product-list__image-wrapper{background-color:#dee2e7 !important;}#section-539 .product-list__content__bottom{border-top:solid 1px #f5f7f9 !important;}</style>
+<style type="text/css" media="all">#section-540{background-color:#dee2e7 !important;border:solid 1px #ffffff !important;color:!important;}#section-540 .product-list__image-wrapper{background-color:#dee2e7 !important;}#section-540 .product-list__content__bottom{border-top:solid 1px #f5f7f9 !important;}</style>
+<style type="text/css" media="all">#section-541{background-color:#dee2e7 !important;border:solid 1px #ffffff !important;color:!important;}#section-541 .product-list__image-wrapper{background-color:#dee2e7 !important;}#section-541 .product-list__content__bottom{border-top:solid 1px #f5f7f9 !important;}</style>
+<style type="text/css" media="all">#section-536{background-color:#dee2e7 !important;border:solid 1px #ffffff !important;color:!important;}#section-536 .product-list__image-wrapper{background-color:#dee2e7 !important;}#section-536 .product-list__content__bottom{border-top:solid 1px #f5f7f9 !important;}</style>
+<style type="text/css" media="all">.collapsible-550{background-color:#37bc9b;color:white;cursor:pointer;padding:10px;width:200px;border-radius:50px;border:none;text-align:center;outline:none;font-size:18px;margin:0 auto;margin-bottom:45px;display:block;}.activeText, .collapsible-550:hover{opacity:.9;}.collapsible-550:after{content:'\002B';font-weight:bold;margin-left:5px;}.activeText:after{content:"\2212";}.collapsed-content{padding:0 18px;max-height:0;overflow:hidden;transition:max-height 0.2s ease-out;}</style>
+<style type="text/css" media="all">#widget-9 .footer--style-1__top{background-color:#323a4c;color:#ffffff;}#widget-9 .footer--style-1__top h1, #widget-9 .footer--style-1__top h2, #widget-9 .footer--style-1__top h3, #widget-9 .footer--style-1__top h4, #widget-9 .footer--style-1__top h5, #widget-9 .footer--style-1__top h6{color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link{background-color:#3bb9eb;color:#ffffff;}#widget-9 .footer--style-1__top .socialmedia__item__link:hover{background-color:#80d2f2;color:#ffffff;}#widget-9 .footer--style-1__bottom{background-color:#272e3d;color:#999999;}</style>                <script type="text/javascript">var applicationWebroot = '/';</script>
+        <link rel="stylesheet" href="/app/plugins/EsensTheme/webroot/vendor/fontawesome-pro-5.7.2/css/all.min.css?timestamp=1591602519">    
+                        <!-- Google Tag Manager -->
+                        <script type="text/text" data-gdpr-category="statistic">
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
+                            new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
+                            "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,"script","dataLayer","GTM-PVVR9GRL");
+                        </script>
+                        <!-- End Google Tag Manager -->
+                        </head>
+    <body class="site page-id-49" style="background-color: #ffffff;">
+                        <script type="text/text" data-gdpr-category="statistic">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprStatisticsEnabled'});
+                        </script>
+
+                        <script type="text/text" data-gdpr-category="marketing">
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({'event': 'gdprMarketingEnabled'});
+                        </script>
+                        
+        
+        <div class="site__wrapper--full-width">
+            <header class="header-wrapper">
+                
+<header class="header-shop--style-1">
+	<div class="header__top">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+                    
+                    						<div class="header__top__login">
+                            								<a href="/users/login">
+                                    Login									<span class="icon"></span>
+								</a>
+                            
+						</div>
+                    
+                    
+                    
+						<ul class="header__top__payment-cards">
+                                                                                        									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/dk-kort-4370c209c6f76940b9b5f3ea173fa415.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/dk-kort-4370c209c6f76940b9b5f3ea173fa415.png">									</li>
+                                                                                            									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-kort-848934fa1e3bd7a0c70c34196d9aae99.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-kort-848934fa1e3bd7a0c70c34196d9aae99.png">									</li>
+                                                                                            									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-electron-kort-150b535be47ec50aece9bdc550433c1f.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/visa-electron-kort-150b535be47ec50aece9bdc550433c1f.png">									</li>
+                                                                                            									<li>
+                                        <img src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/master-card-kort-392e874ff5a8268ad606721e30cafc37.png" width="29" height="20" alt="" class=" lazyloaded" data-src="/app/webroot/_resized/EsensTheme/webroot/img/payment-icon/master-card-kort-392e874ff5a8268ad606721e30cafc37.png">									</li>
+                                                                                                                        						</ul>
+
+                    
+
+
+                    						<ul class="header__top__contact hidden-xs hidden-sm">
+							<li><span class="icon"><i class="fa fa-phone"></i></span>Ring til os på : 97 82 15 00</li>
+							<li><span class="icon"><i class="fa fa-envelope"></i></span><a href="mailto:kontakt@langerhuse.dk">kontakt@langerhuse.dk</a></li>
+						</ul>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="header__middel">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+                    <a href="/"><img src="/app/webroot/uploads/logo/logo.png?timestamp=1591607248" class="logo lazyloaded" alt="" data-src="/app/webroot/uploads/logo/logo.png?timestamp=1591607248"></a>
+					<div class="selling-points hidden-xs hidden-sm">
+						<div class="vertical-align">
+                            								<div class="selling-points__item">
+									<h6>1-3 DAGES LEVERINGSTID</h6>
+									<p>- Vælg selv, hvordan din ordre leveres</p>
+								</div>
+                                                        								<div class="selling-points__item">
+									<h6>FRI FRAGT VED KØB FOR 1.500 DKK</h6>
+									<p>- Gælder alle kunder!</p>
+								</div>
+                                                        								<div class="selling-points__item hidden-md">
+									<h6>30 DAGES FULD RETURRET</h6>
+									<p>- På IKKE specialdesignede varer</p>
+								</div>
+                            						</div>
+					</div>
+
+                    <a href="/shop/checkout/checkout/1">
+	<div class="basket">
+		<span class="icon"></span>
+		<div class="basket__amount">0</div>
+	</div>
+</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="header__bottom">
+		<div class="container js-header-container">
+			<div class="row">
+				<div class="col-xs-12">
+					<div class="clearfix">
+						<a class="dropdown-shop hidden-md hidden-lg " href="javascript:void(0);" style="text-decoration: none;">
+							<span class="icon"></span>
+						</a>
+					</div>
+                    						<nav class="header__nav-shop">
+                            <ul class="primary-menu level-1 primary-menu-mobil"><li id="navigation-menu-item-4" class="parent"><a href="https://www.langerhuse.dk/plakater" id="navigation-menu-4">Plakater</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-27"><a href="https://www.langerhuse.dk/plakater/kram-og-kaerlighed" id="navigation-menu-27">KRAM &amp; Kærlighed</a></li><li id="navigation-menu-item-36"><a href="https://www.langerhuse.dk/plakater/vestjyske-motiver" id="navigation-menu-36">Vestjyske motiver</a></li><li id="navigation-menu-item-37" class="parent"><a href="https://www.langerhuse.dk/plakater/maerkedage" id="navigation-menu-37">Mærkedage</a><span class="parent__icon icon"></span><ul class="sub-menu level-3" style=""><li id="navigation-menu-item-39"><a href="https://www.langerhuse.dk/plakater/maerkedage/datoplakater" id="navigation-menu-39">Datoplakater</a></li><li id="navigation-menu-item-40"><a href="https://www.langerhuse.dk/plakater/maerkedage/alfabet-plakater" id="navigation-menu-40">Alfabet-plakater</a></li><li id="navigation-menu-item-38"><a href="https://www.langerhuse.dk/plakater/maerkedage/stjernetegn" id="navigation-menu-38">Stjernetegn</a></li><li id="navigation-menu-item-41"><a href="https://www.langerhuse.dk/plakater/maerkedage/student" id="navigation-menu-41">Student</a></li></ul></li><li id="navigation-menu-item-5"><a href="https://www.langerhuse.dk/plakater/dialekt" id="navigation-menu-5">Dialekt</a></li><li id="navigation-menu-item-44"><a href="https://www.langerhuse.dk/plakater/grafiske-plakater" id="navigation-menu-44">Grafiske plakater</a></li><li id="navigation-menu-item-6" class="parent"><a href="https://www.langerhuse.dk/plakater/fisker-tema" id="navigation-menu-6">Fisker-tema</a><span class="parent__icon icon"></span><ul class="sub-menu level-3" style=""><li id="navigation-menu-item-32"><a href="https://www.langerhuse.dk/plakater/fisker-tema/fisk" id="navigation-menu-32">Fisk</a></li><li id="navigation-menu-item-11"><a href="https://www.langerhuse.dk/plakater/fisker-tema/redningsstationer" id="navigation-menu-11">Redningsstationer</a></li><li id="navigation-menu-item-12"><a href="https://www.langerhuse.dk/plakater/fisker-tema/redningskrans" id="navigation-menu-12">Redningskrans</a></li><li id="navigation-menu-item-13"><a href="https://www.langerhuse.dk/plakater/fisker-tema/kutterskilt" id="navigation-menu-13">Kutterskilt</a></li></ul></li></ul></li><li id="navigation-menu-item-7" class="parent"><a href="https://www.langerhuse.dk/anledningskort" id="navigation-menu-7">Anledningskort</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-42"><a href="https://www.langerhuse.dk/anledningskort/kram-og-kaerlighed" id="navigation-menu-42">KRAM &amp; Kærlighed</a></li><li id="navigation-menu-item-16"><a href="https://www.langerhuse.dk/anledningskort/dialekt" id="navigation-menu-16">Dialekt</a></li><li id="navigation-menu-item-17" class="parent"><a href="https://www.langerhuse.dk/anledningskort/anledninger" id="navigation-menu-17">Anledninger</a><span class="parent__icon icon"></span><ul class="sub-menu level-3" style=""><li id="navigation-menu-item-18"><a href="https://www.langerhuse.dk/anledningskort/anledninger/bryllup-og-bryllupsdage" id="navigation-menu-18">Bryllup &amp; Bryllupsdage</a></li><li id="navigation-menu-item-19"><a href="https://www.langerhuse.dk/anledningskort/anledninger/fodselsdagskort" id="navigation-menu-19">Fødselsdagskort</a></li><li id="navigation-menu-item-20"><a href="https://www.langerhuse.dk/anledningskort/anledninger/konfirmation" id="navigation-menu-20">Dåb &amp; Konfirmation</a></li><li id="navigation-menu-item-21"><a href="https://www.langerhuse.dk/anledningskort/anledninger/student" id="navigation-menu-21">Student</a></li><li id="navigation-menu-item-22"><a href="https://www.langerhuse.dk/anledningskort/anledninger/julekort" id="navigation-menu-22">Julekort</a></li></ul></li><li id="navigation-menu-item-24" class="parent"><a href="https://www.langerhuse.dk/anledningskort/fotografi" id="navigation-menu-24">Fotografi</a><span class="parent__icon icon"></span><ul class="sub-menu level-3" style=""><li id="navigation-menu-item-25"><a href="https://www.langerhuse.dk/anledningskort/fotografi/vestjyske-motiver" id="navigation-menu-25">Vestjyske motiver</a></li><li id="navigation-menu-item-26"><a href="https://www.langerhuse.dk/anledningskort/fotografi/vestjyske-kirker" id="navigation-menu-26">Vestjyske kirker</a></li></ul></li></ul></li><li id="navigation-menu-item-28" class="parent"><a href="https://www.langerhuse.dk/t-shirts" id="navigation-menu-28">T-shirts</a><span class="parent__icon icon"></span><ul class="sub-menu level-2" style=""><li id="navigation-menu-item-30"><a href="https://www.langerhuse.dk/t-shirts/dialekt" id="navigation-menu-30">Dialekt</a></li><li id="navigation-menu-item-31"><a href="https://www.langerhuse.dk/t-shirts/fisker" id="navigation-menu-31">Fisker</a></li><li id="navigation-menu-item-43"><a href="https://www.langerhuse.dk/t-shirts/kram-og-kaerlighed-t-shirt" id="navigation-menu-43">KRAM &amp; Kærlighed</a></li></ul></li><li id="navigation-menu-item-46"><a href="https://www.langerhuse.dk/gavekort" id="navigation-menu-46">Gavekort &amp; - checks</a></li></ul>						</nav>
+                    				</div>
+			</div>
+		</div>
+	</div>
+</header>
+
+
+
+<style type="text/css" media="all">.header-shop--style-1 .header__top{background-color:#f5f7f9;color:#333333;height:50px;border:solid5;}</style>
+            </header>
+
+            
+            
+<header class="header-wrapper">
+
+    
+</header>
+
+<section class="vmcms-navigation-container-slider vmcms-navigation-container-slider-173"><div class="container-fluid">
+	<section id="container-173" class="slider slider--style-1 owl-carousel owl-loaded owl-drag" style="height:800px;" data-disable-pause-on-hover="false" data-time-per-slide="" data-loop="false">
+        
+
+
+
+
+
+
+
+
+	<div class="owl-stage-outer owl-height" style="height: 800px;"><div class="owl-stage" style="transform: translate3d(-743px, 0px, 0px); transition: all; width: 2229px;"><div class="owl-item animated owl-animated-out fadeOut" style="width: 743px; left: 743px;"><div class="section-530 slider__item   slider--style-1__item color-tone--dark " style="height: 800px; background: url('/app/webroot/_resized/uploads/langerhuse/web/slides/999-langerhuse---coverfoto_lb13-89a28135c11c3e03fc3d73379eb6e1a0.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #376a7a;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h2 style="text-align: center;">ER VÆGGEN TOM?</h2>
+<p style="text-align: center;">Kig ind i vores webshop og find den plakat, der passer til din væg!</p>
+<p style="text-align: center;"><a class="btn btn--normal btn__cms__primary" href="/plakater">Se vores plakater</a></p>                                </div>
+    </div>
+</div></div><div class="owl-item animated owl-animated-in fadeIn active" style="width: 743px;"><div class="section-531 slider__item   slider--style-1__item color-tone--dark " onclick="window.location.href= '/plakater/fisk-fra-danske-farvande'" style="height: 800px; background: url('/app/webroot/_resized/uploads/langerhuse/web/slides/999-langerhuse---coverfoto_lb5-26403fabea83563a8c6d688da27ac2fe.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover; cursor: pointer; ">
+    <div class="slider--style-1__shadow opacity--0" style="background-color: ;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h2>DANSKE FISK</h2>
+<p>Er der en lystfisker gemt i dig - eller i din ven, så er fiskeplakaten en super gaveidé !</p>
+<p><a class="btn btn--normal btn--stroke--primary btn--square--primary-hover" href="plakater/fisker-tema/fisk/fisk-fra-danske-farvande">Se gaveidé</a></p>                                </div>
+    </div>
+</div></div><div class="owl-item" style="width: 743px;"><div class="section-542 slider__item   slider--style-1__item color-tone--dark " style="height: 800px; background: url('/app/webroot/_resized/uploads/langerhuse/web/slides/999-langerhuse---coverfoto_lb11-46284b640aa01309622113218ef9f088.jpg') no-repeat center; background-size: cover; -o-background-size: cover; -webkit-background-size: cover; -moz-background-size: cover;">
+    <div class="slider--style-1__shadow opacity--60" style="background-color: #787878;"></div>
+    <div class="slider--style-1__item__content__wrapper">
+        <div class="slider--style-1__item__content width--normal heading--normal">
+            <h2>SUPER MOM</h2>
+<p>Er din mor en SUPER MOM? En kvinde der har passet dig og din familie ALTID!&nbsp;</p>
+<p><a class="btn btn--normal btn__cms__primary" href="/plakater/super-mom-brystbarn-i-roed">Se gaveidé</a></p>                                </div>
+    </div>
+</div></div></div></div><div class="owl-nav"><div class="owl-prev"></div><div class="owl-next"></div></div><div class="owl-dots"><div class="owl-dot"><span></span></div><div class="owl-dot active"><span></span></div><div class="owl-dot"><span></span></div></div></section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-174" style="position: relative; background-color: rgb(255, 255, 255); padding-top: 30px; padding-bottom: 90px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12 col-md-4">
+<div id="section-533" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/plakater/kram-og-kaerlighed" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-20a3968f8446d3d132551582f6e447f8.png" class="img-responsive  lazyload" alt="Send et KRAM! til en ven" width="740" height="540" data-src="/app/webroot/_resized/uploads/langerhuse/web/indgangsvinkler/999-langerhuse---indgangsvinkler-aa6e7f8df2c0d4361d905830e0ca034d.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>KRAM!<br></strong></span><span style="font-size: 14px;">SEND KRAM! OG KÆRLIGHED<br></span></p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4">
+<div id="section-534" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/plakater/maerkedage/datoplakater" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-20a3968f8446d3d132551582f6e447f8.png" class="img-responsive  lazyload" alt="Student 2023 - en personlig gaveidé" width="740" height="540" data-src="/app/webroot/_resized/uploads/langerhuse/web/indgangsvinkler/999-langerhuse---indgangsvinkler_lb15-e1d34ec8efb1dd3b76cadf73935fbb9d.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>BRYLLUP<br></strong></span><span style="font-size: 14px;">EN PERSONLIG GAVEIDÉ<br></span></p>            		</div>
+	</div>
+</div>
+
+</div><div class="col-xs-12 col-md-4">
+<div id="section-532" class="entry-text-on-image__item  ">
+    <a class="entry-text-on-image__item__page-link" href="/plakater/fisk-fra-danske-farvande" target="_self"></a>
+    <img src="/app/webroot/_resized/img/spacer-20a3968f8446d3d132551582f6e447f8.png" class="img-responsive  lazyload" alt="Fisk fra danske farvande" width="740" height="540" data-src="/app/webroot/_resized/uploads/langerhuse/web/indgangsvinkler/999-langerhuse---indgangsvinkler_lb2-0145321b1a05289034086319b4fe6bdd.jpg">
+	<div class="entry-text-on-image__item__content">
+        		<div class="entry-text-on-image__item__content__text  vertical-align">
+            <p style="text-align: center;"><span style="font-size: 32px;"><strong>FISK<br></strong></span>PÅ PLAKATEN</p>            		</div>
+	</div>
+</div>
+
+</div></div>        </div>
+
+</div></section><section class="vmcms-navigation-container-product vmcms-navigation-container-product-175" style="background-color: rgb(245, 247, 249);"><div class="container">
+<section id="container-175" class="product " style="position: relative;  padding-top: 60px;  padding-bottom: 60px;">
+
+    
+            <div class="row"><div class="col-xs-12"><div style="padding: 0% 0% 0% 0%">
+    <h2 style="text-align: center;">Populære produkter&nbsp;</h2>
+<p>&nbsp;</p></div>
+
+</div><div class="col-xs-12 col-sm-6 col-md-3">	<div id="section-539" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/kram-i-farver" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-376f7d3120951d92775088d8f07485ff.png" alt="KRAM i farver" class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/langerhuse/plakater/kram-og-kaerlighed/kram/webshop-999-plakater_kram_farve_420x420px2-5fe3e291cf9ce6a6371d5b0217e45b1f.jpg">
+            </div>
+    </a><div class="product-list__content"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/kram-i-farver" target="_self">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-2949" style="height: 192.594px;">
+            <h2 class="product-list__content__top__title">KRAM i farver</h2>
+            <p class="product-list__content__top__teaser">Giv et KRAM! til din mor, din far, dine bedsteforældre, din ven eller veninde. Du kan også give et KRAM! til en god kollega eller...</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							129,00 kr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        </a><div class="product-list__content__bottom"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/kram-i-farver" target="_self">
+                                        <input type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="9"><input type="hidden" name="item[shop_variant_value_id][1]" id="item-shop-variant-value-id-1" value="12">                        
+                            </a><a class="product-list__content__bottom__btn" href="https://www.langerhuse.dk/plakater/kram-i-farver" target="_self">
+                    <span class=" product-list__content__bottom__btn__icon fal fa-file-alt"></span>
+                    Vis produkt                </a>
+                    </div>
+    </div>
+
+
+
+	</div>
+    
+</div><div class="col-xs-12 col-sm-6 col-md-3">	<div id="section-540" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/vesterhavet" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-376f7d3120951d92775088d8f07485ff.png" alt="Vesterhavet" class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/langerhuse/plakater/vestjyske-motiver/vesterhavet/webshop-999-plakater_vesterhavet_420x420px5-29835f106a0f69eaa8a4d906ff21fa0f.jpg">
+            </div>
+    </a><div class="product-list__content"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/vesterhavet" target="_self">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-3195" style="height: 192.594px;">
+            <h2 class="product-list__content__top__title">Vesterhavet</h2>
+            <p class="product-list__content__top__teaser">At blive rusket igennem på en gåtur langs et stormombrust Vesterhav kan være en lise på sjælen. Et skræmmende monster rejser sig ...</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							129,00 kr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        </a><div class="product-list__content__bottom"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/vesterhavet" target="_self">
+                                        <input type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="9"><input type="hidden" name="item[shop_variant_value_id][1]" id="item-shop-variant-value-id-1" value="12">                        
+                            </a><a class="product-list__content__bottom__btn" href="https://www.langerhuse.dk/plakater/vesterhavet" target="_self">
+                    <span class=" product-list__content__bottom__btn__icon fal fa-file-alt"></span>
+                    Vis produkt                </a>
+                    </div>
+    </div>
+
+
+
+	</div>
+    
+</div><div class="col-xs-12 col-sm-6 col-md-3">	<div id="section-541" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/datoplakat-pastel" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-376f7d3120951d92775088d8f07485ff.png" alt="Datoplakat - Pastel" class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/langerhuse/plakater/dato/pastel/webshop-999-plakater_anled_firkant_bryllup01_420x420px-8c6809d24b6bd11510dd105fb0c46aa1.jpg">
+            </div>
+    </a><div class="product-list__content"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/datoplakat-pastel" target="_self">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-3442" style="height: 192.594px;">
+            <h2 class="product-list__content__top__title">Datoplakat - Pastel</h2>
+            <p class="product-list__content__top__teaser">De afdæmpede farver i denne plakat til de forelskede, kæresteparret, brudeparret, eller de der gerne vil markere én bestemt dag i deres forhold. </p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							229,00 kr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        </a><div class="product-list__content__bottom"><a class="product-list__anchor" href="https://www.langerhuse.dk/plakater/datoplakat-pastel" target="_self">
+                                        <input type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="9"><input type="hidden" name="item[shop_variant_value_id][1]" id="item-shop-variant-value-id-1" value="12">                        
+                            </a><a class="product-list__content__bottom__btn" href="https://www.langerhuse.dk/plakater/datoplakat-pastel" target="_self">
+                    <span class=" product-list__content__bottom__btn__icon fal fa-file-alt"></span>
+                    Vis produkt                </a>
+                    </div>
+    </div>
+
+
+
+	</div>
+    
+</div><div class="col-xs-12 col-sm-6 col-md-3">	<div id="section-536" class="product-list__section">
+        <a class="product-list__anchor" href="https://www.langerhuse.dk/t-shirts/dialekt/sloev-dwask-t-shirt" target="_self">
+    <div class="product-list__image-wrapper">
+
+
+        
+        <img src="/app/webroot/_resized/img/spacer-376f7d3120951d92775088d8f07485ff.png" alt="Sløv [Dwask]&lt;br&gt;T-Shirt" class="img-responsive product-list__image-wrapper__image lazyload" width="500" height="500" data-src="/app/webroot/_resized/uploads/langerhuse/toej/t-shirts/dwask/webshop_t-shirt_dwask-ae9e46996431154b368fd1fc9635751b.jpg">
+            </div>
+    </a><div class="product-list__content"><a class="product-list__anchor" href="https://www.langerhuse.dk/t-shirts/dialekt/sloev-dwask-t-shirt" target="_self">
+        <div class="product-list__content__top js-product-equalize height-eqalizer-3688" style="height: 188.797px;">
+            <h2 class="product-list__content__top__title">Sløv [Dwask]<br>T-Shirt</h2>
+            <p class="product-list__content__top__teaser">Han æ noe [dwask]. Mangler du lyst til at drille den dovne eller energiforladte? ...
+</p>
+
+                                        <span class="product-list__content__top__price-discount">
+                            <p class="category__entries__product__price">
+					                                                <span class="product-list__content__top__price-discount">
+							195,00 kr.						</span>
+                    				</p>
+            		</span>
+                            
+        </div>
+
+        </a><div class="product-list__content__bottom"><a class="product-list__anchor" href="https://www.langerhuse.dk/t-shirts/dialekt/sloev-dwask-t-shirt" target="_self">
+                                        <input type="hidden" name="item[shop_variant_value_id][0]" id="item-shop-variant-value-id-0" value="51"><input type="hidden" name="item[shop_variant_value_id][1]" id="item-shop-variant-value-id-1" value="16">                        
+                            </a><a class="product-list__content__bottom__btn" href="https://www.langerhuse.dk/t-shirts/dialekt/sloev-dwask-t-shirt" target="_self">
+                    <span class=" product-list__content__bottom__btn__icon fal fa-file-alt"></span>
+                    Vis produkt                </a>
+                    </div>
+    </div>
+
+
+
+	</div>
+    
+</div><div class="col-xs-12"><div style="padding: 5% 0% 0% 0%">
+    <p style="text-align: center;"><a href="/plakater/kram-og-kaerlighed" class="btn btn--normal btn__cms__primary" title="Se populære produkter">Se populære produkter</a></p></div>
+
+</div></div>        </section>
+
+</div></section><section class="vmcms-navigation-container-default vmcms-navigation-container-default-188" style="position: relative; padding-top: 0px; padding-bottom: 0px;"><div class="container"><div id="">
+            <div class="row"><div class="col-xs-12">
+<div style="padding-top: 30px;  padding-bottom: 30px; ">
+<div style="margin-bottom: 35px;"></div>
+
+<button class="collapsible-550" style="color:;background-color: #333333">Mængderabat</button>
+<div class="collapsed-content">
+    <p style="text-align: center;">Ønsker I et tilbud på et større antal plakater eller telegrammer, så kontakt os endelig for en pris.</p>
+<p style="text-align: center;">Kontakt os på <a href="mailto:gt@grafisk-tryk.dk" target="_blank" title="Skriv til langerhuse.dk" rel="noopener"><strong>gt@grafisk-tryk.dk</strong></a>&nbsp;eller&nbsp;<strong><a href="tel:+4597821500" target="_blank" title="Ring til langerhuse.dk" rel="noopener">+45 9782 1500</a></strong></p></div>
+</div>
+
+
+
+</div></div>        </div>
+
+</div></section>
+<footer class="footer-wrapper">
+
+    
+</footer>
+
+            <footer class="footer-wrapper">
+                <footer id="widget-9" class="footer--style-1">
+	<div class="footer--style-1__top">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+
+                    						<div class="footer-content-wrapper height-eqalizer">
+                            <h3>KONTAKT LANGERHUSE.DK</h3>
+<p>Industrivej 20<br>DK-7620 Lemvig</p>
+<p><span style="font-size: 16px;">E-mail: <strong><a href="mailto:kontakt@langerhuse.dk" target="_blank" rel="noopener">kontakt@langerhuse.dk</a></strong></span><br><span style="font-size: 16px;">Tlf: <strong><a href="tel:+4597821500" target="_blank" title="Ring til langerhuse.dk" rel="noopener">+45 9782 1500</a></strong></span></p>
+<p><span style="font-size: 16px;">CVR: 42954799</span></p>						</div>
+
+                        						<div class="footer-content-wrapper  height-eqalizer">
+                            <h3>PLAKATER, KORT &amp; TELEGRAMMER</h3>
+<p>Langerhuse sælger plakater, kort og telegrammer til alle anledninger i livet - fødsel, dåb, konfirmation, studentereksamen, bryllup etc.</p>
+<p>Desuden har vi grafiske plakater med Vestjylland som udgangspunkt, men også plakater fyldt med KRAM og kærlighed.</p>						</div>
+
+                        						<div class="footer-content-wrapper height-eqalizer">
+                            <h3><img class="img-responsive img-fluid lazyload" style="display: block; margin-left: auto; margin-right: auto;" src="" alt="" data-src="/app/webroot/uploads/langerhuse/logo/langerhuse_logo_negativ.png"></h3>
+<p><span style="font-size: 14px;">Følg langerhuse.dk på Facebook eller Instagram og få spændende opdateringer, tilbud og nyheder.</span></p>							<ul class="socialmedia">
+                                										<li class="socialmedia__item">
+											<a class="socialmedia__item__link" target=":_blank" href="https://www.facebook.com/langerhuse.dk">
+												<span class="fab fa-facebook-f"></span>
+											</a>
+										</li>
+                                        										<li class="socialmedia__item">
+											<a class="socialmedia__item__link" target=":_blank" href="https://www.instagram.com/langerhuse.dk/">
+												<span class="fab fa-instagram"></span>
+											</a>
+										</li>
+                                        							</ul>
+						</div>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="footer--style-1__bottom">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-md-10">
+					<nav role="navigation">
+                        <ul class="simple-nav level-1"><li id="navigation-menu-item-49" class="current-page"><a href="https://www.langerhuse.dk" id="navigation-menu-49" class="active" target="_self">Forside</a></li><li id="navigation-menu-item-52"><a href="https://www.langerhuse.dk/om-os" id="navigation-menu-52" target="_self">Om os</a></li><li id="navigation-menu-item-50"><a href="https://www.langerhuse.dk/handelsbetingelser" id="navigation-menu-50" target="_self">Handelsbetingelser</a></li><li id="navigation-menu-item-58"><a href="https://www.langerhuse.dk/fragt-og-levering" id="navigation-menu-58" target="_self">Fragt og levering</a></li><li id="navigation-menu-item-51"><a href="https://www.langerhuse.dk/kontakt" id="navigation-menu-51" target="_self">Kontakt</a></li></ul>					</nav>
+				</div>
+                					<div class="col-xs-12 col-md-2">
+                        
+                            <a href="http://www.complot.dk/" target="_blank" class="footer--style-1__bottom__vestjyskmarketing-logo" title="Complot" rel="noopener">
+                                <img src="" style="filter: invert(1); opacity:1;" alt="complot" class="lazyload" data-src="/app/plugins/EsensTheme/webroot/img/complot-logo-sort.svg?timestamp=1591602519">                            </a>
+                        
+					</div>
+                			</div>
+		</div>
+	</div>
+</footer>
+
+            </footer>
+        </div>
+
+        <script src="/app/plugins/EsensTheme/webroot/js/scripts.min.js?timestamp=1705579936"></script><div id="js-modal-link" class="modal fade" tabindex="-1" role="dialog"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button><h4 class="modal-title"></h4></div><div class="modal-body clearfix"></div></div></div></div>        <script>
+		var containerclass = 'vmcms-navigation-container-default-174';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '#ffffff',
+			paddingTop     : '30px',
+			paddingBottom  : '90px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+	// Document ready
+	$(document).ready(function () {
+		heightEqualizer.reset();
+		heightEqualizer.selector = '.js-product-equalize';
+		heightEqualizer.equalize();
+	});
+</script><script>
+
+	var container = 'vmcms-navigation-container-product-175';
+
+    	$('.' + container).css('background-color', '#f5f7f9');
+    
+	heightEqualizer.selector = '.js-product-equalize';
+	heightEqualizer.equalize();
+</script><script>
+
+    var coll = document.getElementsByClassName("collapsible-550");
+    var i;
+
+    for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("activeText");
+            var content = this.nextElementSibling;
+            if (content.style.maxHeight){
+                content.style.maxHeight = null;
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        });
+    }
+
+</script><script>
+		var containerclass = 'vmcms-navigation-container-default-188';
+		var container      = $('.' + containerclass);
+		var moveBgImage    = $('.jsMove-' + containerclass);
+		container.addClass('');
+		container.css({
+			position       : 'relative',
+			backgroundColor: '',
+			paddingTop     : '0px',
+			paddingBottom  : '0px'
+		});
+
+		container.find('.container-fluid').first().css({
+			paddingLeft : '0px',
+			paddingRight: '0px',
+		});
+
+		if (moveBgImage) {
+			moveBgImage.prependTo(container);
+		}
+	</script>
+    
+<div class="js-gdpr-content">
+
+<div class="vm-gdpr vm-gdpr-design-1" style="">
+    <div class="container-fluid vm-gdpr__wrapper">
+        <div class="row">
+            <div class="col-12 col-xs-12 vm-gdpr__logo">
+                <img src="/app/webroot/_resized/uploads/logo/logo-0ab82c11901343cfb706b4bf01b72199.png" class="vm-gdpr__logo__image lazyloaded" width="300" alt="" data-src="/app/webroot/_resized/uploads/logo/logo-0ab82c11901343cfb706b4bf01b72199.png">            </div>
+            <div class="col-12 col-xs-12 vm-gdpr__text">
+                <span>Dette websted benytter egne og tredjeparters cookies for at fungere, analysere din brug af vores produkter og tjenester, hjælpe med vores salgsfremmende og marketingsmæssige indsats og levere indhold fra tredjeparter. &nbsp;
+                    <a href="/om-os/cookiepolitik" class="vm-gdpr__text-link">
+                    <u>Læs mere</u>
+                </a></span>
+
+            </div>
+
+            <div class="vm-gdpr__options">
+                <div class="vm-gdpr__options__link">
+                    <a href="javascript:void(0)" class="vm-gdpr__options__link-link">
+                        Cookie indstillinger                    </a>
+                </div>
+                <div class="btn btn-wide vm-gdpr__options__btn vm-gdpr__options__btn--outline js-decline-cookies">
+                    Kun nødvendige cookies                </div>
+                <div class="btn vm-gdpr__options__btn js-accept-cookies">
+                    Accepter alle cookies                </div>
+            </div>
+        </div>
+    </div>
+    <div class="vm-gdpr__overlay">
+    </div>
+</div>
+
+<div class="vm-gdpr__settings__wrapper" style="display:none;">
+    <div class="vm-gdpr__settings__bg"></div>
+    <div class="vm-gdpr__settings">
+        <div class="col-12 col-xs-12 vm-gdpr__logo">
+            <img src="" class="vm-gdpr__logo__image lazyload" height="50" alt="" data-src="/app/webroot/_resized/uploads/logo/logo-ebb33c3a90883cc90fd111ee18835844.png">        </div>
+        <div class="vm-gdpr__line"></div>
+        <div class="vm-gdpr__settings__tabs">
+            <div data-tab="info" class="vm-gdpr__settings__tabs__tab vm-gdpr__settings__tabs__tab--info active">
+                <span class="vm-gdpr__settings__tabs__tab__text">Om cookies</span>
+            </div>
+            <div class="vm-gdpr__line vm-gdpr__line--top"></div>
+
+                                    <div data-tab="0" class="vm-gdpr__settings__tabs__tab" <span="">Tekniske cookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="1" class="vm-gdpr__settings__tabs__tab" <span="">Statistikcookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="2" class="vm-gdpr__settings__tabs__tab" <span="">Markedsføringscookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+                                <div data-tab="3" class="vm-gdpr__settings__tabs__tab" <span="">Personaliserede cookies
+        </div>
+        <div class="vm-gdpr__line"></div>
+            </div>
+    <form method="post" accept-charset="utf-8" action="/gdpr/widgets/save">    <div class="vm-gdpr__settings__tabs__content">
+        <div id="tab-info" class="vm-gdpr__settings__tabs__content__tab active">
+            <p style="font-size: 24px; font-weight: bold;">Hvad er cookies?</p>
+            <p>En cookie er en fil, som browseren lægger på din computer. Den gør det muligt at genkende din computer, og huske valg du tidligere har truffet på hjemmesiden. En cookie kan ikke sprede computervirus eller andre skadelige programmer. Cookies sletter sig selv efter et vist antal måneder (kan variere), men de fornyes efter hvert besøg. Cookien kan ikke se, hvem du er, hvad du hedder, hvor du bor eller om computeren bruges af en eller flere personer. Hvis du giver personlige oplysninger til en hjemmeside, så kan en cookie dog anvendes til at huske dig til næste gang du besøger hjemmesiden.</p>
+            <br>
+            <p>Klik på menupunkterne til venstre for at læse om de forskellige cookies og slå kategorier af cookies til eller fra</p>
+        </div>
+                    <div id="tab-0" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox disabled">
+                                        <label for="vm-gdpr-checkbox-0" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-toggle="Fra">Til</span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[function]" value="1">
+                            <input type="checkbox" checked="checked" name="vm-gdpr[function]" id="vm-gdpr-checkbox-0" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Tekniske cookies</p>
+                <p>Tekniske Cookies er nødvendige for, at langt de fleste hjemmesider fungerer, som de skal. De sørger eks. for, at du ikke hele tiden ryger af den hjemmeside du besøger.&nbsp;</p><p>Tekniske cookies er nødvendige, og er altid slået til.</p>                <br>
+
+                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Hjemmeside</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    appCurrentDomainId - 1 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Gemmer id'en på nuværende domæne, som bliver brugt til at styre sproget                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vmcms - 7 dage                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Hjemmesiden bruger denne cookie til at identificere den besøgende, på tværs af sider, under besøget.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    logged-in - 1 uge                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Checker om en bruger er logget ind eller ikke                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    ASPSESSIONID* - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie er afgørende for at opretholde din session på hjemmesiden. Den sikrer, at dine interaktioner forbliver konsistente på tværs af sider under dit besøg.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    PHPSESSID - Slettes når browseren lukkes                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Hjemmesiden bruger denne cookie til at huske brugerens session.                                </p>
+                            </div>
+                                                                                                                                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        lastHash                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    lastHash - 1 dag                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Gemmer den sidste hash værdi i urlen
+                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        Ønskeliste                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    ShopWishlist_UserUUID - 1 måned                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie bruges af systemet for at huske din ønskeliste                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        wordpress_test_cookie                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    wordpress_test_cookie - Sessionsbaseret                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Læser om cookies kan placeres                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Webshop</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    Shop_UserUUID - 1 md                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Beskriver den unikke kurv                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cookie-indstillinger</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vm-gdpr - 1 måned                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bruges til at huske de valg der tages under Cookie-Indstillinger.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    vm-gdpr-accept - 1 måned                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Angiver om cookie-indstillinger er blevet gennemgået / accepteret.                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Microsoft</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    ASP_NET_SessionId - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie opretholder brugerens sessionsstatus under deres besøg, hvilket gør det muligt for serveren at gemme bruger-specifik information på tværs af flere anmodninger.                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Cloudfare</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    __cf_bm - 30 minutter                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Hjælper med at håndtere indgående trafik, der matcher kriterier for bots.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _cfuvid - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Skelner mellem individuelle brugere, der deler samme IP-adresse.                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Klarna</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    ARRAffinity - Session                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Binder bruger til en serverinstans for session.                                </p>
+                            </div>
+                                                                                                <h4 class="vm-gdpr__settings__tabs__content__tab__title">Bing Ads</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    Dynamicweb - 1 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bruges til at huske brugerindstillinger og loginoplysninger.                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-1" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-1" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-toggle="Til">Fra</span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[statistic]" value="0">
+                            <input type="checkbox" name="vm-gdpr[statistic]" id="vm-gdpr-checkbox-1" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Statistikcookies</p>
+                <p>Statistikcookies hjælper udviklere til at optimere hjemmesiden, ved at indsamle oplysninger om hvilke sider der er mest populære, og hvilke sider der tilsyneladende ikke falder i brugernes smag. Dermed kan hjemmesiden og brugervenligheden forbedres.</p><p>Statistikcookies bruges også til at indsamle generel besøgsstatistik gennem simpel optælling.</p><p>De har oftest ingen eller meget lille betydning for din privatsfære, da de ikke registrerer, hvad der søges efter på andre hjemmesider.</p>                <br>
+
+                                                                                        <h4 class="vm-gdpr__settings__tabs__content__tab__title">Google Analytics</h4>
+                                                                                                        <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _ga - 2 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Denne cookie fra Google bruges til overvågning af trafik på vores hjemmeside og sporing af hver besøgendes antal besøg, tidspunktet for det første besøg, tidligere besøg og det aktuelle besøg.                                </p>
+                            </div>
+                                                                                <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _ga_* - 1 år                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Bliver brugt til at optælle og gemme antallet af sidevisninger                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-2" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-2" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-toggle="Til">Fra</span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[marketing]" value="0">
+                            <input type="checkbox" name="vm-gdpr[marketing]" id="vm-gdpr-checkbox-2" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Markedsføringscookies</p>
+                <p>Markedsføringscookies anvendes i kommercielt henseende til at målrette annoncer til dig.</p><p>De indsamler oplysninger om din færden på de enkelte hjemmesider, og danner dermed et overblik over interesser, vaner og aktiviteter, der kan anvendes til at vise relevante annoncer.</p>                <br>
+
+                                                                                                                                            <div class="vm-gdpr__settings__tabs__content__tab__section">
+                                                                    <h4 class="vm-gdpr__settings__tabs__content__tab__section__title">
+                                        _gcl_au                                    </h4>
+                                
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__sub-title">
+                                    _gcl_au - 3 måneder                                </p>
+                                <p class="vm-gdpr__settings__tabs__content__tab__section__text">
+                                    Formålet med denne cookie er at optimere funktionaliteten på hjemmesiden                                </p>
+                            </div>
+                                                                        </div>
+                    <div id="tab-3" class="vm-gdpr__settings__tabs__content__tab">
+                <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox ">
+                                        <label for="vm-gdpr-checkbox-3" class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__label">
+                        <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text" data-toggle="Til">Fra</span>
+                        <div class="vm-gdpr__settings__tabs__content__tab__section__checkbox__switch">
+                            <input type="hidden" name="vm-gdpr[personal]" value="0">
+                            <input type="checkbox" name="vm-gdpr[personal]" id="vm-gdpr-checkbox-3" value="1">
+                            <span class="vm-gdpr__settings__tabs__content__tab__section__checkbox__slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <p style="font-size: 24px; font-weight: bold;">Personaliserede cookies</p>
+                <p>Personaliserede cookies indsamler oplysninger om din færden på hjemmesiden, og kan hjælpe med at foreslå andre sider, nyheder eller produkter for dig, baseret på de ting du har vist interesse.&nbsp;</p><p>Personaliserede cookies anvendes ikke til markedsføring andre steder på nettet.</p>                <br>
+
+                                    <div class="vm-gdpr__settings__tabs__content__tab__section">
+                        <strong>Hjemmesiden benytter ingen cookies i denne kategori.</strong>
+                    </div>
+                            </div>
+            </div>
+    <input type="hidden" name="vm-gdpr-accept" id="vm-gdpr-accept" value="true">    <div class="vm-gdpr__settings__bottom">
+        <div class="vm-gdpr__settings__bottom__btns">
+            <div class="vm-gdpr__btn vm-gdpr__btn--outline vm-gdpr__settings__close">
+                Cookie indstillinger            </div>
+            <button type="submit" class="vm-gdpr__btn vm-gdpr__settings__save ">Gem cookie-indstillinger</button>
+        </div>
+        <p class="vm-gdpr__settings__bottom__copyright"></p>
+    </div>
+    </form></div>
+</div>
+
+
+
+<script>
+    var GdprWidget = {
+        $settingsWrapper        : document.querySelector('.vm-gdpr__settings__wrapper'),
+        $hideSettings           : document.querySelectorAll('.vm-gdpr__settings__close,.vm-gdpr__settings__bg'),
+        $acceptAndDeclineButtons: document.querySelectorAll('.js-accept-cookies,.js-decline-cookies,.vm-gdpr__settings__save'),
+        $tabs                   : document.querySelectorAll('.vm-gdpr__settings__tabs__tab'),
+        $tabsCheckboxes         : document.querySelectorAll('.vm-gdpr__settings__tabs__content__tab__section__checkbox input'),
+        $settingsLinks          : document.querySelectorAll('.vm-gdpr__settings__link,.vm-gdpr__options__link-link'),
+        utilities               : {
+            removeClass: function (elements, classToRemove) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].classList.remove(classToRemove);
+                }
+            },
+            addEvent   : function (elements, eventType, callback) {
+                if (typeof elements == 'string') {
+                    elements = document.querySelectorAll(elements);
+                }
+
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].addEventListener(eventType, callback)
+                }
+            }
+        },
+        hideGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = 'none';
+        },
+        showGdprBar             : function () {
+            document.querySelector('.vm-gdpr').style.display = '';
+        },
+        init                    : function () {
+            this.showGdprBar();
+
+            this.utilities.addEvent(this.$settingsLinks, 'click', this.showSettings);
+            this.utilities.addEvent(this.$acceptAndDeclineButtons, 'click', this.saveChoice);
+            this.utilities.addEvent(this.$tabs, 'click', this.activeSettingsTab);
+            this.utilities.addEvent(this.$tabsCheckboxes, 'change', this.toggleButtonText);
+            this.utilities.addEvent(this.$hideSettings, 'click', this.hideSettings);
+        },
+        activeSettingsTab       : function () {
+            GdprWidget.utilities.removeClass('.vm-gdpr__settings__tabs__tab,.vm-gdpr__settings__tabs__content__tab', 'active');
+            this.classList.add('active');
+            document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        },
+        toggleButtonText        : function () {
+            var toggleElement = document.querySelector('.vm-gdpr__settings__tabs__content__tab.active .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text');
+            var currentText   = toggleElement.textContent;
+            var newText       = toggleElement.dataset.toggle;
+
+            toggleElement.textContent    = newText;
+            toggleElement.dataset.toggle = currentText;
+        },
+        saveChoice              : function (e) {
+            e.preventDefault();
+            GdprWidget.hideGdprBar()
+            GdprWidget.hideSettings()
+
+            var acceptCookies = this.classList.contains('js-accept-cookies');
+
+            var data = {
+                'vm-gdpr-accept': true,
+            }
+
+            if (acceptCookies) {
+                Gdpr.addConsent('marketing');
+                Gdpr.addConsent('statistic');
+                Gdpr.addConsent('personal');
+                Gdpr.triggerConsentGiven();
+            } else {
+                data['vm-gdpr'] = {
+                    'statistic': document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked ? 1 : 0,
+                    'marketing': document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked ? 1 : 0,
+                    'personal': document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked ? 1 : 0
+                };
+                if (data['vm-gdpr']['statistic']) {
+                    Gdpr.addConsent('statistic');
+                }
+                if (data['vm-gdpr']['marketing']) {
+                    Gdpr.addConsent('marketing');
+                }
+                if (data['vm-gdpr']['personal']) {
+                    Gdpr.addConsent('personal');
+                }
+                Gdpr.triggerConsentGiven()
+            }
+
+            GdprWidget.saveCookieSettings(data);
+        },
+        saveCookieSettings      : function (data) {
+            var xhr = new XMLHttpRequest();
+
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 404) {
+                    GdprWidget.showGdprBar();
+                    alert('Beklager, der skete en fejl. Prøv igen...');
+                }
+            }
+
+            xhr.open('POST', '/gdpr/widgets/save.json');
+
+            var formData = new FormData();
+            for (var key in data) {
+                var value = data[key];
+                if (typeof value == 'object') {
+                    for (var subKey in value) {
+                        formData.append(key + '[' + subKey + ']', value[subKey]);
+                    }
+                } else {
+                    formData.append(key, value);
+                }
+            }
+            xhr.send(formData);
+        },
+        hideSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display = 'none';
+        },
+        showSettings            : function () {
+            GdprWidget.$settingsWrapper.style.display                                      = '';
+            document.querySelector("[type='checkbox'][name='vm-gdpr[statistic]']").checked = Gdpr.hasConsent('statistic');
+            document.querySelector("[type='checkbox'][name='vm-gdpr[marketing]']").checked = Gdpr.hasConsent('marketing');
+            document.querySelector("[type='checkbox'][name='vm-gdpr[personal]']").checked = Gdpr.hasConsent('personal');
+        }
+    };
+
+    GdprWidget.init();
+</script>
+
+
+<style type="text/css" media="all">.vm-gdpr__wrapper{background-color:#ffffff;color:#323a4c;}.vm-gdpr__line{background-color:#323a4c !important;}.vm-gdpr__text{color:#323a4c;}.vm-gdpr__text-link, .vm-gdpr__text > a, .vm-gdpr__text > div > a{color:#80d2f2;}.vm-gdpr__text > a:hover, vm-gdpr__text > div > a:hover{color:#323a4c;}.vm-gdpr__options{background-color:transparent;color:#323a4c;}.vm-gdpr__options__btn{color:#ffffff;background-color:#323a4c;border:1px solid #323a4c;}.vm-gdpr__options__btn:hover{border:1px solid #5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__options__btn--outline{border:1px solid #5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__options__btn--outline:hover{color:#ffffff;border:1px solid transparent;background-color:#323a4c;}.vm-gdpr__btn{background:#323a4c;color:#ffffff;border:1px solid #323a4c;}.vm-gdpr__btn:hover{background:#ffffff;color:#323a4c;}.vm-gdpr__btn--outline{border:1px solid #5f89b8;color:#5f89b8;background-color:transparent;}.vm-gdpr__btn--outline:hover{color:#ffffff !important;background-color:#323a4c !important;}.vm-gdpr a:hover{color:#5f89b8;}.vm-gdpr__options__link a{color:#5f89b8;}.vm-gdpr__options__link a:hover{color:#80d2f2 !important;}.vm-gdpr__settings{color:#323a4c;background-color:#ffffff;}.vm-gdpr__settings__link{color:#5f89b8;}.vm-gdpr__settings__link:hover{color:#80d2f2 !important;}.vm-gdpr__settings__save{background:#323a4c;color:#ffffff;}.vm-gdpr__settings__tabs__tab.active{color:#80d2f2;}.vm-gdpr__settings__tabs__content__tab h4{color:#323a4c;}.vm-gdpr__settings__tabs__content::-webkit-scrollbar-thumb{background-color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox .vm-gdpr__settings__tabs__content__tab__section__checkbox__switch__text.on{color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{background-color:#323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:focus + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider{box-shadow:0 0 1px #323a4c;}.vm-gdpr__settings__tabs__content__tab__section__checkbox:not(.disabled) input:checked + .vm-gdpr__settings__tabs__content__tab__section__checkbox__slider:before{background-color:#ffffff;}.vm-gdpr a:hover .fa svg{fill:#5f89b8;}</style>
+
+<link rel="stylesheet" href="/app/plugins/Gdpr/webroot/css/widget.min.css?timestamp=1703149916"></div>
+
+<script>
+    function gdprLoadScripts(scripts) {
+        for (const script of scripts) {
+            if (script.tagName.toLowerCase() === 'script' && script.getAttribute('type') === 'text/text') {
+                const newScriptEl     = document.createElement('script')
+                newScriptEl.innerHTML = script.innerHTML
+
+                script.parentNode.appendChild(newScriptEl)
+                script.parentNode.removeChild(script)
+            } else {
+                script.setAttribute('src', script.dataset.gdprSrc)
+                delete script.dataset.gdprSrc
+            }
+        }
+    }
+
+    // Load marketing scripts after consent is given
+    Gdpr.consentGiven(function () {
+        if (this.hasConsent('marketing')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="marketing"]'));
+        }
+
+        if (this.hasConsent('statistic')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="statistic"]'));
+        }
+
+        if (this.hasConsent('personal')) {
+            gdprLoadScripts(document.querySelectorAll('[data-gdpr-category="personal"]'));
+        }
+    });
+
+    var gdprLoaded    = false;
+    var gdprWidgetUrl = '/gdpr/widgets/view';
+
+    //If user has considered consent, trigger consent given callbacks
+    if (Gdpr.consentConsidered) {
+        Gdpr.triggerConsentGiven();
+    } else {
+        //Load gdpr if user has not considered consent
+                loadGdpr();
+            }
+
+    function loadGdpr(callback) {
+        if (!gdprLoaded) {
+            // Set up our HTTP request
+            var xhr    = new XMLHttpRequest();
+            xhr.onload = function () {
+                if (xhr.status == 200) {
+                    gdprLoaded = true;
+
+                    // Using createContextualFragment because scripts will not be executed otherwise
+                    var gdprContent = document.createRange().createContextualFragment(xhr.response)
+                    document.querySelector('.js-gdpr-content').appendChild(gdprContent);
+
+                    if (typeof callback !== 'undefined') {
+                        callback();
+                    }
+                }
+            }
+
+            xhr.open('GET', gdprWidgetUrl);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7');
+            xhr.send();
+        } else {
+            if (typeof callback !== 'undefined') {
+                callback();
+            }
+        }
+    }
+</script>
+
+
+</body></html>
